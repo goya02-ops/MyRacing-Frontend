@@ -58,14 +58,14 @@ export default function InformativeCard({
                     Registro cierra en: {countdown.days}d {countdown.hours}h{' '}
                     {countdown.minutes}m {countdown.seconds}s
                   </h1>
-                  {
+                  {Array.isArray(nextRace.raceUsers) && (
                     <div className="absolute top-6 right-6 md:top-10 md:right-10 flex items-center gap-2 bg-black/60 px-3 py-2 rounded-full">
                       <GiFullMotorcycleHelmet className="text-white text-xl md:text-3xl" />
                       <span className="text-white text-lg md:text-2xl font-semibold">
-                        {nextRace!.raceUsers!.length}
+                        {nextRace.raceUsers.length}
                       </span>
                     </div>
-                  }
+                  )}
                 </>
               ))}
           </div>

@@ -38,11 +38,11 @@ export function RaceListItem({ race, user }: Props) {
             </p>
           </div>
 
-          {!isPast && (
+          {!isPast && Array.isArray(race.raceUsers) && (
             <div className="flex items-center space-x-1.5">
               <RiUserFill className="size-5 text-gray-500" />
               <p className="text-sm text-gray-400">
-                {race.raceUsers?.length} inscriptos
+                {race.raceUsers.length} inscriptos
               </p>
             </div>
           )}
