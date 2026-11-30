@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchOne } from '../../../services/apiService.ts'; 
+import { fetchSimulatorWithVersions } from '../../../services/simulatorService.ts'; 
 import {
   Combination,
   CategoryVersion,
   CircuitVersion,
-  Simulator,
 } from '../../../types/entities.ts';
 import { useState, useCallback, useMemo } from 'react';
 import { QUERY_KEYS } from '../../../utils/queryKeys';
@@ -25,16 +24,7 @@ interface UseCombinationFormReturn {
   handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const fetchSimulatorDetails = async (selectedSimulator: number) => {
-    const simulator = (await fetchOne(Simulator as any, {
-      id: selectedSimulator,
-    })) as Simulator;
-    
-    const categoryVersions = Array.isArray(simulator.categories) ? simulator.categories : [];
-    const circuitVersions = Array.isArray(simulator.circuits) ? simulator.circuits : [];
-
-    return { categoryVersions, circuitVersions };
-};
+const fetchSimulatorDetails = fetchSimulatorWithVersions;
 
 
 export function useCombinationForm({
