@@ -13,6 +13,8 @@ export function useCombinationAdminPage() {
   const {
     list,
     loading: loadingCombinations,
+    isError,
+    error,
     handleSave: genericHandleSave,
     handleCancel: genericHandleCancel,
     handleNew: genericHandleNew,
@@ -71,6 +73,8 @@ export function useCombinationAdminPage() {
     filteredList,
     editing: crud.editing,
     loading: loadingCombinations,
+    isError,
+    error,
     isCreating,
     filtersVisible,
     setFiltersVisible,
