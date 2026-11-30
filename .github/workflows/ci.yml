@@ -126,7 +126,7 @@ jobs:
           repository: goya02-ops/MyRacing-Backend
           # Fijado a un SHA de backend/develop para que el E2E no dependa
           # del estado móvil de main. Actualizar este SHA al subir el backend.
-          ref: 7dd5154809e69f4bfd19a9115c69f145028e9508
+          ref: 7c9f2d7f0b52a24a23d32a4918b11b5259186cb1
           path: backend
 
       - name: Install backend deps
@@ -152,6 +152,8 @@ jobs:
           JWT_REFRESH_SECRET: ci_refresh_secret_for_tests
           MERCADOPAGO_ACCESS_TOKEN: ${{ secrets.MERCADOPAGO_ACCESS_TOKEN }}
           URL_WEBHOOK_MP: https://myracing-backend-preview.up.railway.app/api/payment/wh-mp
+          SEED_ADMIN_EMAIL: fe12_admin@test.com
+          SEED_ADMIN_PASSWORD: E2e_Test_1234
 
       - run: pnpm install --frozen-lockfile
 
