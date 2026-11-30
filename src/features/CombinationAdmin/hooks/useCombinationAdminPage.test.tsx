@@ -25,6 +25,8 @@ vi.mock('./useCombinationAdmin', () => ({
     list: mocks.list,
     editing: null,
     loading: false,
+    isError: false,
+    error: null,
     handleSave: mocks.genericHandleSave,
     handleCancel: vi.fn(),
     handleNew: vi.fn(),

@@ -24,6 +24,8 @@ export default function SimulatorAdmin() {
   const {
     list: simulators,
     loading: loadingSimulators,
+    isError: isErrorSimulators,
+    error: errorSimulators,
     editing: editingSimulator,
     isCreating: isCreatingSimulator,
     isSaving,
@@ -78,6 +80,18 @@ export default function SimulatorAdmin() {
 
   if (loadingSimulators) {
     return <Spinner>Cargando simuladores...</Spinner>;
+  }
+
+  if (isErrorSimulators) {
+    return (
+      <div className="flex justify-center items-center py-20">
+        <p className="text-red-400">
+          {errorSimulators instanceof Error
+            ? errorSimulators.message
+            : 'Error al cargar simuladores.'}
+        </p>
+      </div>
+    );
   }
 
   return (

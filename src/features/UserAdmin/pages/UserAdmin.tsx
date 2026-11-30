@@ -8,12 +8,22 @@ import { useUserAdminData } from '../hooks/useUserAdminData';
 import Spinner from '../../../components/Spinner';
 
 export default function UserAdmin() {
-  const { list, loading } = useUserAdminData(); 
+  const { list, loading, isError, error } = useUserAdminData(); 
 
   if (loading) {
     return (
       <div className="flex justify-center items-center py-20">
         <Spinner>Cargando usuarios...</Spinner>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex justify-center items-center py-20">
+        <p className="text-red-400">
+          {error instanceof Error ? error.message : 'Error al cargar usuarios.'}
+        </p>
       </div>
     );
   }
