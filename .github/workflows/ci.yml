@@ -124,7 +124,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: goya02-ops/MyRacing-Backend
-          ref: main
+          # Fijado a un SHA de backend/develop para que el E2E no dependa
+          # del estado móvil de main. Actualizar este SHA al subir el backend.
+          ref: 7dd5154809e69f4bfd19a9115c69f145028e9508
           path: backend
 
       - name: Install backend deps
