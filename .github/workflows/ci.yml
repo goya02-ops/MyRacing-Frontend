@@ -126,7 +126,7 @@ jobs:
           repository: goya02-ops/MyRacing-Backend
           # Fijado a un SHA de backend/develop para que el E2E no dependa
           # del estado móvil de main. Actualizar este SHA al subir el backend.
-          ref: 7c9f2d7f0b52a24a23d32a4918b11b5259186cb1
+          ref: 9e67aabd74d97e5e28be67575037c0b6043f2dd3
           path: backend
 
       - name: Install backend deps
