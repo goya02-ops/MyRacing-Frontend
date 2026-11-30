@@ -8,22 +8,20 @@ const Spinner = lazy(() => import('../../../components/Spinner.tsx'));
 const srcImage =
   'https://images.unsplash.com/photo-1690811200593-8563dfe35e85?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1470';
 
+import { useCountdown } from '../../../hooks/useCountdown';
+
 type Props = {
   selectedCombination: Combination;
   nextRace: Race | null;
-  countdown: {
-    days: number;
-    hours: number;
-    minutes: number;
-    seconds: number;
-  } | null;
 };
 
 export default function InformativeCard({
   selectedCombination,
   nextRace,
-  countdown,
 }: Props) {
+  const countdown = useCountdown(
+    nextRace ? new Date(nextRace.registrationDeadline) : null,
+  );
   return (
     <>
       <div className="lg:col-span-2">
