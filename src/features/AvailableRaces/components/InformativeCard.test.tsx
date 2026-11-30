@@ -16,8 +16,6 @@ const combination = {
   },
 } as unknown as Combination;
 
-const countdown = { days: 0, hours: 1, minutes: 2, seconds: 3 };
-
 const raceWithoutUsers = {
   id: 1,
   raceDateTime: new Date(Date.now() + 86_400_000).toISOString(),
@@ -35,7 +33,6 @@ describe('InformativeCard (BE #59)', () => {
       <InformativeCard
         selectedCombination={combination}
         nextRace={raceWithoutUsers}
-        countdown={countdown}
       />,
     );
 
