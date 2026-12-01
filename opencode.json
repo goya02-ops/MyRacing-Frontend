@@ -12,12 +12,7 @@
       },
       "mui": {
         "type": "local",
-        "command": [
-          "pnpm",
-          "exec",
-          "mcp"
-        ],
-        "enabled": true
+        "command": ["pnpm", "exec", "mcp"]
       }
     }
   }
