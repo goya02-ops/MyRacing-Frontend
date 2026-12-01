@@ -6,8 +6,6 @@ interface MembershipAdminLogic {
   memberships: Membership[];
   editing: Membership | null;
   loading: boolean;
-  isError: boolean;
-  error: unknown;
   showHistory: boolean;
   currentMembership: Membership | undefined;
   setShowHistory: React.Dispatch<React.SetStateAction<boolean>>;
@@ -55,8 +53,6 @@ export function useMembershipAdmin(): MembershipAdminLogic {
     memberships,
     editing: crud.editing,
     loading: crud.loading,
-    isError: crud.isError,
-    error: crud.error,
     showHistory,
     currentMembership,
     setShowHistory,

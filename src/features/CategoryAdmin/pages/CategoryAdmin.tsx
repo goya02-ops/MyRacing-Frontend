@@ -23,8 +23,6 @@ export default function CategoryAdmin() {
     editing,
     isCreating,
     loading,
-    isError,
-    error,
     handleSave,
     handleCancel,
     handleNew: handleNewCategory,
@@ -37,16 +35,6 @@ export default function CategoryAdmin() {
     return (
       <div className="flex justify-center items-center py-20">
         <p className="text-gray-400">Cargando categorías...</p>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <p className="text-red-400">
-          {error instanceof Error ? error.message : 'Error al cargar categorías.'}
-        </p>
       </div>
     );
   }

@@ -46,20 +46,6 @@ export async function forgotPassword(email: string) {
   return data;
 }
 
-export async function resetPassword(token: string, newPassword: string) {
-  const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, newPassword }),
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.message || 'Error al restablecer la contraseña');
-  }
-  return data;
-}
-
 export function getStoredUser() {
   const userStr = localStorage.getItem('user');
   return userStr ? JSON.parse(userStr) : null;

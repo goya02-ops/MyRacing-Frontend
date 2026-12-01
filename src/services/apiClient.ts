@@ -1,31 +1,21 @@
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
 
-type RefreshSubscriber = {
-  resolve: (token: string) => void;
-  reject: (error: unknown) => void;
-};
-
 let isRefreshing = false;
-let refreshSubscribers: RefreshSubscriber[] = [];
+let refreshSubscribers: ((token: string) => void)[] = [];
 // Callback para manejar cuando el refresh token falla
 let authFailureHandler: (() => void) | null = null;
-export function setAuthFailureHandler(handler: (() => void) | null) {
+export function setAuthFailureHandler(handler: () => void) {
   authFailureHandler = handler;
 }
 
 function onRefreshed(token: string) {
-  refreshSubscribers.forEach(({ resolve }) => resolve(token));
+  refreshSubscribers.forEach((callback) => callback(token));
   refreshSubscribers = [];
 }
 
-function onRefreshError(error: unknown) {
-  refreshSubscribers.forEach(({ reject }) => reject(error));
-  refreshSubscribers = [];
-}
-
-function addRefreshSubscriber(subscriber: RefreshSubscriber) {
-  refreshSubscribers.push(subscriber);
+function addRefreshSubscriber(callback: (token: string) => void) {
+  refreshSubscribers.push(callback);
 }
 
 async function refreshToken() {
@@ -97,17 +87,13 @@ export async function fetchWithAuth(
         });
       } catch (error) {
         isRefreshing = false;
-        onRefreshError(error);
         throw error;
       }
     } else {
-      return new Promise((resolve, reject) => {
-        addRefreshSubscriber({
-          resolve: (token: string) => {
-            headers["Authorization"] = `Bearer ${token}`;
-            resolve(fetch(`${API_BASE_URL}${url}`, { ...options, headers }));
-          },
-          reject,
+      return new Promise((resolve) => {
+        addRefreshSubscriber((token: string) => {
+          headers["Authorization"] = `Bearer ${token}`;
+          resolve(fetch(`${API_BASE_URL}${url}`, { ...options, headers }));
         });
       });
     }

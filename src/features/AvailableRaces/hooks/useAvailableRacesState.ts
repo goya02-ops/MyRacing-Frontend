@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Combination, Simulator } from '../../../types/entities';
 import { useCurrentCombinations } from './useCurrentCombinations';
 import { useCombinationRaces } from './useCombinationRaces';
+import { useCountdown } from '../../../hooks/useCountdown';
 
 export function useAvailableRacesState() {
   // Estado local de UI
@@ -36,6 +37,11 @@ export function useAvailableRacesState() {
     return { nextRaces: upcoming, pastRaces: past };
   }, [racesData]);
 
+  // El countdown usa la primera carrera de la lista filtrada
+  const countdown = useCountdown(
+    nextRaces.length > 0 ? new Date(nextRaces[0].registrationDeadline) : null
+  );
+
   const resetSelection = () => {
     setSelectedSimulator(null);
     setSelectedCombination(null);
@@ -52,6 +58,7 @@ export function useAvailableRacesState() {
     filteredCombinations,
     nextRaces,
     pastRaces,
+    countdown,
     resetSelection,
   };
 }

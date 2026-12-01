@@ -9,7 +9,7 @@ interface CombinationWithId extends Combination {
 }
 
 export function useCombinationAdmin() {
-  const { list: rawList, isLoading: loadingCombinations, isError, error } = useEntityQuery(Combination as any);
+  const { list: rawList, isLoading: loadingCombinations } = useEntityQuery(Combination as any);
   
   const { saveEntity: mutateSave, isSaving } = useEntityMutation(Combination as any);
 
@@ -49,8 +49,6 @@ export function useCombinationAdmin() {
     editing,
     setEditing,
     loading: loadingCombinations || isSaving, 
-    isError,
-    error,
     handleSave,
     handleCancel,
     handleNew,

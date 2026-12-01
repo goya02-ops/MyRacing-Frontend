@@ -12,8 +12,6 @@ import { toast } from '../components/tremor/toast/hook/useToast';
 export interface EntityCRUD<T> {
   list: T[];
   loading: boolean;
-  isError: boolean;
-  error: unknown;
   editing: T | null;
   isCreating: boolean;
   isSaving: boolean;
@@ -33,7 +31,7 @@ export interface EntityCRUD<T> {
 export function useEntityCRUD<T extends { id?: number }>(
   cls: Constructor<T>,
 ): EntityCRUD<T> {
-  const { list, isLoading: loading, isError, error } = useEntityQuery<T>(cls);
+  const { list, isLoading: loading } = useEntityQuery<T>(cls);
   const { saveEntity: mutateSave, isSaving } = useEntityMutation<T>(cls);
 
   const [editing, setEditing] = useState<T | null>(null);
@@ -74,8 +72,6 @@ export function useEntityCRUD<T extends { id?: number }>(
   return {
     list,
     loading,
-    isError,
-    error,
     editing,
     isCreating,
     isSaving,

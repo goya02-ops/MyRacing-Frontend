@@ -25,8 +25,6 @@ export default function CircuitAdmin() {
   const {
     list,
     loading,
-    isError,
-    error,
     editing,
     isCreating,
     handleNew: handleNewCircuit,
@@ -41,16 +39,6 @@ export default function CircuitAdmin() {
     return (
       <div className="flex justify-center items-center py-20">
         <Spinner>Cargando circuitos...</Spinner>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <p className="text-red-400">
-          {error instanceof Error ? error.message : 'Error al cargar circuitos.'}
-        </p>
       </div>
     );
   }

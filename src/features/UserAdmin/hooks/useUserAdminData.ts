@@ -5,8 +5,6 @@ import { User } from '../../../types/entities';
 interface UserAdminData {
   list: User[];
   loading: boolean;
-  isError: boolean;
-  error: unknown;
 }
 
 /**
@@ -14,12 +12,12 @@ interface UserAdminData {
  * existe), así que alcanza con la primitiva de datos.
  */
 export function useUserAdminData(): UserAdminData {
-  const { list: allUsers, isLoading: loading, isError, error } = useEntityQuery(User);
+  const { list: allUsers, isLoading: loading } = useEntityQuery(User);
 
   const list = useMemo(
     () => allUsers.filter((user) => user.type !== 'admin'),
     [allUsers],
   );
 
-  return { list, loading, isError, error };
+  return { list, loading };
 }
