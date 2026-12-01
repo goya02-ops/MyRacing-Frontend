@@ -21,4 +21,3 @@ cambia, actualizar `AGENTS.md`, no duplicarlo acá.
 - Los subagentes de OpenCode (`.opencode/agents/{tester,programador,juez}.md`)
   describen los roles del pipeline TDD; aplican igual con Claude.
 - Producto y usuarios: `PRODUCT.md`. Skills vendoreadas: `.agents/skills/`.
-- `.agents/AGENTS.md` está deprecado (redirige al raíz); no agregar contenido.

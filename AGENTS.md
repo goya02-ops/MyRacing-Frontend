@@ -35,4 +35,10 @@ Se lee vía `import.meta.env` (`services/apiClient.ts:1-2`).
 - MCP `mui` (docs oficiales de MUI): local vía `pnpm exec mcp`, binario de la devDependency
   `@mui/mcp` fijada en el lockfile (nunca `npx`). Configurado para OpenCode en `opencode.json`
   y para Claude Code en `.mcp.json`; solo requiere `pnpm install`, sin credenciales.
+- MCP `mercadopago` (remoto, cuenta de **prueba**): autentica con el Access Token de test
+  leído de la variable de entorno `MERCADOPAGO_ACCESS_TOKEN` del shell (no de `.env.local`,
+  que solo lee Vite). Mismo server en `opencode.json` (`{env:...}`) y `.mcp.json` (`${...}`);
+  el token nunca se commitea.
+- `DESIGN.md`: **pendiente**. Se genera con `/impeccable init` una vez definido el diseño
+  con MUI; hasta entonces el único artefacto de diseño vigente es `PRODUCT.md`.
 - Deploy Vercel auto a `main`.
