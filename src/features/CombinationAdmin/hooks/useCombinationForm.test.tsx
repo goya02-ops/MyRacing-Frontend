@@ -20,7 +20,7 @@ function wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-describe('useCombinationForm (BE #66)', () => {
+describe('useCombinationForm', () => {
   afterEach(() => {
     cleanup();
     mockFetchOne.mockReset();
@@ -63,9 +63,9 @@ describe('useCombinationForm (BE #66)', () => {
     expect(result.current.form.lapsNumber).toBe(25);
 
     act(() => {
-      result.current.handleSelectChange('userType', 'Premium');
+      result.current.handleSelectChange('userType', 'premium');
     });
-    expect(result.current.form.userType).toBe('Premium');
+    expect(result.current.form.userType).toBe('premium');
   });
 
   it('handleInputChange convierte los inputs numéricos a number', () => {

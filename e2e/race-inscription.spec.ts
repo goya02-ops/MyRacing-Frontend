@@ -25,7 +25,7 @@ const COMBINATION_ID = 7;
 
 const combination = {
   id: COMBINATION_ID,
-  userType: 'Común',
+  userType: 'common',
   dateTo: '2999-12-31T00:00:00.000Z',
   lapsNumber: 10,
   obligatoryStopsQuantity: 2,

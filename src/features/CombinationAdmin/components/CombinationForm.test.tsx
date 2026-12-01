@@ -36,7 +36,7 @@ function renderForm(
   return { value };
 }
 
-describe('CombinationForm (BE #66: sin props, form/onChange únicos)', () => {
+describe('CombinationForm (sin props, form/onChange únicos)', () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => cleanup());
 
@@ -65,7 +65,7 @@ describe('CombinationForm (BE #66: sin props, form/onChange únicos)', () => {
     const saved = vi.mocked(value.handleSave).mock.calls[0][0];
     expect(saved.lapsNumber).toBe(25);
     expect(saved.dateFrom).toBe('2026-01-01T08:00');
-    expect(saved.userType).toBe('Común');
+    expect(saved.userType).toBe('common');
   });
 
   it('al pulsar Cancelar llama a handleCancel del contexto', () => {
@@ -85,7 +85,7 @@ describe('CombinationForm (BE #66: sin props, form/onChange únicos)', () => {
 
     expect(vi.mocked(value.handleSave)).toHaveBeenCalledTimes(1);
     expect(vi.mocked(value.handleSave).mock.calls[0][0].userType).toBe(
-      'Premium',
+      'premium',
     );
   });
 });
