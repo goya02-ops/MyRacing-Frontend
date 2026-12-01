@@ -7,9 +7,11 @@ import {
   SelectValue,
   SelectContent,
 } from '../../../../components/tremor/TremorComponents';
+import { COMBINATION_USER_TYPE_OPTIONS } from '../../../../utils/combination/userType';
 
 interface Props {
-  form: Pick<Combination, 'userType'>;
+  // Parcial: en una combinación nueva el tipo todavía no está elegido.
+  form: Partial<Pick<Combination, 'userType'>>;
   onSelectChange: (name: string, value: string) => void;
 }
 
@@ -20,7 +22,8 @@ export function FormUserTypeSelect({ form, onSelectChange }: Props) {
         <Label htmlFor="userType">Tipo de Usuario</Label>
         <Select
           name="userType"
-          value={form.userType}
+          // '' mantiene el Select controlado y muestra el placeholder.
+          value={form.userType ?? ''}
           onValueChange={(v) => onSelectChange('userType', v)}
           required
         >
@@ -28,8 +31,11 @@ export function FormUserTypeSelect({ form, onSelectChange }: Props) {
             <SelectValue placeholder="Seleccione un tipo" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="Común">Común</SelectItem>
-            <SelectItem value="Premium">Premium</SelectItem>
+            {COMBINATION_USER_TYPE_OPTIONS.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>

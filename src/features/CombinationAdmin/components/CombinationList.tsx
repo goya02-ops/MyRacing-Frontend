@@ -4,6 +4,7 @@ import {
   getCircuitName,
   getSimulatorName,
 } from '../../../utils/combination/getters';
+import { COMBINATION_USER_TYPE_LABELS } from '../../../utils/combination/userType';
 import {
   Button,
   Badge,
@@ -58,9 +59,9 @@ export const CombinationList: React.FC = () => {
             </TableCell>
             <TableCell className="text-center">
               <Badge
-                variant={comb.userType === 'Premium' ? 'warning' : 'default'}
+                variant={comb.userType === 'premium' ? 'warning' : 'default'}
               >
-                {comb.userType?.toUpperCase()}
+                {COMBINATION_USER_TYPE_LABELS[comb.userType].toUpperCase()}
               </Badge>
             </TableCell>
             <TableCell className="text-right">
