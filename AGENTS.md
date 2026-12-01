@@ -32,4 +32,7 @@ Se lee vía `import.meta.env` (`services/apiClient.ts:1-2`).
 - E2E full-stack con `reuseExistingServer` (`playwright.config.ts`); detalle de pagos
   en el AGENTS.md raíz. Browsers: `pnpm exec playwright install --with-deps chromium`
   (nunca `npx`). Local: frontend en `:5173` (override con `PLAYWRIGHT_BASE_URL`) y backend en `:3000`.
-- MCP `mui` local vía `pnpm exec mcp` (ver `opencode.json`); deploy Vercel auto a `main`.
+- MCP `mui` (docs oficiales de MUI): local vía `pnpm exec mcp`, binario de la devDependency
+  `@mui/mcp` fijada en el lockfile (nunca `npx`). Configurado para OpenCode en `opencode.json`
+  y para Claude Code en `.mcp.json`; solo requiere `pnpm install`, sin credenciales.
+- Deploy Vercel auto a `main`.

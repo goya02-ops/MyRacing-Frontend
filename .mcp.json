@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mui": {
+      "command": "pnpm",
+      "args": ["exec", "mcp"]
+    }
+  }
+}
