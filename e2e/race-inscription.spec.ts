@@ -43,7 +43,7 @@ const race = {
   id: 42,
   raceDateTime: '2999-01-01T12:00:00.000Z',
   registrationDeadline: '2999-01-01T10:00:00.000Z',
-  raceUsers: [],
+  registeredCount: 0,
   // Requerido por useRaceInscription.onSuccess para invalidar la query.
   combination: { id: COMBINATION_ID },
 };

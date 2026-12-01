@@ -24,7 +24,7 @@ const race = {
   id: 2,
   raceDateTime: new Date(Date.now() + 86_400_000).toISOString(),
   registrationDeadline: new Date(Date.now() + 3_600_000).toISOString(),
-  raceUsers: [],
+  registeredCount: 3,
   combination: { id: 3 },
 } as unknown as Race;
 
@@ -53,5 +53,22 @@ describe('RaceListItem (BE #55)', () => {
     );
 
     expect(handleInscription).toHaveBeenCalledTimes(1);
+  });
+
+  it('muestra la cantidad de inscriptos a partir de registeredCount', () => {
+    render(<RaceListItem race={race} user={user} />);
+
+    expect(screen.getByText('3 inscriptos')).toBeInTheDocument();
+  });
+
+  it('muestra 0 inscriptos cuando registeredCount no viene', () => {
+    const raceWithoutCount = {
+      ...race,
+      registeredCount: undefined,
+    } as unknown as Race;
+
+    render(<RaceListItem race={raceWithoutCount} user={user} />);
+
+    expect(screen.getByText('0 inscriptos')).toBeInTheDocument();
   });
 });
