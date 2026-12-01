@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// FE-11: E2E inscripción a carrera (issue #12).
+// E2E inscripción a carrera.
 // Flujo: home -> seleccionar combinación -> inscribirse en la próxima carrera.
 // La API se mockea con page.route para correr sin backend local. En CI
 // (job "E2E full stack") los mocks interceptan antes de llegar al backend real.
@@ -100,7 +100,7 @@ async function openCombinationDetail(page: Page) {
   await page.getByRole('button', { name: /Categoria Test/ }).click();
 }
 
-test.describe('FE-11: inscripción a carrera', () => {
+test.describe('inscripción a carrera', () => {
   test('inscribe y revalida las carreras de la combinación', async ({
     page,
   }) => {
