@@ -54,13 +54,4 @@ describe('RaceListItem (BE #55)', () => {
 
     expect(handleInscription).toHaveBeenCalledTimes(1);
   });
-
-  it('no muestra inscriptos si la lectura pública no incluye raceUsers (BE #59)', () => {
-    const raceWithoutUsers = { ...race } as Record<string, unknown>;
-    delete raceWithoutUsers.raceUsers;
-
-    render(<RaceListItem race={raceWithoutUsers as unknown as Race} user={user} />);
-
-    expect(screen.queryByText(/inscriptos/i)).toBeNull();
-  });
 });

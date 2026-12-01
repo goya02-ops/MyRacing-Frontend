@@ -25,6 +25,7 @@ export default function AvailableRaces() {
     filteredCombinations,
     nextRaces,
     pastRaces,
+    countdown,
     resetSelection,
   } = useAvailableRacesState();
 
@@ -79,6 +80,7 @@ export default function AvailableRaces() {
               <InformativeCard
                 selectedCombination={selectedCombination}
                 nextRace={nextRace}
+                countdown={countdown}
               />
               <div className="lg:col-span-1">
                 <CombinationCard

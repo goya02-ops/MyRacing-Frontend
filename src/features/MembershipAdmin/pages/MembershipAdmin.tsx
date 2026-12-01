@@ -16,8 +16,6 @@ export default function MembershipAdmin() {
     memberships,
     editing,
     loading,
-    isError,
-    error,
     showHistory,
     currentMembership,
     handleSave,
@@ -30,14 +28,6 @@ export default function MembershipAdmin() {
     return (
       <div className="flex justify-center items-center py-20 text-gray-400">
         Cargando membresías...
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="flex justify-center items-center py-20 text-red-400">
-        {error instanceof Error ? error.message : 'Error al cargar membresías.'}
       </div>
     );
   }

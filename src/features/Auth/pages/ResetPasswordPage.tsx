@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
-import { useMutation } from "@tanstack/react-query";
 import {
   Button,
   Input,
 } from "../../../components/tremor/TremorComponents.tsx";
-import { resetPassword } from "../../../services/authService.ts";
+import { fetchWithAuth } from "../../../services/apiClient.ts";
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -14,24 +13,9 @@ export default function ResetPasswordPage() {
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
-
-  const mutation = useMutation({
-    mutationFn: (vars: { token: string; newPassword: string }) =>
-      resetPassword(vars.token, vars.newPassword),
-    onSuccess: () => {
-      setSuccess(true);
-      setTimeout(() => navigate("/login"), 3000);
-    },
-    onError: (err: unknown) => {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Error al procesar la solicitud. Intenta nuevamente.",
-      );
-    },
-  });
 
   if (!token) {
     return (
@@ -67,7 +51,27 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    mutation.mutate({ token: token as string, newPassword });
+    setLoading(true);
+
+    try {
+      const response = await fetchWithAuth("/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({ token, newPassword }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        setError(data.message || "Error al restablecer la contraseña");
+        return;
+      }
+
+      setSuccess(true);
+      setTimeout(() => navigate("/login"), 3000);
+    } catch {
+      setError("Error al procesar la solicitud. Intenta nuevamente.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (success) {
@@ -124,8 +128,8 @@ export default function ResetPasswordPage() {
             className="bg-gray-800 border-gray-700 text-gray-100"
           />
 
-          <Button type="submit" className="w-full" isLoading={mutation.isPending}>
-            {mutation.isPending ? "Procesando..." : "Restablecer contraseña"}
+          <Button type="submit" className="w-full" isLoading={loading}>
+            {loading ? "Procesando..." : "Restablecer contraseña"}
           </Button>
 
           <div className="text-center">

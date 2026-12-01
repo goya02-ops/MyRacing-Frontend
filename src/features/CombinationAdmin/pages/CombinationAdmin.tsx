@@ -35,7 +35,6 @@ export default function CombinationAdmin() {
     editing,
     loading: loadingCombinations,
     isCreating,
-    isError,
     filtersVisible,
     setFiltersVisible,
     filters,
@@ -79,14 +78,6 @@ export default function CombinationAdmin() {
     return (
       <div className="flex justify-center items-center py-20">
         <Spinner>Cargando dependencias...</Spinner>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <p className="text-red-400">Error al cargar combinaciones.</p>
       </div>
     );
   }
