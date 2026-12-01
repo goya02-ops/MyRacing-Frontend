@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { CombinationCard } from './CombinationCard';
 import { useRaceInscription } from '../hooks/useRaceInscription';
 import { Combination, Race, User } from '../../../types/entities';
+import { badgeVariants } from '../../../components/tremor/Badge';
 
 // Se mockea el hook para observar que se invoque SIEMPRE (hook incondicional)
 // y que el botón dispare el handler (botón vivo).
@@ -31,13 +32,13 @@ const combination = {
   dateTo: '2026-12-31',
   lapsNumber: 3,
   obligatoryStopsQuantity: 1,
-  userType: 'Común',
+  userType: 'common',
   raceIntervalMinutes: 30,
 } as unknown as Combination;
 
 const nextRace = { id: 7, combination: { id: 5 } } as unknown as Race;
 
-describe('CombinationCard (BE #55)', () => {
+describe('CombinationCard', () => {
   beforeEach(() => {
     mockUseRaceInscription.mockClear();
     handleInscription.mockClear();
@@ -65,5 +66,26 @@ describe('CombinationCard (BE #55)', () => {
     );
 
     expect(handleInscription).toHaveBeenCalledTimes(1);
+  });
+
+  it('con userType "common" muestra el badge "COMÚN" con la variante de común', () => {
+    render(<CombinationCard combination={combination} nextRace={nextRace} />);
+
+    expect(screen.getByText('COMÚN')).toHaveClass(
+      ...badgeVariants({ variant: 'success' }).split(' '),
+    );
+  });
+
+  it('con userType "premium" muestra el badge "PREMIUM" con la variante warning', () => {
+    render(
+      <CombinationCard
+        combination={{ ...combination, userType: 'premium' }}
+        nextRace={nextRace}
+      />,
+    );
+
+    expect(screen.getByText('PREMIUM')).toHaveClass(
+      ...badgeVariants({ variant: 'warning' }).split(' '),
+    );
   });
 });

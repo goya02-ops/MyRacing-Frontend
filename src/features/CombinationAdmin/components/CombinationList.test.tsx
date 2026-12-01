@@ -4,8 +4,10 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import CombinationList from './CombinationList';
 import { CombinationAdminProvider } from '../../../context/CombinationAdminContext';
 import {
+  combinationFixture,
   makeCombinationAdminContextValue,
 } from '../../../test/fixtures/combinationAdmin';
+import { badgeVariants } from '../../../components/tremor/Badge';
 import type { CombinationAdminContextType } from '../../../context/CombinationAdminContext';
 
 vi.mock('../components/CombinationForm', () => ({
@@ -24,7 +26,7 @@ function renderList(
   return { value };
 }
 
-describe('CombinationList (BE #66: sin props, lee del contexto)', () => {
+describe('CombinationList (sin props, lee del contexto)', () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => cleanup());
 
@@ -73,5 +75,21 @@ describe('CombinationList (BE #66: sin props, lee del contexto)', () => {
     fireEvent.click(screen.getByText('Cancelar'));
 
     expect(value.handleCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('con userType "common" muestra el badge "COMÚN"', () => {
+    const common = combinationFixture({ userType: 'common' });
+    renderList({ list: [common], filteredList: [common] });
+
+    expect(screen.getByText('COMÚN')).toBeInTheDocument();
+  });
+
+  it('con userType "premium" muestra el badge "PREMIUM" con la variante warning', () => {
+    const premium = combinationFixture({ userType: 'premium' });
+    renderList({ list: [premium], filteredList: [premium] });
+
+    expect(screen.getByText('PREMIUM')).toHaveClass(
+      ...badgeVariants({ variant: 'warning' }).split(' '),
+    );
   });
 });

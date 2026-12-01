@@ -46,7 +46,7 @@ export function combinationFixture(
     dateTo: '2026-01-31T18:00',
     lapsNumber: 10,
     obligatoryStopsQuantity: 1,
-    userType: 'Común',
+    userType: 'common',
     raceIntervalMinutes: 30,
     categoryVersion,
     circuitVersion,

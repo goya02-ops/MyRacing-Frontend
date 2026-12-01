@@ -14,6 +14,9 @@ export class Category {
 
 export type UserType = 'admin' | 'common' | 'premium';
 
+// Una combinación se habilita para usuarios comunes o premium, nunca para admin.
+export type CombinationUserType = Exclude<UserType, 'admin'>;
+
 export class User {
   id?: number;
   userName: string = '';
@@ -57,7 +60,8 @@ export class Combination {
   dateTo: string = '';
   lapsNumber: number = 0;
   obligatoryStopsQuantity: number = 0;
-  userType: string = '';
+  // Sin default: una combinación nueva arranca sin tipo elegido en el form.
+  userType!: CombinationUserType;
   raceIntervalMinutes: number = 30;
   categoryVersion?: CategoryVersion;
   circuitVersion?: CircuitVersion;
