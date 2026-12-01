@@ -78,5 +78,6 @@ export class Race {
   raceDateTime: string = '';
   registrationDeadline: string = '';
   raceUsers?: RaceUser[];
+  registeredCount?: number;
   combination!: Combination;
 }

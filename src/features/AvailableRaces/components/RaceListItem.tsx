@@ -42,7 +42,7 @@ export function RaceListItem({ race, user }: Props) {
             <div className="flex items-center space-x-1.5">
               <RiUserFill className="size-5 text-gray-500" />
               <p className="text-sm text-gray-400">
-                {race.raceUsers?.length} inscriptos
+                {race.registeredCount ?? 0} inscriptos
               </p>
             </div>
           )}
