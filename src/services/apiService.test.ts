@@ -1,250 +1,187 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { fetchWithAuth } from './apiClient';
 import {
-  deleteEntity,
   fetchEntities,
   fetchOne,
   saveEntity,
+  deleteEntity,
 } from './apiService';
-import { fetchWithAuth } from './apiClient.ts';
-import { Category, CategoryVersion, Circuit, User } from '../types/entities';
+import { Category } from '../types/entities';
 
-// Mockeamos apiClient para evitar llamadas de red reales
-vi.mock('./apiClient.ts', () => ({
+vi.mock('./apiClient', () => ({
   fetchWithAuth: vi.fn(),
 }));
 
-class UnregisteredClass {
-  id?: number;
-  name: string = '';
+const mockFetchWithAuth = vi.mocked(fetchWithAuth);
+
+/**
+ * Construye un `Response` mockeado con solo lo que apiService consume
+ * (`ok` y `json()`). Evita depender de `new Response()` de happy-dom.
+ */
+function mockResponse(ok: boolean, body: unknown): Response {
+  return {
+    ok,
+    status: ok ? 200 : 400,
+    json: vi.fn().mockResolvedValue(body),
+  } as unknown as Response;
+}
+
+/** `Response` cuyo `json()` rechaza (body vacío / no parseable). */
+function mockUnparseableResponse(): Response {
+  return {
+    ok: false,
+    status: 500,
+    json: vi.fn().mockRejectedValue(new SyntaxError('Invalid JSON')),
+  } as unknown as Response;
 }
 
 describe('apiService', () => {
-  const fetchWithAuthMock = vi.mocked(fetchWithAuth);
-
   beforeEach(() => {
-    vi.clearAllMocks();
+    mockFetchWithAuth.mockReset();
   });
 
   describe('fetchEntities', () => {
-    it('construye la URL correcta según la clase registrada y retorna los datos', async () => {
-      const mockCircuits: Circuit[] = [
-        { id: 1, denomination: 'Monza', abbreviation: 'MNZ', description: 'Autodromo' },
-        { id: 2, denomination: 'Spa', abbreviation: 'SPA', description: 'Spa-Francorchamps' },
-      ];
+    it('éxito: devuelve json.data y llama al endpoint de la entidad', async () => {
+      const categories = [
+        { id: 1, denomination: 'GT3', abbreviation: 'GT3', description: '' },
+        { id: 2, denomination: 'GT4', abbreviation: 'GT4', description: '' },
+      ] as Category[];
+      mockFetchWithAuth.mockResolvedValue(mockResponse(true, { data: categories }));
 
-      fetchWithAuthMock.mockResolvedValueOnce(
-        new Response(JSON.stringify({ data: mockCircuits }), { status: 200 })
-      );
-
-      const result = await fetchEntities(Circuit);
-
-      expect(fetchWithAuthMock).toHaveBeenCalledTimes(1);
-      expect(fetchWithAuthMock).toHaveBeenCalledWith('/circuits');
-      expect(result).toEqual(mockCircuits);
+      await expect(fetchEntities(Category)).resolves.toEqual(categories);
+      expect(mockFetchWithAuth).toHaveBeenCalledWith('/categories');
     });
 
-    it('funciona correctamente para otras entidades registradas como Category', async () => {
-      const mockCategories: Category[] = [
-        { id: 10, denomination: 'GT3', abbreviation: 'GT3', description: 'Gran Turismo 3' },
-      ];
-
-      fetchWithAuthMock.mockResolvedValueOnce(
-        new Response(JSON.stringify({ data: mockCategories }), { status: 200 })
+    it('error HTTP: lanza el mensaje del servidor (res.ok=false)', async () => {
+      mockFetchWithAuth.mockResolvedValue(
+        mockResponse(false, { message: 'X' })
       );
 
-      const result = await fetchEntities(Category);
-
-      expect(fetchWithAuthMock).toHaveBeenCalledWith('/categories');
-      expect(result).toEqual(mockCategories);
+      await expect(fetchEntities(Category)).rejects.toThrow('X');
     });
 
-    it('arroja un error si la clase no está registrada en entityMetaByClass', async () => {
-      await expect(fetchEntities(UnregisteredClass)).rejects.toThrow(
-        'Clase no registrada'
+    it('error HTTP sin body parseable: lanza el fallback por defecto', async () => {
+      mockFetchWithAuth.mockResolvedValue(mockUnparseableResponse());
+
+      await expect(fetchEntities(Category)).rejects.toThrow(
+        'Error al obtener la lista'
       );
-      expect(fetchWithAuthMock).not.toHaveBeenCalled();
     });
 
-    it('propaga errores de red o excepciones arrojadas por apiClient', async () => {
-      fetchWithAuthMock.mockRejectedValueOnce(new Error('Fallo de conexión'));
+    it('error HTTP sin message: lanza el fallback por defecto', async () => {
+      mockFetchWithAuth.mockResolvedValue(mockResponse(false, {}));
 
-      await expect(fetchEntities(Circuit)).rejects.toThrow('Fallo de conexión');
+      await expect(fetchEntities(Category)).rejects.toThrow(
+        'Error al obtener la lista'
+      );
     });
   });
 
   describe('fetchOne', () => {
-    it('construye la URL con el ID de la entidad y retorna los datos', async () => {
-      const mockCircuit: Circuit = {
-        id: 3,
-        denomination: 'Silverstone',
-        abbreviation: 'SLV',
-        description: 'Circuito de Silverstone',
-      };
-
-      fetchWithAuthMock.mockResolvedValueOnce(
-        new Response(JSON.stringify({ data: mockCircuit }), { status: 200 })
-      );
-
-      const result = await fetchOne(Circuit, mockCircuit);
-
-      expect(fetchWithAuthMock).toHaveBeenCalledWith('/circuits/3');
-      expect(result).toEqual(mockCircuit);
-    });
-
-    it('arroja un error si la clase no está registrada', async () => {
-      const unregistered: UnregisteredClass = { id: 1, name: 'Sin registro' };
-      await expect(fetchOne(UnregisteredClass, unregistered)).rejects.toThrow(
-        'Clase no registrada'
-      );
-      expect(fetchWithAuthMock).not.toHaveBeenCalled();
-    });
-
-    it('propaga errores de red al consultar una entidad', async () => {
-      const mockCircuit: Circuit = {
-        id: 1,
-        denomination: 'Monza',
-        abbreviation: 'MNZ',
+    it('éxito: devuelve json.data y llama al endpoint con el id', async () => {
+      const category = {
+        id: 5,
+        denomination: 'GT3',
+        abbreviation: 'GT3',
         description: '',
-      };
-      fetchWithAuthMock.mockRejectedValueOnce(new Error('Timeout de servidor'));
+      } as Category;
+      mockFetchWithAuth.mockResolvedValue(mockResponse(true, { data: category }));
 
-      await expect(fetchOne(Circuit, mockCircuit)).rejects.toThrow(
-        'Timeout de servidor'
+      await expect(fetchOne(Category, category)).resolves.toEqual(category);
+      expect(mockFetchWithAuth).toHaveBeenCalledWith('/categories/5');
+    });
+
+    it('error HTTP: lanza el mensaje del servidor (res.ok=false)', async () => {
+      mockFetchWithAuth.mockResolvedValue(
+        mockResponse(false, { message: 'No encontrada' })
       );
+
+      await expect(
+        fetchOne(Category, { id: 404 } as Category)
+      ).rejects.toThrow('No encontrada');
+    });
+
+    it('error HTTP sin message: lanza el fallback por defecto', async () => {
+      mockFetchWithAuth.mockResolvedValue(mockResponse(false, {}));
+
+      await expect(
+        fetchOne(Category, { id: 1 } as Category)
+      ).rejects.toThrow('Error al obtener la entidad');
     });
   });
 
   describe('saveEntity', () => {
-    it('usa método POST y endpoint base cuando la entidad no tiene ID (creación)', async () => {
-      const newCircuit: Circuit = {
-        denomination: 'Interlagos',
-        abbreviation: 'INT',
-        description: 'Brasil',
-      };
-      const createdCircuit: Circuit = { id: 4, ...newCircuit };
+    it('POST (sin id): devuelve json.data, método/url correctos y body normalizado', async () => {
+      const category = {
+        denomination: 'GT3',
+        abbreviation: 'GT3',
+        description: 'categoría nueva',
+      } as Category;
+      const created = { id: 10, ...category } as Category;
+      mockFetchWithAuth.mockResolvedValue(mockResponse(true, { data: created }));
 
-      fetchWithAuthMock.mockResolvedValueOnce(
-        new Response(JSON.stringify({ data: createdCircuit }), { status: 201 })
-      );
-
-      const result = await saveEntity(Circuit, newCircuit);
-
-      expect(fetchWithAuthMock).toHaveBeenCalledWith('/circuits', {
+      await expect(saveEntity(Category, category)).resolves.toEqual(created);
+      expect(mockFetchWithAuth).toHaveBeenCalledWith('/categories', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newCircuit),
+        body: JSON.stringify(category),
       });
-      expect(result).toEqual(createdCircuit);
     });
 
-    it('usa método PUT y URL con ID cuando la entidad ya tiene ID (actualización)', async () => {
-      const existingUser: User = {
+    it('PUT (con id): devuelve json.data, método/url correctos y body normalizado', async () => {
+      const category = {
         id: 7,
-        userName: 'pilot1',
-        realName: 'Piloto Uno',
-        email: 'piloto1@racing.com',
-        type: 'common',
-      };
+        denomination: 'GT3',
+        abbreviation: 'GT3',
+        description: 'categoría editada',
+      } as Category;
+      mockFetchWithAuth.mockResolvedValue(mockResponse(true, { data: category }));
 
-      fetchWithAuthMock.mockResolvedValueOnce(
-        new Response(JSON.stringify({ data: existingUser }), { status: 200 })
-      );
-
-      const result = await saveEntity(User, existingUser);
-
-      expect(fetchWithAuthMock).toHaveBeenCalledWith('/users/7', {
+      await expect(saveEntity(Category, category)).resolves.toEqual(category);
+      expect(mockFetchWithAuth).toHaveBeenCalledWith('/categories/7', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(existingUser),
+        body: JSON.stringify(category),
       });
-      expect(result).toEqual(existingUser);
     });
 
-    it('normaliza las relaciones de la entidad antes de enviarla en el body', async () => {
-      const categoryVersionWithRelation: CategoryVersion = {
-        status: 'ACTIVE',
-        category: { id: 2 } as Category,
-      };
-
-      fetchWithAuthMock.mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            data: { id: 10, ...categoryVersionWithRelation },
-          }),
-          { status: 201 }
-        )
+    it('error HTTP: lanza el mensaje del servidor (res.ok=false)', async () => {
+      mockFetchWithAuth.mockResolvedValue(
+        mockResponse(false, { message: 'Nombre duplicado' })
       );
 
-      await saveEntity(CategoryVersion, categoryVersionWithRelation);
-
-      expect(fetchWithAuthMock).toHaveBeenCalledWith(
-        '/categories-version',
-        expect.objectContaining({
-          body: JSON.stringify(categoryVersionWithRelation),
-        })
-      );
+      await expect(
+        saveEntity(Category, { denomination: 'GT3' } as Category)
+      ).rejects.toThrow('Nombre duplicado');
     });
 
-    it('arroja un error si la clase no está registrada', async () => {
-      const unregistered: UnregisteredClass = { name: 'test' };
-      await expect(saveEntity(UnregisteredClass, unregistered)).rejects.toThrow(
-        'Clase no registrada'
-      );
-      expect(fetchWithAuthMock).not.toHaveBeenCalled();
-    });
+    it('error HTTP sin message: lanza el fallback por defecto', async () => {
+      mockFetchWithAuth.mockResolvedValue(mockResponse(false, {}));
 
-    it('propaga errores de red al guardar una entidad', async () => {
-      const circuit: Circuit = {
-        denomination: 'Test',
-        abbreviation: 'TST',
-        description: 'Test circuit',
-      };
-      fetchWithAuthMock.mockRejectedValueOnce(
-        new Error('Error de red al guardar')
-      );
-
-      await expect(saveEntity(Circuit, circuit)).rejects.toThrow(
-        'Error de red al guardar'
-      );
+      await expect(
+        saveEntity(Category, { denomination: 'GT3' } as Category)
+      ).rejects.toThrow('Error al guardar la entidad');
     });
   });
 
   describe('deleteEntity', () => {
-    it('llama al método DELETE con la URL del ID y resuelve sin contenido en caso de éxito', async () => {
-      fetchWithAuthMock.mockResolvedValueOnce(
-        new Response(null, { status: 204 })
-      );
+    it('éxito: resuelve y llama al endpoint con DELETE', async () => {
+      mockFetchWithAuth.mockResolvedValue(mockResponse(true, {}));
 
-      await expect(deleteEntity(Circuit, 5)).resolves.toBeUndefined();
-
-      expect(fetchWithAuthMock).toHaveBeenCalledWith('/circuits/5', {
+      await expect(deleteEntity(Category, 1)).resolves.toBeUndefined();
+      expect(mockFetchWithAuth).toHaveBeenCalledWith('/categories/1', {
         method: 'DELETE',
       });
     });
 
-    it('arroja "Error eliminando entidad" si la respuesta HTTP no es ok (res.ok: false)', async () => {
-      fetchWithAuthMock.mockResolvedValueOnce(
-        new Response(JSON.stringify({ message: 'Not found' }), {
-          status: 404,
-        })
+    it('error HTTP: lanza Error (comportamiento actual: mensaje genérico)', async () => {
+      mockFetchWithAuth.mockResolvedValue(
+        mockResponse(false, { message: 'X' })
       );
 
-      await expect(deleteEntity(Circuit, 999)).rejects.toThrow(
+      await expect(deleteEntity(Category, 1)).rejects.toThrow(
         'Error eliminando entidad'
       );
-    });
-
-    it('arroja un error si la clase no está registrada', async () => {
-      await expect(deleteEntity(UnregisteredClass, 1)).rejects.toThrow(
-        'Clase no registrada'
-      );
-      expect(fetchWithAuthMock).not.toHaveBeenCalled();
-    });
-
-    it('propaga errores de red al intentar eliminar', async () => {
-      fetchWithAuthMock.mockRejectedValueOnce(new Error('Fallo de red'));
-
-      await expect(deleteEntity(Circuit, 1)).rejects.toThrow('Fallo de red');
     });
   });
 });

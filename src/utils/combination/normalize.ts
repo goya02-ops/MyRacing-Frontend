@@ -1,6 +1,5 @@
 import { Combination } from '../../types/entities';
-
-const toId = (v: unknown) => (typeof v === 'object' && v ? (v as any).id : v);
+import { toId } from '../entityId';
 
 export function normalizeCombination(comb: Combination): Combination {
   return {
