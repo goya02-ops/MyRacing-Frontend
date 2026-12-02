@@ -1,29 +1,44 @@
 # AGENTS.md - MyRacing Frontend
 
-React 19 + Vite 7 + TypeScript + Tailwind 3/Tremor + TanStack Query. pnpm 10, Node 20+.
+React 19 + Vite 7 + TS + Tailwind 3/Tremor + TanStack Query. pnpm 12, Node 22.
+
+Metodología, gates, E2E de pagos, Sonar y skills: ver `../AGENTS.md` (raíz DevOps, fuente canónica).
 
 ## Verificación
 
-| Command          | Description                          |
-| ---------------- | ------------------------------------ |
-| `pnpm dev`       | Vite dev server (port 5173)          |
-| `pnpm build`     | `tsc -b && vite build`               |
-| `pnpm lint`      | eslint                               |
-| `pnpm test`      | Vitest (happy-dom, setup src/test)   |
-| `pnpm test:e2e`  | Playwright (pendiente, issue FE-1)   |
+`pnpm lint` (`eslint . --max-warnings 0`) · `pnpm build` (`tsc -b && vite build`)
+`pnpm test` (`vitest run`) · `pnpm test:coverage` · `pnpm test:e2e` (`playwright test`)
 
-Verificación estándar: `pnpm lint && pnpm build && pnpm test`.
+Estándar: `pnpm lint && pnpm build && pnpm test`. Un archivo: `pnpm test <archivo>`.
 
-**Branch protection**: merge a `develop` se bloquea si fallan los tests. Merge a `main` exige además cobertura ≥80% (vitest coverage thresholds) y Quality Gate de SonarCloud verde.
+## Env
 
-## Gotchas
+`.env.local` (ver `.env.example`): `VITE_API_BASE_URL` + `VITE_MP_PUBLIC_KEY`.
+Se lee vía `import.meta.env` (`services/apiClient.ts:1-2`).
 
-- La API se configura con `VITE_API_BASE_URL` en `.env.local` (default `http://localhost:3000/api`). El README puede decir `.env` pero el código usa `import.meta.env`.
-- Vitest está configurado dentro de `vite.config.ts` (happy-dom, setup `src/test/setup.ts`, tests colocados `src/**/*.{test,spec}.*`, coverage v8 con thresholds).
-- Los servicios deben usar `src/services/apiClient.ts` (fetchWithAuth + refresh token). No hacer `fetch` ad-hoc salvo `authService`.
-- Manejo de errores: validar `res.ok` en los servicios (issue FE-15); evitar `alert()` para errores (evaluar toast, FE-16).
-- Skills: el proyecto usa **Vitest**, no Jest — la skill de testing recomendada en SKILLS.md debe alinearse (FE-18).
+## API y estructura
 
-## Estructura
+- Servicios vía `fetchWithAuth` (`services/apiClient.ts`, con refresh-token); solo
+  `authService.ts` usa `fetch` crudo. Validar `res.ok` (patrón `throwIfNotOk` en `apiService.ts`).
+- `src/features/<Feature>/{components,hooks,pages}`; compartidos en `src/hooks/`,
+  `src/services/`, `src/context/` (singular).
+- No tocar `src/components/tremor/` salvo que se pida (migración MUI en curso).
+- Preferir toasts para errores de UX (convención suave, sin lint que lo imponga).
 
-`src/features/<Feature>/{components,hooks,pages}` — cada feature tiene componentes, hooks (TanStack Query) y pages. Hooks compartidos en `src/hooks/`, servicios en `src/services/`, contexts en `src/context/`.
+## Quirks propios
+
+- Vitest en `vite.config.ts` (happy-dom, setup `src/test/setup.ts`). Tests que lean
+  el repo: `process.cwd()` + `join`, nunca `import.meta.url` (`src/test/ci-gate.test.ts`).
+- E2E full-stack con `reuseExistingServer` (`playwright.config.ts`); detalle de pagos
+  en el AGENTS.md raíz. Browsers: `pnpm exec playwright install --with-deps chromium`
+  (nunca `npx`). Local: frontend en `:5173` (override con `PLAYWRIGHT_BASE_URL`) y backend en `:3000`.
+- MCP `mui` (docs oficiales de MUI): local vía `pnpm exec mcp`, binario de la devDependency
+  `@mui/mcp` fijada en el lockfile (nunca `npx`). Configurado para OpenCode en `opencode.json`
+  y para Claude Code en `.mcp.json`; solo requiere `pnpm install`, sin credenciales.
+- MCP `mercadopago` (remoto, cuenta de **prueba**): autentica con el Access Token de test
+  leído de la variable de entorno `MERCADOPAGO_ACCESS_TOKEN` del shell (no de `.env.local`,
+  que solo lee Vite). Mismo server en `opencode.json` (`{env:...}`) y `.mcp.json` (`${...}`);
+  el token nunca se commitea.
+- `DESIGN.md`: **pendiente**. Se genera con `/impeccable init` una vez definido el diseño
+  con MUI; hasta entonces el único artefacto de diseño vigente es `PRODUCT.md`.
+- Deploy Vercel auto a `main`.

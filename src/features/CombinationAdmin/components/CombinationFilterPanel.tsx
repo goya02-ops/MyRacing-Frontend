@@ -8,6 +8,7 @@ import {
   SelectContent,
 } from '../../../components/tremor/TremorComponents';
 import { useCombinationAdminContext } from '../../../context/CombinationAdminContext.tsx';
+import { COMBINATION_USER_TYPE_OPTIONS } from '../../../utils/combination/userType.ts';
 
 import type {
   CombinationFilterLogic,
@@ -113,8 +114,11 @@ export default function CombinationFilterPanel({ filters }: FilterPanelProps) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">Todos</SelectItem>
-              <SelectItem value="COMÚN">Común</SelectItem>
-              <SelectItem value="PREMIUM">Premium</SelectItem>
+              {COMBINATION_USER_TYPE_OPTIONS.map(({ value, label }) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
