@@ -17,8 +17,8 @@ Estándar: `pnpm lint && pnpm build && pnpm test`. Un archivo: `pnpm test <archi
 `.env.local` (ver `.env.example`): `VITE_API_BASE_URL` + `VITE_MP_PUBLIC_KEY`.
 Se lee vía `import.meta.env` (`services/apiClient.ts:1-2`).
 Dos modos de dev (README de DevOps): local (`pnpm dev` acá) o todo en Docker
-(`docker compose up --build` desde DevOps, que pasa `VITE_*` por env). Los
-Dockerfiles de dev viven en DevOps: no agregar un `Dockerfile` acá.
+(`docker compose up --build` desde DevOps, que pasa `VITE_*` por env). El
+Dockerfile de dev vive en DevOps: no agregar un `Dockerfile` acá.
 
 ## API y estructura
 
