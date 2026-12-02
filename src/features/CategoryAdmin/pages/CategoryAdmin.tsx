@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { useCategoryAdmin } from '../hooks/useCategoryAdmin';
+import { Category } from '../../../types/entities';
+import { useEntityCRUD } from '../../../hooks/useEntityCRUD';
 import {
   Card,
   Button,
@@ -14,7 +15,7 @@ import {
 import { useScrollToElement } from '../../../hooks/useScrollToElement';
 import { CategoryRow } from '../components/CategoryRow';
 
-const CategoryForm = lazy(() => import('../components/CategoryForm'));
+const EntityForm = lazy(() => import('../../../components/forms/EntityForm'));
 
 export default function CategoryAdmin() {
   const {
@@ -24,9 +25,9 @@ export default function CategoryAdmin() {
     loading,
     handleSave,
     handleCancel,
-    handleNewCategory,
-    handleEditCategory,
-  } = useCategoryAdmin();
+    handleNew: handleNewCategory,
+    handleEdit: handleEditCategory,
+  } = useEntityCRUD(Category);
 
   const formContainerRef = useScrollToElement<HTMLDivElement>(editing);
 
@@ -64,7 +65,9 @@ export default function CategoryAdmin() {
                   <div className="text-center p-4">Cargando formulario...</div>
                 }
               >
-                <CategoryForm
+                <EntityForm
+                  key={editing?.id ?? 'new'}
+                  kind="category"
                   initial={editing}
                   onCancel={handleCancel}
                   onSave={handleSave}

@@ -1,10 +1,10 @@
 import React, { lazy, Suspense } from 'react';
-import { Combination } from '../../../types/entities';
 import {
   getCategoryName,
   getCircuitName,
   getSimulatorName,
 } from '../../../utils/combination/getters';
+import { COMBINATION_USER_TYPE_LABELS } from '../../../utils/combination/userType';
 import {
   Button,
   Badge,
@@ -12,28 +12,19 @@ import {
   TableCell,
 } from '../../../components/tremor/TremorComponents';
 import Spinner from '../../../components/Spinner';
+import { useCombinationAdminContext } from '../../../context/CombinationAdminContext';
 
 const CombinationForm = lazy(() => import('../components/CombinationForm'));
 
-// 1. Props limpias: no recibe 'simulators'
-interface CombinationListProps {
-  list: Combination[];
-  filteredList: Combination[];
-  editing: Combination | null;
-  isCreating: boolean;
-  handleEditCombination: (combination: Combination) => void;
-  handleCancel: () => void;
-  handleSave: (combination: Combination) => void;
-}
+export const CombinationList: React.FC = () => {
+  const {
+    filteredList,
+    editing,
+    isCreating,
+    handleCancel,
+    handleEditCombination,
+  } = useCombinationAdminContext();
 
-export const CombinationList: React.FC<CombinationListProps> = ({
-  filteredList,
-  editing,
-  isCreating,
-  handleEditCombination,
-  handleCancel,
-  handleSave,
-}) => {
   return (
     <>
       {filteredList.map((comb) => (
@@ -68,9 +59,9 @@ export const CombinationList: React.FC<CombinationListProps> = ({
             </TableCell>
             <TableCell className="text-center">
               <Badge
-                variant={comb.userType === 'Premium' ? 'warning' : 'default'}
+                variant={comb.userType === 'premium' ? 'warning' : 'default'}
               >
-                {comb.userType?.toUpperCase()}
+                {COMBINATION_USER_TYPE_LABELS[comb.userType].toUpperCase()}
               </Badge>
             </TableCell>
             <TableCell className="text-right">
@@ -103,11 +94,7 @@ export const CombinationList: React.FC<CombinationListProps> = ({
                       </div>
                     }
                   >
-                    <CombinationForm
-                      initial={editing as Combination}
-                      onSave={handleSave}
-                      onCancel={handleCancel}
-                    />
+                    <CombinationForm />
                   </Suspense>
                 </div>
               </TableCell>

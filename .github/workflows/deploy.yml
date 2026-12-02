@@ -10,15 +10,25 @@ jobs:
   deploy:
     name: Deploy frontend
     runs-on: ubuntu-latest
+    # Producción la publica Vercel automáticamente al mergear a main
+    # (integración Git). Como el merge a main exige tests + Coverage ≥80% +
+    # Quality Gate del proyecto, todo lo que llega a main ya está verde.
+    # Este workflow solo audita post-merge: re-verifica el Quality Gate.
     if: github.event.workflow_run.conclusion == 'success'
     environment: production
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Deploy checklist
+      - name: SonarCloud Quality Gate (auditoría post-merge)
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          echo "El CI pasó (lint, build, unit y e2e full-stack): este job solo corre si todo terminó con éxito."
-          echo "PLATAFORMA: Railway/Render con buildpack estático (sin Docker)."
-          echo "CREDENCIALES: definir como secrets del repo las variables del frontend:"
-          echo "  VITE_API_BASE_URL, VITE_MP_PUBLIC_KEY"
-          echo "Deploy manual inicial pendiente: configurar el servicio conectado a este repo (placeholder)."
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "Falta el secret SONAR_TOKEN: no se puede auditar el Quality Gate."
+            exit 1
+          fi
+          status=$(curl -s -u "$SONAR_TOKEN:" "https://sonarcloud.io/api/qualitygates/project_status?projectKey=goya02-ops_MyRacing-Frontend" | jq -r '.projectStatus.status')
+          echo "Quality Gate del proyecto: $status"
+          if [ "$status" != "OK" ]; then
+            echo "ALERTA: se mergeó a main con el Quality Gate en $status. Revisar."
+            exit 1
+          fi
+          echo "OK: main publicado por Vercel con Quality Gate en verde."

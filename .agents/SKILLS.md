@@ -1,117 +1,89 @@
 # MyRacing Frontend Skills
 
-Recommended agent skills for this React/Vite/Tailwind project.
+Skills de agentes para este proyecto React/Vite/Tailwind. Todas viven
+**vendoreadas** en `.agents/skills/` (commiteadas): cualquier integrante las usa
+sin instalar nada, con OpenCode o con Claude Code.
 
-## Installation
+## Skills vendoreadas
 
-```bash
-# Install skills globally
-npx skills add <skill> -g -y
-```
+| Skill | Fuente oficial | Versión | Uso |
+| ----- | -------------- | ------- | --- |
+| `impeccable` | `pbakaus/impeccable` | engine `0.1.14` (`scripts/VERSION`) | Diseñar, criticar, pulir y auditar UI (`shape`, `critique`, `audit`, `polish`, `document`, ...) |
+| `react-best-practices` | `vercel-labs/agent-skills` | `1.0.0` (`metadata.json`) | Patrones y performance de React |
+| `composition-patterns` | `vercel-labs/agent-skills` | `1.0.0` (`metadata.json`) | Composición de componentes, evitar prop drilling |
+| `playwright-best-practices` | `currents-dev/playwright-best-practices-skill` | sin versión publicada | Tests E2E con Playwright |
+| `tdd` | `mattpocock/skills` | sin versión publicada | Ciclo rojo → verde → refactor |
+| `security-audit` | `cloudflare/security-audit-skill` | sin versión publicada | Revisión de seguridad |
+| `find-skills` | `vercel-labs/skills` | sin versión publicada | Buscar skills nuevas |
 
-## Core Skills
+La versión que vale es el contenido commiteado: `skills-lock.json` guarda el
+`computedHash` de cada carpeta, así que cualquier cambio en una skill se ve en
+el diff del lock.
 
-### React Best Practices
-- **Skill**: `vercel-labs/agent-skills@vercel-react-best-practices`
-- **Installs**: 263.7K
-- **Use**: React patterns, performance optimization, hooks best practices
-- **URL**: https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices
+### Notas
 
-### Vite
-- **Skill**: `antfu/skills@vite`
-- **Installs**: 12.1K
-- **Use**: Vite configuration, build optimization, plugin development
-- **URL**: https://skills.sh/antfu/skills/vite
+- **Impeccable** corre con su launcher (`scripts/impeccable`): descarga una
+  vez un binario fijado a `scripts/VERSION` desde los releases de GitHub y lo
+  verifica con sha256. No usa Node, `npx` ni `pnpm dlx`. Telemetría apagada
+  con `"telemetry": false` en `.impeccable/config.json`.
+- Este proyecto usa **Vitest** (no Jest).
 
-### TypeScript Advanced Types
-- **Skill**: `wshobson/agents@typescript-advanced-types`
-- **Installs**: 19.1K
-- **Use**: TypeScript patterns, type safety, generics
-- **URL**: https://skills.sh/wshobson/agents/typescript-advanced-types
+## Agregar o actualizar una skill
 
-### JavaScript/TypeScript Testing
-- **Skill**: `github/awesome-copilot@javascript-typescript-jest`
-- **Installs**: 8.4K
-- **Use**: Testing patterns, Jest configuration, test writing
-- **URL**: https://skills.sh/github/awesome-copilot/javascript-typescript-jest
+**Nunca** `npx skills add` ni `pnpm dlx` (Sonar S6505/S8543: instalan
+on-demand sin versión fijada). El procedimiento es:
 
-## UI & Styling
+1. Bajar la skill **una sola vez** desde su repo oficial, fijando un tag o un
+   commit SHA:
 
-### Tailwind Design System
-- **Skill**: `wshobson/agents@tailwind-design-system`
-- **Installs**: 25.9K
-- **Use**: Tailwind CSS patterns, design tokens, component styling
-- **URL**: https://skills.sh/wshobson/agents/tailwind-design-system
+   ```bash
+   git clone --depth 1 --branch <tag> https://github.com/<owner>/<repo>.git /tmp/skill-src
+   # sin tags: git clone https://github.com/<owner>/<repo>.git /tmp/skill-src
+   #           git -C /tmp/skill-src checkout <sha>
+   ```
 
-### Tailwind CSS Advanced Layouts
-- **Skill**: `josiahsiegel/claude-plugin-marketplace@tailwindcss-advanced-layouts`
-- **Installs**: 4.5K
-- **Use**: Complex layouts, grid systems, responsive design
-- **URL**: https://skills.sh/josiahsiegel/claude-plugin-marketplace/tailwindcss-advanced-layouts
+2. Revisar el contenido (scripts incluidos) y copiar solo la carpeta de la
+   skill a `.agents/skills/<nombre>/`.
 
-### Tailwind v4 + shadcn/ui
-- **Skill**: `jezweb/claude-skills@tailwind-v4-shadcn`
-- **Installs**: 2.7K
-- **Use**: shadcn/ui components, Tailwind v4 migration
-- **URL**: https://skills.sh/jezweb/claude-skills/tailwind-v4-shadcn
+3. Registrarla en `skills-lock.json` con `source`, `sourceType: "github"`,
+   `skillPath` (si la skill no está en la raíz del repo) y `computedHash`:
 
-### Web Design Guidelines
-- **Skill**: `vercel-labs/agent-skills@web-design-guidelines`
-- **Installs**: 212.9K
-- **Use**: UI/UX best practices, design principles, accessibility
-- **URL**: https://skills.sh/vercel-labs/agent-skills/web-design-guidelines
+   ```bash
+   node -e '
+   const {createHash}=require("node:crypto"),fs=require("node:fs"),path=require("node:path");
+   const root=process.argv[1],files=[];
+   const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){
+     if(e.name===".git"||e.name==="node_modules")continue;
+     const p=path.join(d,e.name);e.isDirectory()?walk(p):files.push(p);}};
+   walk(root);
+   const h=createHash("sha256");
+   files.map(f=>[path.relative(root,f).split(path.sep).join("/"),f])
+     .sort((a,b)=>a[0].localeCompare(b[0]))
+     .forEach(([r,f])=>{h.update(r);h.update(fs.readFileSync(f));});
+   console.log(h.digest("hex"));' .agents/skills/<nombre>
+   ```
 
-### UI Component Patterns
-- **Skill**: `supercent-io/skills-template@ui-component-patterns`
-- **Installs**: 10.7K
-- **Use**: Component architecture, patterns, reusable UI
-- **URL**: https://skills.sh/supercent-io/skills-template/ui-component-patterns
+   Es el mismo hash que calcula la CLI `skills` de Vercel, así que el lock
+   sigue siendo compatible con esa herramienta.
 
-## Components
+4. Commit `chore:` en una rama propia y PR contra `develop`.
 
-### React Components
-- **Skill**: `google-labs-code/stitch-skills@react:components`
-- **Installs**: 26.1K
-- **Use**: React component patterns, composition, best practices
-- **URL**: https://skills.sh/google-labs-code/stitch-skills/react:components
+## Candidatas (no vendoreadas)
 
-### Create Component (Convex)
-- **Skill**: `get-convex/agent-skills@convex-create-component`
-- **Installs**: 10.4K
-- **Use**: Component scaffolding, structure patterns
-- **URL**: https://skills.sh/get-convex/agent-skills/convex-create-component
+Evaluadas pero no incorporadas. Si alguna hace falta, se agrega con el
+procedimiento de arriba.
 
-## Testing
+| Skill | Uso |
+| ----- | --- |
+| `wshobson/agents@tailwind-design-system` | Tokens y patrones de Tailwind |
+| `josiahsiegel/claude-plugin-marketplace@tailwindcss-advanced-layouts` | Layouts complejos y responsive |
+| `vercel-labs/agent-skills@web-design-guidelines` | Guías de UI/UX y accesibilidad |
+| `supercent-io/skills-template@ui-component-patterns` | Arquitectura de componentes |
+| `google-labs-code/stitch-skills@react:components` | Patrones de componentes React |
+| `wshobson/agents@typescript-advanced-types` | Tipado avanzado de TypeScript |
+| `antfu/skills@vite` | Configuración y build de Vite |
+| `onmax/nuxt-skills@vitest` | Configuración y patrones de Vitest |
+| `anthropics/skills@webapp-testing` | Estrategias de testing E2E |
+| `supercent-io/skills-template@testing-strategies` | Estrategia de tests y cobertura |
 
-### WebApp Testing
-- **Skill**: `anthropics/skills@webapp-testing`
-- **Installs**: 36.5K
-- **Use**: E2E testing, web app testing strategies
-- **URL**: https://skills.sh/anthropics/skills/webapp-testing
-
-### Testing Strategies
-- **Skill**: `supercent-io/skills-template@testing-strategies`
-- **Installs**: 11.2K
-- **Use**: Test strategy, coverage, best practices
-- **URL**: https://skills.sh/supercent-io/skills-template/testing-strategies
-
-### Vitest
-- **Skill**: `onmax/nuxt-skills@vitest`
-- **Installs**: 1K
-- **Use**: Vitest configuration, test patterns
-- **URL**: https://skills.sh/onmax/nuxt-skills/vitest
-
-## Project-Specific Setup
-
-```bash
-# Recommended skills to install
-npx skills add vercel-labs/agent-skills@vercel-react-best-practices -g -y
-npx skills add wshobson/agents@tailwind-design-system -g -y
-npx skills add vercel-labs/agent-skills@web-design-guidelines -g -y
-npx skills add supercent-io/skills-template@ui-component-patterns -g -y
-npx skills add antfu/skills@vite -g -y
-```
-
-## Browse More Skills
-
-Visit https://skills.sh/ to discover more skills for your project.
+Más skills en https://skills.sh/.
