@@ -3,6 +3,7 @@
 React 19 + Vite 7 + TS + Tailwind 3/Tremor + TanStack Query. pnpm 12, Node 22.
 
 Metodología, gates, E2E de pagos, Sonar y skills: ver `../AGENTS.md` (raíz DevOps, fuente canónica).
+Tablero Kanban `MyRacing`: al abrir la PR contra `develop`, la issue pasa a **In review** (flujo completo en `README.md`).
 
 ## Verificación
 
