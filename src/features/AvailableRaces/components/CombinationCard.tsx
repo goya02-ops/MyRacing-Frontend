@@ -1,4 +1,3 @@
-// src/components/CombinationCard.tsx
 import {
   Card,
   Divider,
@@ -11,6 +10,7 @@ import {
   getCircuitName,
   getSimulatorName,
 } from '../../../utils/combination/getters.ts';
+import { COMBINATION_USER_TYPE_LABELS } from '../../../utils/combination/userType.ts';
 import { useUser } from '../../../context/UserContext.tsx';
 import { useRaceInscription } from '../hooks/useRaceInscription.ts';
 
@@ -23,9 +23,11 @@ export function CombinationCard({ combination, nextRace }: Props) {
   const { user } = useUser();
 
   const canInscribe = !!user && !!nextRace;
-  const { loading, success, handleInscription } = canInscribe
-    ? useRaceInscription(user, nextRace)
-    : { loading: false, success: false, handleInscription: () => {} };
+  // Incondicional (Rules of Hooks): el hook tolera user/race nulos.
+  const { loading, success, handleInscription } = useRaceInscription(
+    user,
+    nextRace,
+  );
 
   return (
     <Card
@@ -34,9 +36,9 @@ export function CombinationCard({ combination, nextRace }: Props) {
     >
       <div className="flex justify-between items-start mb-3">
         <Badge
-          variant={combination.userType === 'Común' ? 'success' : 'warning'}
+          variant={combination.userType === 'premium' ? 'warning' : 'success'}
         >
-          {combination.userType.toUpperCase()}
+          {COMBINATION_USER_TYPE_LABELS[combination.userType].toUpperCase()}
         </Badge>
         <p className="text-xs md:text-sm text-gray-500">
           Hasta: {new Date(combination.dateTo).toLocaleDateString()}

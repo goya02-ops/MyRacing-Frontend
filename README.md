@@ -27,8 +27,8 @@ Pasos para instalar y ejecutar el proyecto frontend. **Asegurarse de que el Back
 
 ### 1. Requisitos Previos
 
-- **Node.js:** v20 o superior.
-- **pnpm:** Este proyecto utiliza `pnpm`.
+- **Node.js:** v22 (la misma versión que fija el CI).
+- **pnpm:** v12, fijado en `packageManager` de `package.json`; con `corepack enable` se resuelve solo.
 
 ### 2. Obtener el Código e Instalar Dependencias
 
