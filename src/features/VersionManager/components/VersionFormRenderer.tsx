@@ -1,43 +1,50 @@
 import { lazy, Suspense } from 'react';
 import { Divider } from '../../../components/tremor/TremorComponents';
 import {
-  Simulator,
   Category,
   Circuit,
   CategoryVersion,
   CircuitVersion,
 } from '../../../types/entities';
 
-const CategoryVersionForm = lazy(() => import('./CategoryVersionForm'));
-const CircuitVersionForm = lazy(() => import('./CircuitVersionForm'));
+import type { EntityVersionValues } from '../../../components/forms/EntityVersionForm';
 
+const EntityVersionForm = lazy(
+  () => import('../../../components/forms/EntityVersionForm')
+);
 
 interface VersionFormRendererProps {
   editingVersion: CategoryVersion | CircuitVersion | null;
   isCreatingVersion: boolean;
   isCategory: boolean;
-  activeManager: { simulator: Simulator | null };
   categories: Category[];
   circuits: Circuit[];
   onSaveCategoryVersion: (v: CategoryVersion) => void;
   onSaveCircuitVersion: (v: CircuitVersion) => void;
   handleCancelVersion: () => void;
-  isSaving?: boolean; 
+  isSaving?: boolean;
 }
 
 export function VersionFormRenderer({
   editingVersion,
   isCreatingVersion,
   isCategory,
-  activeManager,
   categories,
   circuits,
   onSaveCategoryVersion,
   onSaveCircuitVersion,
   handleCancelVersion,
-  isSaving, 
+  isSaving,
 }: VersionFormRendererProps) {
   if (!editingVersion) return null;
+
+  const handleSave = (version: EntityVersionValues) => {
+    if (isCategory) {
+      onSaveCategoryVersion(version as CategoryVersion);
+    } else {
+      onSaveCircuitVersion(version as CircuitVersion);
+    }
+  };
 
   return (
     <div className="mb-4">
@@ -46,25 +53,15 @@ export function VersionFormRenderer({
           <h4 className="text-md font-semibold mb-3 text-orange-400">
             {isCreatingVersion ? 'Crear' : 'Editar'} Versión
           </h4>
-          {isCategory ? (
-            <CategoryVersionForm
-              initial={editingVersion as CategoryVersion}
-              categories={categories}
-              simulators={[activeManager.simulator!]}
-              onSave={onSaveCategoryVersion}
-              onCancel={handleCancelVersion}
-              isSaving={isSaving} 
-            />
-          ) : (
-            <CircuitVersionForm
-              initial={editingVersion as CircuitVersion}
-              circuits={circuits}
-              simulators={[activeManager.simulator!]}
-              onSave={onSaveCircuitVersion}
-              onCancel={handleCancelVersion}
-              isSaving={isSaving} 
-            />
-          )}
+          <EntityVersionForm
+            key={editingVersion.id ?? 'new'}
+            kind={isCategory ? 'category' : 'circuit'}
+            initial={editingVersion}
+            options={isCategory ? categories : circuits}
+            onSave={handleSave}
+            onCancel={handleCancelVersion}
+            isSaving={isSaving}
+          />
         </div>
         <Divider className="my-4" />
       </Suspense>

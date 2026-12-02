@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Combination } from '../../../types/entities.ts';
+import {
+  Combination,
+  type CombinationUserType,
+} from '../../../types/entities.ts';
 
 const getSimulatorIdFromCombination = (
   comb: Combination
@@ -35,7 +38,7 @@ const getCircuitIdFromCombination = (comb: Combination): number | undefined => {
   return undefined;
 };
 
-export type UserTypeFilter = 'ALL' | 'PREMIUM' | 'COMÚN';
+export type UserTypeFilter = 'ALL' | CombinationUserType;
 export type EntityFilter = number | 'ALL';
 
 export interface CombinationFilterLogic {
@@ -70,7 +73,6 @@ export function useCombinationFilters(
       const simId = getSimulatorIdFromCombination(comb);
       const catId = getCategoryIdFromCombination(comb);
       const circId = getCircuitIdFromCombination(comb);
-      const userType = comb.userType?.toUpperCase() as UserTypeFilter;
       const combDateFrom = comb.dateFrom
         ? new Date(comb.dateFrom).getTime()
         : 0;
@@ -93,7 +95,7 @@ export function useCombinationFilters(
         filterCircuitId === 'ALL' ||
         (circId !== undefined && circId === filterCircuitId);
       const matchUserType =
-        filterUserType === 'ALL' || userType === filterUserType;
+        filterUserType === 'ALL' || comb.userType === filterUserType;
       const matchDates =
         combDateFrom <= filterEndDate && combDateTo >= filterStartDate;
       return (
