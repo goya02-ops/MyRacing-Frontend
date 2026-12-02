@@ -124,10 +124,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: goya02-ops/MyRacing-Backend
-          # SHA inmutable (backend/main al fijarlo): main es una ref móvil y este
-          # job corre con secrets. Actualizarlo a mano cuando el E2E deba probar
-          # una versión nueva del backend, verificando antes el flujo de pago.
-          ref: e99fbb7bd1957f14dfc309ff7d50e5d1858a7930
+          # SHA inmutable de backend/develop (el contrato que consume este
+          # frontend): una rama es una ref móvil y este job corre con secrets.
+          # Actualizarlo a mano cuando el frontend dependa de cambios nuevos
+          # del backend, verificando que el E2E siga verde.
+          ref: 6428056e130dc02c2b81ca1d03671535f8d1f0e4
           path: backend
 
       - name: Install backend deps
