@@ -33,9 +33,9 @@ Dockerfile de dev vive en DevOps: no agregar un `Dockerfile` acá.
 
 - Vitest en `vite.config.ts` (happy-dom, setup `src/test/setup.ts`). Tests que lean
   el repo: `process.cwd()` + `join`, nunca `import.meta.url` (`src/test/ci-gate.test.ts`).
-- E2E en CI: el backend se clona fijado por SHA de `backend/develop` (`ref:` en el job E2E
-  de `ci.yml`). Si una PR del front necesita un cambio nuevo del back, esa misma PR
-  actualiza el SHA al de `develop` ya mergeado.
+- E2E en CI: el backend se clona fijado por SHA (`ref:` en el job E2E de `ci.yml`).
+  Si una PR del front necesita un cambio nuevo del back, esa misma PR actualiza el SHA
+  al de `backend/develop` ya mergeado.
 - E2E full-stack con `reuseExistingServer` (`playwright.config.ts`); detalle de pagos
   en el AGENTS.md raíz. Browsers: `pnpm exec playwright install --with-deps chromium`
   (nunca `npx`). Local: frontend en `:5173` (override con `PLAYWRIGHT_BASE_URL`) y backend en `:3000`.
