@@ -44,6 +44,17 @@ las que quedan libres y pasarlas a **Ready**.
 
 Pasos para instalar y ejecutar el proyecto frontend. **Asegurarse de que el Backend esté corriendo antes de iniciar el frontend.**
 
+### Formas de levantar
+
+Hay dos opciones, documentadas en el README de
+[`MyRacing-DevOps`](https://github.com/goya02-ops/MyRacing-DevOps#formas-de-levantar-el-proyecto):
+
+- **(A) Local por consola** (recomendada para iterar): MySQL y backend
+  según DevOps, y `pnpm dev` acá. Son los pasos de abajo.
+- **(B) Todo en Docker**: desde DevOps, `cp .env.example .env` (completar
+  JWT y token de MP) y después `docker compose up --build` levanta MySQL,
+  backend y frontend con hot reload. No necesita Node ni pnpm locales.
+
 ### 1. Requisitos Previos
 
 - **Node.js:** v22 (la misma versión que fija el CI).
