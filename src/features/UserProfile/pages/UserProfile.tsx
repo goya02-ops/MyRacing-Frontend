@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
+import profileHeroImage from '../../../assets/lui.jpg';
 import { useUserProfile, type SaveResult } from '../hooks/useUserProfile.ts';
-import { UserStatsCard } from '../components/UserStatsCard.tsx';
 import { UserDataForm } from '../components/UserData.tsx';
 import { UserRaceHistory } from '../components/UserRaceHistory.tsx';
 import Spinner from '../../../components/Spinner.tsx';
@@ -21,8 +21,6 @@ export default function UserProfile() {
     handleCancel,
   } = useUserProfile();
 
-  const { totalRaces, victories, podiums } = stats;
-
   const profileUnavailable = !loading && (!user || !formData);
 
   // El aviso se emite como efecto, no durante el render: así un re-render no
@@ -38,7 +36,7 @@ export default function UserProfile() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen text-gray-400">
+      <div className="flex items-center justify-center min-h-screen font-poppins text-[#DAD2C8]">
         <Spinner>Cargando usuario</Spinner>
       </div>
     );
@@ -46,7 +44,7 @@ export default function UserProfile() {
 
   if (!user || !formData) {
     return (
-      <div className="flex items-center justify-center min-h-screen text-red-400">
+      <div className="flex items-center justify-center min-h-screen font-poppins text-red-400">
         <p className="text-lg">No se pudo cargar el perfil de usuario.</p>
       </div>
     );
@@ -81,30 +79,46 @@ export default function UserProfile() {
     return result;
   };
 
-  const lastRaceDate = results[0]?.race?.raceDateTime
-    ? new Date(results[0].race.raceDateTime).toLocaleDateString('es-AR')
-    : 'N/A';
-
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6 **bg-gray-900** text-gray-200 min-h-screen">
-      {totalRaces > 0 && (
-        <UserStatsCard
-          stats={{ totalRaces, victories, podiums, lastRaceDate }}
-        />
-      )}
-
-      <UserDataForm
-        user={user}
-        formData={formData}
-        isEditing={isEditing}
-        saving={saving}
-        handleChange={handleChange}
-        handleSave={onSave}
-        handleCancel={handleCancel}
-        handleStartEdit={handleStartEdit}
+    <div className="relative min-h-screen w-full overflow-hidden flex items-center bg-[#08090C]">
+      <img
+        src={profileHeroImage}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/10 to-black/65"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/55"
       />
 
-      <UserRaceHistory results={results} />
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-24 pb-28 sm:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="lg:col-span-4">
+            <UserDataForm
+              user={user}
+              formData={formData}
+              isEditing={isEditing}
+              saving={saving}
+              handleChange={handleChange}
+              handleSave={onSave}
+              handleCancel={handleCancel}
+              handleStartEdit={handleStartEdit}
+            />
+          </div>
+
+          {/* Espacio central libre para el protagonista de la foto de fondo */}
+          <div aria-hidden="true" className="hidden lg:block lg:col-span-4" />
+
+          <div className="lg:col-span-4">
+            <UserRaceHistory results={results} stats={stats} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

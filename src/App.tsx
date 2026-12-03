@@ -1,11 +1,12 @@
 import './index.css';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { setAuthFailureHandler } from './services/apiClient';
 import { ProtectedRoute } from './components/ProtectedRoute.tsx';
 import { Navbar } from './components/NavBar.tsx';
 import { DecorativeBackground } from './components/DecorativeBackground.tsx';
 import { Footer } from './components/Footer.tsx';
+import Spinner from './components/Spinner.tsx';
 import { Toaster } from './components/tremor/toast/Toaster.tsx'; 
 
 const AuthPage = lazy(() => import('./features/Auth/pages/AuthPage.tsx'));
@@ -35,10 +36,38 @@ const PaymentStatus = lazy(
   () => import('./features/MembershipPayment/pages/paymentStatus.tsx')
 );
 
+const ROUTE_ORDER: Record<string, number> = {
+  '/': 0,
+  '/my-profile': 1,
+  '/membership-payment': 2,
+  '/payment-status': 2,
+  '/admin-dashboard': 3,
+  '/user-admin': 3,
+  '/login': 4,
+  '/login-register': 4,
+  '/signin': 4,
+  '/password-recovery': 5,
+  '/reset-password': 5,
+};
+
 function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
-  const isHome = location.pathname === '/';
+  const prevPathRef = useRef(location.pathname);
+
+  const prevOrder = ROUTE_ORDER[prevPathRef.current] ?? 0;
+  const nextOrder = ROUTE_ORDER[location.pathname] ?? 0;
+  const slideClass =
+    nextOrder < prevOrder ? 'page-slide-left' : 'page-slide-right';
+
+  useEffect(() => {
+    prevPathRef.current = location.pathname;
+  }, [location.pathname]);
+
+  const isFullBleed =
+    location.pathname === '/' ||
+    location.pathname === '/my-profile' ||
+    location.pathname === '/membership-payment';
 
   useEffect(() => {
     setAuthFailureHandler(() => {
@@ -47,26 +76,27 @@ function AppContent() {
   }, [navigate]);
 
   return (
-    <div className="bg-gray-900 min-h-screen relative isolate">
+    <div className="bg-[#050608] min-h-screen relative isolate">
       <DecorativeBackground />
       <div className="relative z-10 flex flex-col min-h-screen">
-        <Navbar overlay={isHome} />
+        <Navbar overlay={isFullBleed} />
 
         <main
           className={
-            isHome
-              ? 'flex-1 w-full'
-              : 'mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 w-full flex-1'
+            isFullBleed
+              ? 'flex-1 w-full overflow-x-hidden'
+              : 'mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 w-full flex-1 overflow-x-hidden'
           }
         >
           <Suspense
             fallback={
-              <div className="flex justify-center items-center py-20 text-gray-400">
-                Cargando páginas...
+              <div className="flex justify-center items-center min-h-[60vh]">
+                <Spinner>Cargando páginas...</Spinner>
               </div>
             }
           >
-            <Routes>
+            <div key={location.pathname} className={slideClass}>
+              <Routes>
               <Route path="/" element={<AvailableRaces />} />
               <Route
                 path="/user-admin"
@@ -118,11 +148,12 @@ function AppContent() {
                   </ProtectedRoute>
                 }
               />
-            </Routes>
+              </Routes>
+            </div>
           </Suspense>
         </main>
 
-        <Footer overlay={isHome} />
+        <Footer overlay={isFullBleed} />
       </div>
     </div>
   );

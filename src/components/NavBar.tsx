@@ -30,7 +30,7 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
   };
 
   const navLinkClassName =
-    'border-b-0 font-poppins text-sm font-medium uppercase tracking-wider pb-0';
+    "relative border-b-0 !border-transparent font-poppins text-sm font-medium uppercase tracking-wider pb-1.5 !text-[#DAD2C8] group-hover:!text-[#DAD2C8] group-hover:!border-transparent group-[[data-active]]:!text-white group-[[data-active]]:group-hover:!text-white group-[[data-active]]:group-hover:!border-transparent after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-[1.5px] after:w-0 after:bg-[#DAD2C8] after:transition-[width] after:duration-200 after:ease-out group-hover:after:w-3/5 group-[[data-active]]:after:w-full group-[[data-active]]:after:bg-white group-[[data-active]]:group-hover:after:w-full";
 
   return (
     <div
@@ -106,7 +106,10 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
             {/* Oculto en pantallas pequeñas, visible a partir de 'md' */}
             <div className="hidden md:flex">
               {!user ? (
-                <Button onClick={() => handleNavigate('/login-register')}>
+                <Button
+                  onClick={() => handleNavigate('/login-register')}
+                  className="bg-[#DAD2C8] dark:bg-[#DAD2C8] text-black dark:text-black hover:bg-white dark:hover:bg-white font-semibold"
+                >
                   Iniciar Sesión
                 </Button>
               ) : (
@@ -114,6 +117,7 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
                   onClick={() => {
                     void logout();
                   }}
+                  className="bg-[#DAD2C8] dark:bg-[#DAD2C8] text-black dark:text-black hover:bg-white dark:hover:bg-white font-semibold"
                 >
                   Cerrar Sesión
                 </Button>

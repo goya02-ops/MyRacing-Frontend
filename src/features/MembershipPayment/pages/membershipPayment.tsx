@@ -175,17 +175,17 @@ export default function MembershipPage() {
     return (
       <>
         <div className="text-center">
-          <p className="text-sm text-gray-400">Precio actual</p>
-          <p className="text-6xl font-bold text-orange-400 my-2">
+          <p className="text-sm text-[#DAD2C8]">Precio actual</p>
+          <p className="font-heading text-6xl font-bold text-[#F6BB20] my-2">
             ${membership.price}
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-[#DAD2C8]/70">
             Pago único para acceso Premium (Vigente desde:{' '}
             {new Date(membership.dateFrom).toLocaleDateString('es-AR')})
           </p>
         </div>
         <Divider />
-        <p className="text-gray-300">
+        <p className="text-[#DAD2C8]">
           Al hacerte Premium, tendrás acceso a carreras y torneos exclusivos que
           están marcados en la plataforma.
         </p>
@@ -193,7 +193,7 @@ export default function MembershipPage() {
         {!preferenceId ? (
           <Button
             onClick={() => handleCreatePreference()}
-            className="w-full mt-6"
+            className="w-full mt-6 bg-[#DAD2C8] dark:bg-[#DAD2C8] text-black dark:text-black hover:bg-white dark:hover:bg-white font-semibold border-0"
             isLoading={isCreatingPreference}
             disabled={isCreatingPreference}
           >
@@ -225,24 +225,28 @@ export default function MembershipPage() {
   };
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-3xl font-bold text-white mb-6">Membresía Premium</h1>
-      <Card className="text-gray-200">
-        <h3 className="text-lg font-semibold mb-2">
-          ¡Hola, {user?.realName || user?.userName}!
-        </h3>
-        <div className="flex items-center gap-2 mb-4">
-          <p className="text-gray-400">Tu estado actual es:</p>
-          <Badge
-            variant={isPremium ? 'success' : 'neutral'}
-            className="text-base"
-          >
-            {user?.type.toUpperCase()}
-          </Badge>
-        </div>
+    <div className="min-h-screen w-full flex items-center">
+      <div className="mx-auto w-full max-w-lg px-4 pt-24 pb-28 sm:pb-24">
+        <h1 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white mb-6">
+          Membresía Premium
+        </h1>
+        <Card className="rounded-2xl border border-white/15 bg-black/45 backdrop-blur-md text-gray-200 font-poppins">
+          <h3 className="text-lg font-semibold text-white mb-2">
+            ¡Hola, {user?.realName || user?.userName}!
+          </h3>
+          <div className="flex items-center gap-2 mb-4">
+            <p className="text-[#DAD2C8]">Tu estado actual es:</p>
+            <Badge
+              variant={isPremium ? 'success' : 'neutral'}
+              className="text-base"
+            >
+              {user?.type.toUpperCase()}
+            </Badge>
+          </div>
 
-        {renderContent()}
-      </Card>
+          {renderContent()}
+        </Card>
+      </div>
     </div>
   );
 }

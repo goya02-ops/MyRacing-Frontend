@@ -33,6 +33,7 @@ export function LoginForm({
         autoComplete="username"
         placeholder="Email o username"
         className="mt-2"
+        inputClassName="focus:ring-[#F6BB20] focus:border-[#F6BB20]"
       />
 
       <Input
@@ -44,9 +45,14 @@ export function LoginForm({
         autoComplete="current-password"
         placeholder="Contraseña"
         className="mt-2"
+        inputClassName="focus:ring-[#F6BB20] focus:border-[#F6BB20]"
       />
 
-      <Button type="submit" className="mt-4 w-full" isLoading={visibleLoading}>
+      <Button
+        type="submit"
+        className="mt-4 w-full bg-[#F6BB20] dark:bg-[#F6BB20] text-black dark:text-black hover:bg-[#F8CB4C] dark:hover:bg-[#F8CB4C] font-semibold border-0"
+        isLoading={visibleLoading}
+      >
         {visibleLoading ? 'Cargando...' : 'Iniciar sesión'}
       </Button>
 

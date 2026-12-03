@@ -4,7 +4,7 @@ import { RiGoogleFill, RiFacebookFill, RiGithubFill, RiLinkedinFill } from '@rem
 const SocialIcon = ({ icon: Icon }: { icon: React.ElementType }) => (
   <a
     href="#"
-    className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-700/50 text-gray-400 transition-all hover:border-orange-500/50 hover:text-orange-400"
+    className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-700/50 text-gray-400 transition-all hover:border-[#F6BB20]/60 hover:text-[#F6BB20]"
   >
     <Icon className="h-5 w-5" />
   </a>
