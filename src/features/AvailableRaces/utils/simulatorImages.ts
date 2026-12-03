@@ -1,3 +1,5 @@
+import { buildAssetEntries, slugifyAssetKey } from './imageMatching';
+
 const simulatorImageModules = import.meta.glob<string>(
   '../../../assets/simulators/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
   { eager: true, import: 'default' },
@@ -20,21 +22,10 @@ export const SIMULATOR_FALLBACK_GRADIENTS: readonly string[] = [
   'radial-gradient(circle at 65% 30%, rgba(168, 85, 247, 0.3), transparent 60%), linear-gradient(145deg, #181326 0%, #090a11 100%)',
 ];
 
-/**
- * Normaliza el nombre de un simulador a un slug comparable.
- */
-export function slugifySimulatorKey(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+export const slugifySimulatorKey = slugifyAssetKey;
 
 /**
  * Obtiene iniciales/monograma legible para un simulador sin imagen propia.
- * Ej: "Assetto Corsa Competizione" -> "ACC", "iRacing" -> "IR".
  */
 export function getSimulatorMonogram(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -49,42 +40,25 @@ export function getSimulatorMonogram(name: string): string {
     .toUpperCase();
 }
 
-type ImageEntry = {
-  slug: string;
-  url: string;
-};
-
-function extractFileSlug(path: string): string {
-  const fileName = path.split(/[/\\]/).pop() ?? '';
-  const baseName = fileName.replace(/\.[^.]+$/, '');
-  return slugifySimulatorKey(baseName);
-}
-
 /**
  * Resuelve la imagen de un simulador desde un mapa de assets.
- * Prioriza coincidencia exacta por nombre, luego por siglas, luego coincidencia
- * parcial priorizando slugs más largos. Devuelve `null` si no hay imagen propia.
  */
 export function resolveSimulatorImageFromMap(
   simulatorName: string,
   imageMap: Record<string, string>,
 ): string | null {
-  const entries: ImageEntry[] = Object.entries(imageMap)
-    .map(([path, url]) => ({ slug: extractFileSlug(path), url }))
-    .filter((entry) => entry.slug.length > 0 && Boolean(entry.url))
-    .sort((a, b) => b.slug.length - a.slug.length || a.slug.localeCompare(b.slug));
-
+  const entries = buildAssetEntries(imageMap, true);
   if (entries.length === 0) {
     return null;
   }
 
-  const nameSlug = slugifySimulatorKey(simulatorName);
+  const nameSlug = slugifyAssetKey(simulatorName);
   if (nameSlug) {
     const exactMatch = entries.find((entry) => entry.slug === nameSlug);
     if (exactMatch) return exactMatch.url;
   }
 
-  const monogramSlug = slugifySimulatorKey(getSimulatorMonogram(simulatorName));
+  const monogramSlug = slugifyAssetKey(getSimulatorMonogram(simulatorName));
   if (monogramSlug) {
     const monogramMatch = entries.find((entry) => entry.slug === monogramSlug);
     if (monogramMatch) return monogramMatch.url;

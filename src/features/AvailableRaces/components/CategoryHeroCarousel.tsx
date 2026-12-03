@@ -16,6 +16,18 @@ type Props = {
   onSelectCombination: (combination: Combination) => void;
 };
 
+function resolveActiveCategoryImageUrl(
+  activeGroup: CategoryGroup | null,
+  safeIndex: number,
+): string | null {
+  if (!activeGroup) return null;
+  const firstCombination = activeGroup.combinations[0] ?? null;
+  if (firstCombination) {
+    return resolveCombinationCircuitImage(firstCombination, safeIndex);
+  }
+  return resolveCategoryCircuitImage(activeGroup, safeIndex);
+}
+
 /**
  * Hero carrusel a pantalla completa agrupado por categoría con avance manual,
  * fondos de circuitos y slider 3D de combinaciones en la categoría activa.
@@ -25,7 +37,7 @@ export function CategoryHeroCarousel({
   simulatorName,
   onBackToSimulators,
   onSelectCombination,
-}: Props) {
+}: Readonly<Props>) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const safeIndex =
@@ -89,12 +101,7 @@ export function CategoryHeroCarousel({
   }, [groups, safeIndex]);
 
   const progressRatio = groups.length > 0 ? (safeIndex + 1) / groups.length : 0;
-  const activeFirstCombination = activeGroup?.combinations[0] ?? null;
-  const activeImageUrl = activeFirstCombination
-    ? resolveCombinationCircuitImage(activeFirstCombination, safeIndex)
-    : activeGroup
-      ? resolveCategoryCircuitImage(activeGroup, safeIndex)
-      : null;
+  const activeImageUrl = resolveActiveCategoryImageUrl(activeGroup, safeIndex);
   const activeGradient =
     CIRCUIT_FALLBACK_GRADIENTS[
       (activeGroup?.id ?? safeIndex) % CIRCUIT_FALLBACK_GRADIENTS.length

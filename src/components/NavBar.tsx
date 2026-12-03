@@ -21,7 +21,7 @@ type NavbarProps = {
   overlay?: boolean;
 };
 
-export function Navbar({ overlay = false }: NavbarProps) {
+export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
   const { user, logout } = useUser();
   const navigate = useNavigate();
   const location = useLocation();

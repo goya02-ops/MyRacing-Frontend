@@ -1,6 +1,11 @@
 import type { Combination } from '../../../types/entities';
 import { getCircuitName } from '../../../utils/combination/getters';
 import type { CategoryGroup } from './categoryGroups';
+import {
+  type AssetImageEntry,
+  buildAssetEntries,
+  slugifyAssetKey,
+} from './imageMatching';
 
 const circuitImageModules = import.meta.glob<string>(
   '../../../assets/circuits/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
@@ -19,41 +24,13 @@ export const CIRCUIT_FALLBACK_GRADIENTS: readonly string[] = [
   'radial-gradient(circle at 74% 32%, rgba(245, 158, 11, 0.28), transparent 52%), radial-gradient(circle at 20% 76%, rgba(148, 163, 184, 0.2), transparent 55%), linear-gradient(135deg, #13110c 0%, #211c14 48%, #090b10 100%)',
 ];
 
-/**
- * Normaliza un nombre o abreviación de circuito a un slug comparable.
- */
-export function slugifyCircuitKey(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-type ImageEntry = {
-  slug: string;
-  url: string;
-};
-
-function extractFileSlug(path: string): string {
-  const fileName = path.split(/[/\\]/).pop() ?? '';
-  const baseName = fileName.replace(/\.[^.]+$/, '');
-  return slugifyCircuitKey(baseName);
-}
-
-function buildImageEntries(imageMap: Record<string, string>): ImageEntry[] {
-  return Object.entries(imageMap)
-    .map(([path, url]) => ({ slug: extractFileSlug(path), url }))
-    .filter((entry) => entry.slug.length > 0 && Boolean(entry.url))
-    .sort((a, b) => a.slug.localeCompare(b.slug));
-}
+export const slugifyCircuitKey = slugifyAssetKey;
 
 function findNamedCircuitImage(
   circuit: { denomination: string; abbreviation: string },
-  entries: ImageEntry[],
+  entries: AssetImageEntry[],
 ): string | null {
-  const abbrSlug = slugifyCircuitKey(circuit.abbreviation);
+  const abbrSlug = slugifyAssetKey(circuit.abbreviation);
   if (abbrSlug) {
     const abbrMatch = entries.find((entry) => entry.slug === abbrSlug);
     if (abbrMatch) return abbrMatch.url;
@@ -66,7 +43,7 @@ function findNamedCircuitImage(
     }
   }
 
-  const denomSlug = slugifyCircuitKey(circuit.denomination);
+  const denomSlug = slugifyAssetKey(circuit.denomination);
   if (denomSlug) {
     const exactMatch = entries.find((entry) => entry.slug === denomSlug);
     if (exactMatch) return exactMatch.url;
@@ -84,15 +61,13 @@ function findNamedCircuitImage(
 
 /**
  * Resuelve la imagen correspondiente a un circuito a partir de un mapa de assets.
- * Prioriza coincidencia por abreviación, luego por denominación (exacta o parcial),
- * y por último rota de forma determinista sobre las fotos disponibles.
  */
 export function resolveCircuitImageFromMap(
   group: { id?: number; denomination: string; abbreviation: string },
   index: number,
   imageMap: Record<string, string>,
 ): string | null {
-  const entries = buildImageEntries(imageMap);
+  const entries = buildAssetEntries(imageMap);
   if (entries.length === 0) {
     return null;
   }
@@ -108,15 +83,13 @@ export function resolveCircuitImageFromMap(
 
 /**
  * Resuelve una foto de circuito para una categoría agrupada a partir de un mapa de assets.
- * Recorre sus combinaciones buscando el primer circuito con foto coincidente y, si no
- * hay match por nombre, rota determinísticamente sobre el pool disponible.
  */
 export function resolveCategoryCircuitImageFromMap(
   group: Pick<CategoryGroup, 'id' | 'combinations'>,
   index: number,
   imageMap: Record<string, string>,
 ): string | null {
-  const entries = buildImageEntries(imageMap);
+  const entries = buildAssetEntries(imageMap);
   if (entries.length === 0) {
     return null;
   }
@@ -125,7 +98,8 @@ export function resolveCategoryCircuitImageFromMap(
     const namedMatch = findNamedCircuitImage(
       {
         denomination: getCircuitName(combination),
-        abbreviation: combination.circuitVersion?.circuit?.abbreviation?.trim() ?? '',
+        abbreviation:
+          combination.circuitVersion?.circuit?.abbreviation?.trim() ?? '',
       },
       entries,
     );

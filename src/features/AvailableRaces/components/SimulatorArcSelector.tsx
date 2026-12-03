@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { RiArrowLeftSLine, RiArrowRightSLine } from '@remixicon/react';
 import type { Simulator } from '../../../types/entities.ts';
+import {
+  getCircularOffset,
+  useSwipeNavigation,
+} from '../hooks/useSwipeNavigation.ts';
 import type { SimulatorGroup } from '../utils/simulatorGroups.ts';
 import {
   getSimulatorMonogram,
@@ -14,19 +18,6 @@ type Props = {
   onSelectSimulator: (simulator: Simulator) => void;
 };
 
-function getArcOffset(index: number, activeIndex: number, total: number): number {
-  if (total <= 1) return 0;
-  if (total === 2) {
-    return index === activeIndex ? 0 : 1;
-  }
-
-  let diff = index - activeIndex;
-  const half = total / 2;
-  if (diff > half) diff -= total;
-  if (diff < -half) diff += total;
-  return diff;
-}
-
 function getArcOpacity(absOffset: number): number {
   if (absOffset === 0) return 1;
   if (absOffset === 1) return 0.92;
@@ -35,14 +26,37 @@ function getArcOpacity(absOffset: number): number {
   return 0.25;
 }
 
+function getStepDegrees(count: number): number {
+  if (count <= 3) return 26;
+  if (count <= 5) return 23;
+  return 19;
+}
+
+function getArcCardTransform(
+  offset: number,
+  angleDeg: number,
+  scale: number,
+  isActive: boolean,
+  reducedMotion: boolean,
+): string {
+  if (reducedMotion) {
+    return `translateX(${offset * 112}%) scale(${isActive ? 1.06 : 0.9})`;
+  }
+  const rad = (angleDeg * Math.PI) / 180;
+  const sx = Math.sin(rad).toFixed(4);
+  const cy = (1 - Math.cos(rad)).toFixed(4);
+  return `translate(calc(${sx} * var(--arc-r)), calc(${cy} * var(--arc-r))) rotate(${angleDeg}deg) scale(${scale})`;
+}
+
 /**
  * Selector inicial de simuladores en arco semicircular sobre fondo obsidiana,
  * inspirado en el diseño orbital "Gather here".
  */
-export function SimulatorArcSelector({ groups, onSelectSimulator }: Props) {
+export function SimulatorArcSelector({
+  groups,
+  onSelectSimulator,
+}: Readonly<Props>) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const pointerStartX = useRef<number | null>(null);
-  const didDragRef = useRef(false);
 
   const count = groups.length;
   const safeIndex = count > 0 ? Math.min(activeIndex, count - 1) : 0;
@@ -68,6 +82,12 @@ export function SimulatorArcSelector({ groups, onSelectSimulator }: Props) {
       return (current - 1 + count) % count;
     });
   }, [count]);
+
+  const { swipeHandlers, consumeDidDrag } = useSwipeNavigation({
+    count,
+    onNext: goNext,
+    onPrev: goPrev,
+  });
 
   useEffect(() => {
     if (count === 0) return;
@@ -102,39 +122,8 @@ export function SimulatorArcSelector({ groups, onSelectSimulator }: Props) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeGroup, count, goNext, goPrev, onSelectSimulator]);
 
-  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (count <= 1) return;
-    pointerStartX.current = event.clientX;
-    didDragRef.current = false;
-  };
-
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (pointerStartX.current === null) return;
-    if (Math.abs(event.clientX - pointerStartX.current) > 12) {
-      didDragRef.current = true;
-    }
-  };
-
-  const handlePointerFinish = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (pointerStartX.current === null) return;
-    const deltaX = event.clientX - pointerStartX.current;
-    pointerStartX.current = null;
-
-    if (Math.abs(deltaX) > 40) {
-      didDragRef.current = true;
-      if (deltaX < 0) {
-        goNext();
-      } else {
-        goPrev();
-      }
-    }
-  };
-
   const handleCardClick = (index: number, simulator: Simulator) => {
-    if (didDragRef.current) {
-      didDragRef.current = false;
-      return;
-    }
+    if (consumeDidDrag()) return;
 
     if (index === safeIndex) {
       onSelectSimulator(simulator);
@@ -143,10 +132,13 @@ export function SimulatorArcSelector({ groups, onSelectSimulator }: Props) {
     }
   };
 
-  const stepDeg = count <= 3 ? 26 : count <= 5 ? 23 : 19;
+  const stepDeg = getStepDegrees(count);
   const activeBgUrl = activeGroup
     ? resolveSimulatorBackground(activeGroup.simulator.name)
     : null;
+  const backdropGradient = activeBgUrl
+    ? 'radial-gradient(circle at 50% 42%, rgba(5, 6, 8, 0.35) 0%, rgba(5, 6, 8, 0.85) 74%, #050608 100%), linear-gradient(to bottom, rgba(5, 6, 8, 0.78) 0%, rgba(5, 6, 8, 0.25) 45%, rgba(5, 6, 8, 0.92) 100%)'
+    : 'radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.06), transparent 58%)';
 
   return (
     <section className="relative w-full min-h-[100dvh] overflow-hidden bg-[#050608] flex flex-col justify-center">
@@ -172,11 +164,7 @@ export function SimulatorArcSelector({ groups, onSelectSimulator }: Props) {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          backgroundImage: activeBgUrl
-            ? 'radial-gradient(circle at 50% 42%, rgba(5, 6, 8, 0.35) 0%, rgba(5, 6, 8, 0.85) 74%, #050608 100%), linear-gradient(to bottom, rgba(5, 6, 8, 0.78) 0%, rgba(5, 6, 8, 0.25) 45%, rgba(5, 6, 8, 0.92) 100%)'
-            : 'radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.06), transparent 58%)',
-        }}
+        style={{ backgroundImage: backdropGradient }}
       />
 
       {!activeGroup ? (
@@ -190,27 +178,19 @@ export function SimulatorArcSelector({ groups, onSelectSimulator }: Props) {
           {/* Escenario del arco orbital + contenido centrado interior */}
           <div
             data-testid="simulator-arc-stage"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerFinish}
-            onPointerCancel={() => {
-              pointerStartX.current = null;
-            }}
+            {...swipeHandlers}
             style={{ touchAction: 'pan-y' }}
             className="relative w-full h-[390px] sm:h-[440px] flex flex-col items-center justify-end select-none [--arc-r:170px] sm:[--arc-r:275px] lg:[--arc-r:340px]"
           >
             {/* Tarjetas en arco en la mitad superior */}
             <div className="absolute top-2 sm:top-4 left-1/2 -translate-x-1/2 w-[82px] h-[82px] sm:w-[104px] sm:h-[104px]">
               {groups.map((group, index) => {
-                const offset = getArcOffset(index, safeIndex, count);
+                const offset = getCircularOffset(index, safeIndex, count);
                 const absOffset = Math.abs(offset);
                 const isActive = offset === 0;
                 const isHidden = absOffset > 4;
 
                 const angleDeg = offset * stepDeg;
-                const rad = (angleDeg * Math.PI) / 180;
-                const sx = Math.sin(rad);
-                const cy = 1 - Math.cos(rad);
                 const scale = isActive
                   ? 1.08
                   : Math.max(0.76, 1 - absOffset * 0.07);
@@ -234,9 +214,13 @@ export function SimulatorArcSelector({ groups, onSelectSimulator }: Props) {
                     tabIndex={isHidden ? -1 : 0}
                     onClick={() => handleCardClick(index, group.simulator)}
                     style={{
-                      transform: prefersReducedMotion
-                        ? `translateX(${offset * 112}%) scale(${isActive ? 1.06 : 0.9})`
-                        : `translate(calc(${sx.toFixed(4)} * var(--arc-r)), calc(${cy.toFixed(4)} * var(--arc-r))) rotate(${angleDeg}deg) scale(${scale})`,
+                      transform: getArcCardTransform(
+                        offset,
+                        angleDeg,
+                        scale,
+                        isActive,
+                        prefersReducedMotion,
+                      ),
                       opacity,
                       zIndex: 30 - absOffset,
                       pointerEvents: isHidden ? 'none' : 'auto',

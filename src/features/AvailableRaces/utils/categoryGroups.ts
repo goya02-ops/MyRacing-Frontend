@@ -16,6 +16,50 @@ export interface CategoryGroup {
   circuits: string[];
 }
 
+function appendUnique(list: string[], value: string) {
+  if (!list.includes(value)) {
+    list.push(value);
+  }
+}
+
+function mergeCombinationIntoGroup(
+  group: CategoryGroup,
+  combination: Combination,
+) {
+  const category = combination.categoryVersion?.category;
+  group.combinations.push(combination);
+  appendUnique(group.simulators, getSimulatorName(combination));
+  appendUnique(group.circuits, getCircuitName(combination));
+
+  const abbr = category?.abbreviation?.trim();
+  if (!group.abbreviation && abbr) {
+    group.abbreviation = abbr;
+  }
+
+  const desc = category?.description?.trim();
+  if (!group.description && desc) {
+    group.description = desc;
+  }
+}
+
+function createCategoryGroup(
+  key: string,
+  denomination: string,
+  combination: Combination,
+): CategoryGroup {
+  const category = combination.categoryVersion?.category;
+  return {
+    key,
+    id: category?.id,
+    denomination,
+    abbreviation: category?.abbreviation?.trim() ?? '',
+    description: category?.description?.trim() ?? '',
+    combinations: [combination],
+    simulators: [getSimulatorName(combination)],
+    circuits: [getCircuitName(combination)],
+  };
+}
+
 /**
  * Agrupa combinaciones vigentes por categoría preservando el orden de aparición.
  */
@@ -25,43 +69,19 @@ export function groupCombinationsByCategory(
   const groupsMap = new Map<string, CategoryGroup>();
 
   for (const combination of combinations) {
-    const category = combination.categoryVersion?.category;
+    const categoryId = combination.categoryVersion?.category?.id;
     const denomination = getCategoryName(combination);
     const key =
-      category?.id !== undefined
-        ? `category-${category.id}`
+      categoryId !== undefined
+        ? `category-${categoryId}`
         : `category-name-${denomination.toLowerCase()}`;
-    const simulatorName = getSimulatorName(combination);
-    const circuitName = getCircuitName(combination);
 
     const existing = groupsMap.get(key);
     if (existing) {
-      existing.combinations.push(combination);
-      if (!existing.simulators.includes(simulatorName)) {
-        existing.simulators.push(simulatorName);
-      }
-      if (!existing.circuits.includes(circuitName)) {
-        existing.circuits.push(circuitName);
-      }
-      if (!existing.abbreviation && category?.abbreviation?.trim()) {
-        existing.abbreviation = category.abbreviation.trim();
-      }
-      if (!existing.description && category?.description?.trim()) {
-        existing.description = category.description.trim();
-      }
-      continue;
+      mergeCombinationIntoGroup(existing, combination);
+    } else {
+      groupsMap.set(key, createCategoryGroup(key, denomination, combination));
     }
-
-    groupsMap.set(key, {
-      key,
-      id: category?.id,
-      denomination,
-      abbreviation: category?.abbreviation?.trim() ?? '',
-      description: category?.description?.trim() ?? '',
-      combinations: [combination],
-      simulators: [simulatorName],
-      circuits: [circuitName],
-    });
   }
 
   return Array.from(groupsMap.values());

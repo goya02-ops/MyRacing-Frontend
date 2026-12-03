@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { mockReducedMotion } from '../../../test/fixtures/availableRaces';
 import * as simulatorImages from '../utils/simulatorImages';
 import type { SimulatorGroup } from '../utils/simulatorGroups';
 import { SimulatorArcSelector } from './SimulatorArcSelector';
@@ -139,16 +140,7 @@ describe('SimulatorArcSelector', () => {
   });
 
   it('respeta prefers-reduced-motion sin romper el render', () => {
-    vi.spyOn(window, 'matchMedia').mockReturnValue({
-      matches: true,
-      media: '(prefers-reduced-motion: reduce)',
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    } as unknown as MediaQueryList);
+    mockReducedMotion();
 
     render(
       <SimulatorArcSelector

@@ -11,7 +11,7 @@ type FooterProps = {
   overlay?: boolean;
 };
 
-const Footer: React.FC<FooterProps> = ({ overlay = false }) => {
+const Footer: React.FC<Readonly<FooterProps>> = ({ overlay = false }) => {
   return (
     <footer
       className={

@@ -2,42 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import type { Combination } from '../../../types/entities';
+import { makeAvailableCombination } from '../../../test/fixtures/availableRaces';
 import { CategoryHeroCarousel } from './CategoryHeroCarousel';
 import type { CategoryGroup } from '../utils/categoryGroups';
-
-function makeCombination(
-  id: number,
-  circuitName: string,
-  userType: 'common' | 'premium',
-  simulatorName: string,
-): Combination {
-  return {
-    id,
-    dateFrom: '2026-01-01',
-    dateTo: '2026-12-31T00:00:00.000Z',
-    lapsNumber: 12,
-    obligatoryStopsQuantity: 1,
-    userType,
-    raceIntervalMinutes: 30,
-    circuitVersion: {
-      id: id * 10,
-      status: 'active',
-      simulator: { id: 1, name: simulatorName, status: 'active' },
-      circuit: {
-        id: id * 100,
-        denomination: circuitName,
-        abbreviation: circuitName.slice(0, 3).toUpperCase(),
-        description: '',
-      },
-    },
-    categoryVersion: {
-      id: id * 10,
-      status: 'active',
-      simulator: { id: 1, name: simulatorName, status: 'active' },
-    },
-  } as Combination;
-}
 
 const groupsFixture: CategoryGroup[] = [
   {
@@ -49,8 +16,8 @@ const groupsFixture: CategoryGroup[] = [
     simulators: ['Assetto Corsa'],
     circuits: ['Circuito Test', 'Spa-Francorchamps'],
     combinations: [
-      makeCombination(101, 'Circuito Test', 'common', 'Assetto Corsa'),
-      makeCombination(102, 'Spa-Francorchamps', 'premium', 'Assetto Corsa'),
+      makeAvailableCombination(101, 'Circuito Test', 'common', 'Assetto Corsa'),
+      makeAvailableCombination(102, 'Spa-Francorchamps', 'premium', 'Assetto Corsa'),
     ],
   },
   {
@@ -62,7 +29,7 @@ const groupsFixture: CategoryGroup[] = [
     simulators: ['iRacing'],
     circuits: ['Autodromo Nazionale Monza'],
     combinations: [
-      makeCombination(201, 'Autodromo Nazionale Monza', 'common', 'iRacing'),
+      makeAvailableCombination(201, 'Autodromo Nazionale Monza', 'common', 'iRacing'),
     ],
   },
   {
@@ -74,7 +41,7 @@ const groupsFixture: CategoryGroup[] = [
     simulators: ['Assetto Corsa'],
     circuits: ['Interlagos'],
     combinations: [
-      makeCombination(301, 'Interlagos', 'common', 'Assetto Corsa'),
+      makeAvailableCombination(301, 'Interlagos', 'common', 'Assetto Corsa'),
     ],
   },
 ];
@@ -225,7 +192,7 @@ describe('CategoryHeroCarousel', () => {
         simulators: ['Assetto Corsa'],
         circuits: ['Spa-Francorchamps'],
         combinations: [
-          makeCombination(101, 'Spa-Francorchamps', 'common', 'Assetto Corsa'),
+          makeAvailableCombination(101, 'Spa-Francorchamps', 'common', 'Assetto Corsa'),
         ],
       },
       {
@@ -238,7 +205,7 @@ describe('CategoryHeroCarousel', () => {
         circuits: ['Circuito Sin Match'],
         combinations: [
           // circuit.id = 202 * 100 (par) -> debe coincidir entre tarjetita y fondo grande
-          makeCombination(202, 'Circuito Sin Match', 'common', 'iRacing'),
+          makeAvailableCombination(202, 'Circuito Sin Match', 'common', 'iRacing'),
         ],
       },
     ];
