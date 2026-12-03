@@ -94,9 +94,10 @@ async function mockRegister(page: Page, status: number) {
   });
 }
 
-// La tarjeta de combinación de la home abre el detalle de inscripción.
+// El selector de simulador de la home entra a las categorías, y allí la tarjeta abre el detalle de inscripción.
 async function openCombinationDetail(page: Page) {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Ver carreras' }).click();
   await page.getByRole('button', { name: /Categoria Test/ }).click();
 }
 

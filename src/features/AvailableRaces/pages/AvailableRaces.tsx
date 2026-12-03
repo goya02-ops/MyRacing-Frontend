@@ -1,14 +1,16 @@
-import { lazy, Suspense } from 'react'; // Import Suspense
+import { lazy, Suspense, useMemo } from 'react';
 import { Button } from '../../../components/tremor/TremorComponents.tsx';
 import { RiArrowLeftFill } from '@remixicon/react';
 
-import { SimulatorFilterButtons } from '../components/SimulatorFilterButtons.tsx';
-import { CombinationList } from '../components/CombinationList.tsx';
+import { CategoryHeroCarousel } from '../components/CategoryHeroCarousel.tsx';
+import { SimulatorArcSelector } from '../components/SimulatorArcSelector.tsx';
 import { CombinationCard } from '../components/CombinationCard.tsx';
 import Spinner from '../../../components/Spinner.tsx';
 
 import { useAvailableRacesState } from '../hooks/useAvailableRacesState.ts';
 import { ProtectedRoute } from '../../../components/ProtectedRoute.tsx';
+import { groupCombinationsByCategory } from '../utils/categoryGroups.ts';
+import { buildSimulatorGroups } from '../utils/simulatorGroups.ts';
 
 const RaceList = lazy(() => import('../components/RaceList.tsx'));
 const InformativeCard = lazy(() => import('../components/InformativeCard.tsx'));
@@ -21,84 +23,92 @@ export default function AvailableRaces() {
     setSelectedSimulator,
     selectedCombination,
     setSelectedCombination,
+    allCombinations,
     simulatorsWithRaces,
     filteredCombinations,
     nextRaces,
     pastRaces,
     countdown,
+    clearCombination,
     resetSelection,
   } = useAvailableRacesState();
 
+  const simulatorGroups = useMemo(
+    () => buildSimulatorGroups(simulatorsWithRaces, allCombinations),
+    [simulatorsWithRaces, allCombinations],
+  );
+
+  const categoryGroups = useMemo(
+    () => groupCombinationsByCategory(filteredCombinations),
+    [filteredCombinations],
+  );
+
   if (loading) {
     return (
-      <section className="p-8 min-h-screen">
+      <section className="mx-auto max-w-7xl px-4 pt-28 pb-12 sm:px-6 lg:px-8 min-h-screen">
         <Spinner>Cargando combinaciones...</Spinner>
       </section>
+    );
+  }
+
+  if (!selectedSimulator) {
+    return (
+      <SimulatorArcSelector
+        groups={simulatorGroups}
+        onSelectSimulator={setSelectedSimulator}
+      />
+    );
+  }
+
+  if (!selectedCombination) {
+    return (
+      <CategoryHeroCarousel
+        groups={categoryGroups}
+        simulatorName={selectedSimulator.name}
+        onBackToSimulators={resetSelection}
+        onSelectCombination={setSelectedCombination}
+      />
     );
   }
 
   const nextRace = nextRaces.length > 0 ? nextRaces[0] : null;
 
   return (
-    <section className="p-8 min-h-screen">
+    <section className="mx-auto max-w-7xl px-4 pt-24 pb-28 sm:pb-24 sm:px-6 lg:px-8 min-h-screen">
       <header className="flex items-center justify-between mb-8">
-        {selectedCombination && (
-          <Button variant="secondary" onClick={resetSelection}>
-            <RiArrowLeftFill />
-            Volver
-          </Button>
-        )}
+        <Button variant="secondary" onClick={clearCombination}>
+          <RiArrowLeftFill />
+          Volver
+        </Button>
         <h2 className="font-heading text-3xl font-bold text-white text-center flex-1">
           CARRERAS DISPONIBLES
         </h2>
       </header>
 
-      {!selectedCombination ? (
-        <>
-          <div className="flex justify-center mb-8 gap-3 flex-wrap">
-            {simulatorsWithRaces.length === 0 ? (
-              <p className="text-gray-500">No hay combinaciones vigentes.</p>
-            ) : (
-              <SimulatorFilterButtons
-                selectedSimulator={selectedSimulator}
-                setSelectedSimulator={setSelectedSimulator}
-                simulatorsWithRaces={simulatorsWithRaces}
-                setSelectedCombination={setSelectedCombination}
-              />
-            )}
-          </div>
-
-          <CombinationList
-            combinations={filteredCombinations}
-            setSelectedCombination={setSelectedCombination}
-          />
-        </>
-      ) : (
-        <ProtectedRoute>
-          <Suspense fallback={<Spinner>Cargando detalles...</Spinner>}>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <InformativeCard
-                selectedCombination={selectedCombination}
+      <ProtectedRoute>
+        <Suspense fallback={<Spinner>Cargando detalles...</Spinner>}>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <InformativeCard
+              selectedCombination={selectedCombination}
+              nextRace={nextRace}
+              countdown={countdown}
+            />
+            <div className="lg:col-span-1">
+              <CombinationCard
+                combination={selectedCombination}
                 nextRace={nextRace}
-                countdown={countdown}
               />
-              <div className="lg:col-span-1">
-                <CombinationCard
-                  combination={selectedCombination}
-                  nextRace={nextRace}
-                />
-              </div>
-              <div className="lg:col-span-3">
-                <RaceList
-                  nextRaces={nextRaces}
-                  pastRaces={pastRaces}
-                  isLoadingRaces={isLoadingRaces}
-                />
-              </div>
             </div>
-          </Suspense>
-        </ProtectedRoute>
-      )}
+            <div className="lg:col-span-3">
+              <RaceList
+                nextRaces={nextRaces}
+                pastRaces={pastRaces}
+                isLoadingRaces={isLoadingRaces}
+              />
+            </div>
+          </div>
+        </Suspense>
+      </ProtectedRoute>
     </section>
   );
 }
