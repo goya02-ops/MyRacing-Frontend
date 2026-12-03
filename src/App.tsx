@@ -1,6 +1,6 @@
 import './index.css';
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { setAuthFailureHandler } from './services/apiClient';
 import { ProtectedRoute } from './components/ProtectedRoute.tsx';
 import { Navbar } from './components/NavBar.tsx';
@@ -37,6 +37,8 @@ const PaymentStatus = lazy(
 
 function AppContent() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isHome = location.pathname === '/';
 
   useEffect(() => {
     setAuthFailureHandler(() => {
@@ -48,9 +50,15 @@ function AppContent() {
     <div className="bg-gray-900 min-h-screen relative isolate">
       <DecorativeBackground />
       <div className="relative z-10 flex flex-col min-h-screen">
-        <Navbar />
+        <Navbar overlay={isHome} />
 
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 w-full">
+        <main
+          className={
+            isHome
+              ? 'flex-1 w-full'
+              : 'mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 w-full flex-1'
+          }
+        >
           <Suspense
             fallback={
               <div className="flex justify-center items-center py-20 text-gray-400">
@@ -114,7 +122,7 @@ function AppContent() {
           </Suspense>
         </main>
 
-        <Footer />
+        <Footer overlay={isHome} />
       </div>
     </div>
   );

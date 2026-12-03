@@ -15,8 +15,13 @@ import {
 } from './tremor/TremorComponents.tsx';
 
 import { RiMenuLine } from '@remixicon/react';
+import { MonzaLogo } from './MonzaLogo.tsx';
 
-export function Navbar() {
+type NavbarProps = {
+  overlay?: boolean;
+};
+
+export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
   const { user, logout } = useUser();
   const navigate = useNavigate();
   const location = useLocation();
@@ -24,18 +29,32 @@ export function Navbar() {
     navigate(path);
   };
 
+  const navLinkClassName =
+    'border-b-0 font-poppins text-sm font-medium uppercase tracking-wider pb-0';
+
   return (
-    <div className="top-0 z-50 w-full">
+    <div
+      className={
+        overlay
+          ? 'absolute top-0 left-0 right-0 z-50 w-full bg-gradient-to-b from-black/75 via-black/35 to-transparent'
+          : 'top-0 z-50 w-full'
+      }
+    >
       <div className="mx-auto max-w-7xl">
         <div className="grid grid-cols-3 items-center px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center space-x-2 pb-2 text-xl font-bold text-white">
-            <span>🏁</span>
-            <span>MyRacing</span>
-          </div>
+          <button
+            type="button"
+            onClick={() => handleNavigate('/')}
+            aria-label="MyRacing - Ir al inicio"
+            className="justify-self-start py-1.5 text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
+          >
+            <MonzaLogo />
+          </button>
 
           <div className="hidden md:flex justify-center">
-            <TabNavigation>
+            <TabNavigation className="border-b-0 border-transparent dark:border-transparent">
               <TabNavigationLink
+                className={navLinkClassName}
                 data-active={location.pathname === '/' ? '' : undefined}
                 onClick={() => handleNavigate('/')}
               >
@@ -45,6 +64,7 @@ export function Navbar() {
               {user && (
                 <>
                   <TabNavigationLink
+                    className={navLinkClassName}
                     data-active={
                       location.pathname === '/my-profile' ? '' : undefined
                     }
@@ -53,6 +73,7 @@ export function Navbar() {
                     Mi Perfil
                   </TabNavigationLink>
                   <TabNavigationLink
+                    className={navLinkClassName}
                     data-active={
                       location.pathname === '/membership-payment'
                         ? ''
@@ -67,6 +88,7 @@ export function Navbar() {
 
               {user?.type === 'admin' && (
                 <TabNavigationLink
+                  className={navLinkClassName}
                   data-active={
                     location.pathname === '/admin-dashboard' ? '' : undefined
                   }

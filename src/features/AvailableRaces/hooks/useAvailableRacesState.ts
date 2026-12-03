@@ -42,6 +42,10 @@ export function useAvailableRacesState() {
     nextRaces.length > 0 ? new Date(nextRaces[0].registrationDeadline) : null
   );
 
+  const clearCombination = () => {
+    setSelectedCombination(null);
+  };
+
   const resetSelection = () => {
     setSelectedSimulator(null);
     setSelectedCombination(null);
@@ -54,11 +58,13 @@ export function useAvailableRacesState() {
     setSelectedSimulator,
     selectedCombination,
     setSelectedCombination,
+    allCombinations,
     simulatorsWithRaces,
     filteredCombinations,
     nextRaces,
     pastRaces,
     countdown,
+    clearCombination,
     resetSelection,
   };
 }

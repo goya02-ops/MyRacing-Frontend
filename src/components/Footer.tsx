@@ -7,17 +7,37 @@ import {
   dribbble,
 } from '../assets/logosSocialMedia.ts';
 
-const Footer: React.FC = () => {
+type FooterProps = {
+  overlay?: boolean;
+};
+
+const Footer: React.FC<Readonly<FooterProps>> = ({ overlay = false }) => {
   return (
-    <section className="text-gray-400 bg-gray-900/50 backdrop-blur-lg body-font border-t border-gray-800/50">
-      <div className="container flex flex-col items-center px-8 py-8 mx-auto max-w-7xl sm:flex-row">
+    <footer
+      className={
+        overlay
+          ? 'absolute bottom-0 left-0 right-0 z-20 w-full bg-transparent text-gray-300/85 body-font'
+          : 'text-gray-400 bg-transparent body-font border-t border-gray-800/40'
+      }
+    >
+      <div
+        className={`container flex flex-col items-center px-8 mx-auto max-w-7xl sm:flex-row ${
+          overlay ? 'py-5' : 'py-8'
+        }`}
+      >
         <a
           href="#"
           className="text-xl font-black leading-none text-gray-200 select-none"
         >
           MyRacing<span className="text-orange-500">.</span>
         </a>
-        <p className="mt-4 text-sm text-gray-500 sm:ml-4 sm:pl-4 sm:border-l sm:border-gray-700/50 sm:mt-0">
+        <p
+          className={`mt-4 text-sm sm:ml-4 sm:pl-4 sm:border-l sm:mt-0 ${
+            overlay
+              ? 'text-gray-300/80 sm:border-white/20'
+              : 'text-gray-500 sm:border-gray-700/50'
+          }`}
+        >
           © 2025 MyRacing Stats - Race Analytics Platform
         </p>
         <span className="inline-flex justify-center mt-4 space-x-5 sm:ml-auto sm:mt-0 sm:justify-start">
@@ -28,7 +48,7 @@ const Footer: React.FC = () => {
           <SocialIcon name="Dribbble" />
         </span>
       </div>
-    </section>
+    </footer>
   );
 };
 
