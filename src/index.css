@@ -4,7 +4,23 @@
 
 
 body {
-  @apply bg-gray-900;
+  @apply bg-[#050608];
+}
+
+/* HTML: <div class="loader"></div> */
+.loader {
+  width: 50px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 8px solid;
+  border-color: #dad2c8 #0000;
+  animation: l1 1s infinite;
+}
+
+@keyframes l1 {
+  to {
+    transform: rotate(0.5turn);
+  }
 }
 
 @font-face {
@@ -44,6 +60,36 @@ body {
   animation: heroContentIn 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
+@keyframes pageSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pageSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.page-slide-right {
+  animation: pageSlideFromRight 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-slide-left {
+  animation: pageSlideFromLeft 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .hero-card-media {
   transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -56,9 +102,11 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-bg-enter,
-  .hero-content-enter {
+  .hero-content-enter,
+  .page-slide-right,
+  .page-slide-left {
     animation-name: heroFadeOnly;
-    animation-duration: 180ms;
+    animation-duration: 160ms;
   }
 
   .hero-card-media {

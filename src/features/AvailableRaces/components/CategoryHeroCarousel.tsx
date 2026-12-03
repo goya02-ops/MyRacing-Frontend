@@ -116,7 +116,7 @@ export function CategoryHeroCarousel({
           className="absolute top-0 left-0 right-0 z-30 h-[2px] bg-white/15"
         >
           <div
-            className="h-full bg-orange-500 origin-left transition-transform duration-300 ease-out"
+            className="h-full bg-white/90 origin-left transition-transform duration-300 ease-out"
             style={{ transform: `scaleX(${progressRatio})` }}
           />
         </div>
@@ -178,7 +178,7 @@ export function CategoryHeroCarousel({
               type="button"
               onClick={onBackToSimulators}
               aria-label="Volver a simuladores"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 hover:bg-black/65 backdrop-blur-md px-3.5 py-1.5 font-poppins text-xs font-medium text-white/90 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 hover:bg-black/65 backdrop-blur-md px-3.5 py-1.5 font-poppins text-xs font-medium text-white/90 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             >
               <RiArrowLeftSLine aria-hidden="true" className="h-4 w-4" />
               <span>Simuladores</span>
@@ -205,7 +205,7 @@ export function CategoryHeroCarousel({
             >
               <div className="w-9 h-[2px] bg-white/90 mb-3" />
 
-              <p className="font-poppins text-xs sm:text-sm font-medium uppercase tracking-[0.16em] text-gray-200/85">
+              <p className="font-poppins text-xs sm:text-sm font-medium uppercase tracking-[0.16em] text-[#DAD2C8]">
                 {[
                   activeGroup.abbreviation || null,
                   activeGroup.simulators.join(' / '),
@@ -224,7 +224,7 @@ export function CategoryHeroCarousel({
               </h2>
 
               <div className="mt-5">
-                <p className="font-poppins text-[11px] font-medium uppercase tracking-[0.18em] text-white/65 mb-1">
+                <p className="font-poppins text-[11px] font-medium uppercase tracking-[0.18em] text-[#DAD2C8] mb-1">
                   Combinaciones en esta categoría
                 </p>
 
@@ -258,7 +258,7 @@ export function CategoryHeroCarousel({
                         type="button"
                         onClick={() => goToIndex(index)}
                         aria-label={`Ver categoría ${group.denomination}`}
-                        className="group relative shrink-0 snap-start w-[150px] sm:w-[170px] xl:w-[185px] aspect-[3/4] rounded-2xl overflow-hidden border border-white/20 shadow-2xl text-left transition-transform duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                        className="group relative shrink-0 snap-start w-[150px] sm:w-[170px] xl:w-[185px] aspect-[3/4] rounded-2xl overflow-hidden border border-white/20 shadow-2xl text-left transition-transform duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                       >
                         {cardImageUrl ? (
                           <img
@@ -303,7 +303,7 @@ export function CategoryHeroCarousel({
                       type="button"
                       onClick={goPrev}
                       aria-label="Categoría anterior"
-                      className="w-11 h-11 rounded-full border border-white/30 bg-white/5 hover:bg-white/15 backdrop-blur-sm text-white flex items-center justify-center transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                      className="w-11 h-11 rounded-full border border-white/30 bg-white/5 hover:bg-white/15 backdrop-blur-sm text-white flex items-center justify-center transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       <RiArrowLeftSLine className="h-5 w-5" />
                     </button>
@@ -311,7 +311,7 @@ export function CategoryHeroCarousel({
                       type="button"
                       onClick={goNext}
                       aria-label="Siguiente categoría"
-                      className="w-11 h-11 rounded-full border border-white/30 bg-white/5 hover:bg-white/15 backdrop-blur-sm text-white flex items-center justify-center transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                      className="w-11 h-11 rounded-full border border-white/30 bg-white/5 hover:bg-white/15 backdrop-blur-sm text-white flex items-center justify-center transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       <RiArrowRightSLine className="h-5 w-5" />
                     </button>
@@ -322,7 +322,7 @@ export function CategoryHeroCarousel({
                     className="flex-1 h-[2px] bg-white/25 rounded-full overflow-hidden"
                   >
                     <div
-                      className="h-full bg-orange-500 origin-left transition-transform duration-300 ease-out"
+                      className="h-full bg-white/90 origin-left transition-transform duration-300 ease-out"
                       style={{ transform: `scaleX(${progressRatio})` }}
                     />
                   </div>

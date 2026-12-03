@@ -172,7 +172,7 @@ export function Combination3DSlider({
               tabIndex={isHidden ? -1 : 0}
               onClick={() => handleCardClick(index, combination)}
               style={getCardTransformStyle(offset, prefersReducedMotion)}
-              className={`card-3d-item absolute w-[210px] sm:w-[230px] aspect-[3/4] rounded-[24px] p-5 flex flex-col justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${
+              className={`card-3d-item absolute w-[210px] sm:w-[230px] aspect-[3/4] rounded-[24px] p-5 flex flex-col justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
                 isActive
                   ? 'bg-[#F5F3FF] text-[#120F24] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] ring-1 ring-white/80 cursor-pointer active:scale-[0.985]'
                   : 'bg-gray-900/90 text-white/75 border border-white/15 backdrop-blur-md shadow-xl brightness-90 cursor-pointer hover:brightness-100'
@@ -189,7 +189,7 @@ export function Combination3DSlider({
                   </span>
 
                   {isActive && (
-                    <span className="font-poppins text-[10px] font-semibold uppercase tracking-wider text-orange-600">
+                    <span className="font-poppins text-[10px] font-semibold uppercase tracking-wider text-[#090A0D]">
                       Ingresar →
                     </span>
                   )}
@@ -233,7 +233,7 @@ export function Combination3DSlider({
             type="button"
             onClick={goPrev}
             aria-label="Combinación anterior"
-            className="w-8 h-8 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white flex items-center justify-center transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+            className="w-8 h-8 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white flex items-center justify-center transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           >
             <RiArrowLeftSLine className="h-4 w-4" />
           </button>
@@ -246,7 +246,7 @@ export function Combination3DSlider({
             type="button"
             onClick={goNext}
             aria-label="Siguiente combinación"
-            className="w-8 h-8 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white flex items-center justify-center transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+            className="w-8 h-8 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white flex items-center justify-center transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           >
             <RiArrowRightSLine className="h-4 w-4" />
           </button>

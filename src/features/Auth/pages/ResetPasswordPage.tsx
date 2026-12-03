@@ -128,7 +128,11 @@ export default function ResetPasswordPage() {
             className="bg-gray-800 border-gray-700 text-gray-100"
           />
 
-          <Button type="submit" className="w-full" isLoading={loading}>
+          <Button
+            type="submit"
+            className="w-full bg-[#F6BB20] dark:bg-[#F6BB20] text-black dark:text-black hover:bg-[#F8CB4C] dark:hover:bg-[#F8CB4C] font-semibold border-0"
+            isLoading={loading}
+          >
             {loading ? "Procesando..." : "Restablecer contraseña"}
           </Button>
 

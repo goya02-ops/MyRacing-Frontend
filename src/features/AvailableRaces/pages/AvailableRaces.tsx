@@ -45,7 +45,7 @@ export default function AvailableRaces() {
 
   if (loading) {
     return (
-      <section className="mx-auto max-w-7xl px-4 pt-28 pb-12 sm:px-6 lg:px-8 min-h-screen">
+      <section className="mx-auto max-w-7xl px-4 pt-28 pb-12 sm:px-6 lg:px-8 min-h-screen flex items-center justify-center">
         <Spinner>Cargando combinaciones...</Spinner>
       </section>
     );

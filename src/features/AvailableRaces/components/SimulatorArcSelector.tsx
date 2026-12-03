@@ -279,15 +279,15 @@ export function SimulatorArcSelector({
 
             {/* Texto y CTA centrados dentro del arco */}
             <div className="relative z-20 flex flex-col items-center text-center max-w-md px-4">
-              <p className="font-poppins text-[11px] font-medium uppercase tracking-[0.22em] text-white/55">
+              <p className="font-poppins text-[11px] font-medium uppercase tracking-[0.22em] text-[#DAD2C8]">
                 Elegí tu simulador
               </p>
 
-              <h2 className="mt-2 font-heading text-3xl sm:text-5xl font-bold uppercase tracking-tight text-white leading-none">
+              <h2 className="mt-2 font-heading text-3xl sm:text-5xl font-bold uppercase tracking-tight text-[#F6BB20] leading-none">
                 {activeGroup.simulator.name}
               </h2>
 
-              <p className="mt-3 font-poppins text-xs sm:text-sm text-[#8E9299]">
+              <p className="mt-3 font-poppins text-xs sm:text-sm text-[#DAD2C8]">
                 {activeGroup.categoriesCount}{' '}
                 {activeGroup.categoriesCount === 1 ? 'categoría' : 'categorías'}{' '}
                 · {activeGroup.combinationsCount}{' '}
