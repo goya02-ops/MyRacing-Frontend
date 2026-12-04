@@ -211,5 +211,76 @@ export const theme = createTheme({
         }),
       },
     },
+    MuiAlert: {
+      styleOverrides: {
+        root: {
+          borderRadius: THEME_TOKENS.radius.input,
+          backdropFilter: `blur(${THEME_TOKENS.glass.blurPx}px)`,
+        },
+      },
+    },
+    MuiSelect: {
+      styleOverrides: {
+        icon: ({ theme: muiTheme }) => ({
+          color: muiTheme.palette.text.secondary,
+        }),
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: ({ theme: muiTheme }) => ({
+          ...createGlassBackdrop(0.92),
+          backgroundImage: 'none',
+          border: `1px solid ${alpha(muiTheme.palette.common.white, THEME_TOKENS.glass.borderOpacity)}`,
+        }),
+      },
+    },
+    MuiTableContainer: {
+      styleOverrides: {
+        root: ({ theme: muiTheme }) => ({
+          ...createGlassBackdrop(THEME_TOKENS.glass.cardOpacity),
+          backgroundImage: 'none',
+          borderRadius: THEME_TOKENS.radius.card,
+          border: `1px solid ${alpha(muiTheme.palette.common.white, THEME_TOKENS.glass.borderOpacity)}`,
+        }),
+      },
+    },
+    MuiTableHead: {
+      styleOverrides: {
+        root: {
+          backgroundColor: alpha(THEME_TOKENS.glass.surfaceColor, 0.55),
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: ({ theme: muiTheme }) => ({
+          borderBottom: `1px solid ${alpha(muiTheme.palette.common.white, 0.08)}`,
+          color: muiTheme.palette.text.primary,
+        }),
+        head: ({ theme: muiTheme }) => ({
+          color: muiTheme.palette.text.secondary,
+          fontWeight: 600,
+        }),
+      },
+    },
+    MuiTabs: {
+      styleOverrides: {
+        indicator: {
+          backgroundColor: THEME_TOKENS.palette.primary,
+        },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: ({ theme: muiTheme }) => ({
+          textTransform: 'none',
+          fontWeight: 500,
+          '&.Mui-selected': {
+            color: muiTheme.palette.primary.main,
+          },
+        }),
+      },
+    },
   },
 });

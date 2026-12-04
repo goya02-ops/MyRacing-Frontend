@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { useEntityQuery } from '../../../hooks/useEntityQuery.ts';
 import { useEntityMutation } from '../../../hooks/useEntityMutation.ts';
 import { Combination } from '../../../types/entities.ts';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 
 interface CombinationWithId extends Combination {
   id?: number;

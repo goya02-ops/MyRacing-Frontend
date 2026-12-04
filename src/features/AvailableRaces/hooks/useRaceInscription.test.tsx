@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { useRaceInscription } from './useRaceInscription';
 import { registerUserToRace } from '../../../services/raceService';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 import { ApiError } from '../../../services/apiError.ts';
 import { User, Race, RaceUser } from '../../../types/entities';
 
@@ -14,7 +14,7 @@ vi.mock('../../../services/raceService', () => ({
   registerUserToRace: vi.fn(),
 }));
 
-vi.mock('../../../components/tremor/toast/hook/useToast', () => ({
+vi.mock('../../../components/ui/useToast.ts', () => ({
   toast: vi.fn(),
 }));
 

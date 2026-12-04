@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, cleanup, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 
 // Estado de la página bajo control: con preferencia creada para que monte
 // el Brick de pago.
@@ -36,7 +36,7 @@ vi.mock('@mercadopago/sdk-react', () => ({
   },
 }));
 
-vi.mock('../../../components/tremor/toast/hook/useToast', () => ({
+vi.mock('../../../components/ui/useToast.ts', () => ({
   toast: vi.fn(),
 }));
 

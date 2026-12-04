@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import Button from '@mui/material/Button';
-import { Input } from '../../../components/tremor/TremorComponents.tsx';
+import { AppTextField } from '../../../components/ui/AppTextField.tsx';
 import { useMinimumLoading } from '../../../hooks/useMinimumLoading.ts';
 
 type Props = {
@@ -25,7 +25,7 @@ export function LoginForm({
     <form onSubmit={onSubmit} className="space-y-4 w-full">
       {error && <div className={errorClassName}>{error}</div>}
 
-      <Input
+      <AppTextField
         type="text"
         id="emailOrUsername"
         name="emailOrUsername"
@@ -33,11 +33,9 @@ export function LoginForm({
         onChange={onChange}
         autoComplete="username"
         placeholder="Email o username"
-        className="mt-2"
-        inputClassName="focus:ring-[#F6BB20] focus:border-[#F6BB20]"
       />
 
-      <Input
+      <AppTextField
         type="password"
         id="password"
         name="password"
@@ -45,8 +43,6 @@ export function LoginForm({
         onChange={onChange}
         autoComplete="current-password"
         placeholder="Contraseña"
-        className="mt-2"
-        inputClassName="focus:ring-[#F6BB20] focus:border-[#F6BB20]"
       />
 
       <Button

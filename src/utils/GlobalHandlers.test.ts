@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import { handleSaveEntity } from './GlobalHandlers';
 import { saveEntity } from '../services/apiService';
-import { toast } from '../components/tremor/toast/hook/useToast';
+import { toast } from '../components/ui/useToast.ts';
 import { Category } from '../types/entities';
 
 // Se mockean las dependencias de efectos externos para aislar el contrato
@@ -12,7 +12,7 @@ vi.mock('../services/apiService', () => ({
   saveEntity: vi.fn(),
 }));
 
-vi.mock('../components/tremor/toast/hook/useToast', () => ({
+vi.mock('../components/ui/useToast.ts', () => ({
   toast: vi.fn(),
 }));
 

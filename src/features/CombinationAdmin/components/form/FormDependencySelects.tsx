@@ -3,14 +3,7 @@ import {
   CircuitVersion,
   Combination,
 } from '../../../../types/entities';
-import {
-  Label,
-  Select,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-} from '../../../../components/tremor/TremorComponents';
+import { AppSelect } from '../../../../components/ui/AppSelect';
 import { useCombinationAdminContext } from '../../../../context/CombinationAdminContext';
 import { toId } from '../../../../utils/entityId';
 
@@ -38,101 +31,70 @@ export function FormDependencySelects({
 }: Props) {
   const { simulators, loadingDependencies } = useCombinationAdminContext();
 
+  const versionPlaceholder = (emptyLabel: string) => {
+    if (!selectedSimulator) return 'Primero seleccione un simulador';
+    if (loadingVersions) return 'Cargando versiones...';
+    return emptyLabel;
+  };
+
+  const simulatorOptions = simulators.map((sim) => ({
+    value: String(sim.id),
+    label: sim.name,
+  }));
+
+  const categoryOptions = categoryVersions.map((cv) => {
+    const info =
+      typeof cv.category === 'object'
+        ? `${cv.category.denomination} (${cv.category.abbreviation})`
+        : `Cat ID: ${cv.category}`;
+    return { value: String(cv.id), label: `${info} - ${cv.status}` };
+  });
+
+  const circuitOptions = circuitVersions.map((cv) => ({
+    value: String(cv.id),
+    label:
+      typeof cv.circuit === 'object'
+        ? cv.circuit.denomination
+        : `Circ ID: ${cv.circuit}`,
+  }));
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div>
-        <Label htmlFor="simulator">1. Simulador</Label>
-        <Select
-          name="simulator"
-          value={selectedSimulator?.toString() || ''}
-          onValueChange={onSimulatorChange}
-          disabled={loadingDependencies}
-          required
-        >
-          <SelectTrigger id="simulator">
-            <SelectValue placeholder="Seleccione un simulador" />
-          </SelectTrigger>
-          <SelectContent>
-            {simulators.map((sim) => (
-              <SelectItem key={sim.id} value={sim.id!.toString()}>
-                {sim.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <AppSelect
+        id="simulator"
+        name="simulator"
+        label="1. Simulador"
+        value={selectedSimulator?.toString() || ''}
+        onValueChange={onSimulatorChange}
+        options={simulatorOptions}
+        placeholder="Seleccione un simulador"
+        disabled={loadingDependencies}
+        required
+      />
 
-      <div>
-        <Label htmlFor="categoryVersion">2. Categoría</Label>
-        <Select
-          name="categoryVersion"
-          value={versionId(form.categoryVersion)}
-          onValueChange={(v) => onSelectChange('categoryVersion', v)}
-          disabled={!selectedSimulator || loadingVersions}
-          required
-        >
-          <SelectTrigger id="categoryVersion">
-            <SelectValue
-              placeholder={
-                !selectedSimulator
-                  ? 'Primero seleccione un simulador'
-                  : loadingVersions
-                  ? 'Cargando versiones...'
-                  : 'Seleccione una categoría'
-              }
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {categoryVersions.map((cv) => {
-              const info =
-                typeof cv.category === 'object'
-                  ? `${cv.category.denomination} (${cv.category.abbreviation})`
-                  : `Cat ID: ${cv.category}`;
-              return (
-                <SelectItem key={cv.id} value={cv.id!.toString()}>
-                  {info} - {cv.status}
-                </SelectItem>
-              );
-            })}
-          </SelectContent>
-        </Select>
-      </div>
+      <AppSelect
+        id="categoryVersion"
+        name="categoryVersion"
+        label="2. Categoría"
+        value={versionId(form.categoryVersion)}
+        onValueChange={(v) => onSelectChange('categoryVersion', v)}
+        options={categoryOptions}
+        placeholder={versionPlaceholder('Seleccione una categoría')}
+        disabled={!selectedSimulator || loadingVersions}
+        required
+      />
 
-      <div>
-        <Label htmlFor="circuitVersion">3. Circuito</Label>
-        <Select
-          name="circuitVersion"
-          value={versionId(form.circuitVersion)}
-          onValueChange={(v) => onSelectChange('circuitVersion', v)}
-          disabled={!selectedSimulator || loadingVersions}
-          required
-        >
-          <SelectTrigger id="circuitVersion">
-            <SelectValue
-              placeholder={
-                !selectedSimulator
-                  ? 'Primero seleccione un simulador'
-                  : loadingVersions
-                  ? 'Cargando versiones...'
-                  : 'Seleccione un circuito'
-              }
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {circuitVersions.map((cv) => {
-              const info =
-                typeof cv.circuit === 'object'
-                  ? cv.circuit.denomination
-                  : `Circ ID: ${cv.circuit}`;
-              return (
-                <SelectItem key={cv.id} value={cv.id!.toString()}>
-                  {info}
-                </SelectItem>
-              );
-            })}
-          </SelectContent>
-        </Select>
-      </div>
+      <AppSelect
+        id="circuitVersion"
+        name="circuitVersion"
+        label="3. Circuito"
+        value={versionId(form.circuitVersion)}
+        onValueChange={(v) => onSelectChange('circuitVersion', v)}
+        options={circuitOptions}
+        placeholder={versionPlaceholder('Seleccione un circuito')}
+        disabled={!selectedSimulator || loadingVersions}
+        required
+      />
     </div>
   );
 }

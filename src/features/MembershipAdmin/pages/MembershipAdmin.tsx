@@ -3,9 +3,6 @@ import { useMembershipAdmin } from '../hooks/useMembershipAdmin';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import Divider from '@mui/material/Divider';
-import {
-  Label,
-} from '../../../components/tremor/TremorComponents';
 
 
 const MembershipForm = lazy(() => import('../components/MembershipForm'));
@@ -61,7 +58,7 @@ export default function MembershipAdmin() {
 
       {/* 3.2 VALOR ACTUAL */}
       <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
-        <Label className="text-sm">Valor Actual</Label>
+        <span className="text-sm font-medium text-[#DAD2C8]">Valor Actual</span>
         {!currentMembership ? (
           <p className="text-gray-400 mt-2">
             Aún no se cargó ninguna membresía

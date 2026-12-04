@@ -4,7 +4,7 @@ import { renderHook, waitFor, act, cleanup } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { useMembershipPage } from './useMembershipPayment';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 
 // Se aísla la red, el usuario y el sistema de notificación para fijar el
 // contrato: un pago fallido debe avisar con toast de error.
@@ -22,7 +22,7 @@ vi.mock('../../../context/UserContext.tsx', () => ({
   }),
 }));
 
-vi.mock('../../../components/tremor/toast/hook/useToast', () => ({
+vi.mock('../../../components/ui/useToast.ts', () => ({
   toast: vi.fn(),
 }));
 

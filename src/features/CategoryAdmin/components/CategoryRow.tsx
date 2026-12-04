@@ -1,10 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Category } from '../../../types/entities';
 import Button from '@mui/material/Button';
-import {
-  TableRow,
-  TableCell,
-} from '../../../components/tremor/TremorComponents';
+import TableCell from '@mui/material/TableCell';
+import TableRow from '@mui/material/TableRow';
 
 const EntityForm = lazy(() => import('../../../components/forms/EntityForm'));
 

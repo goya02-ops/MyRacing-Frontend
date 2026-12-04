@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import Button from "@mui/material/Button";
-import { Input } from "../../../components/tremor/TremorComponents.tsx";
+import { AppTextField } from "../../../components/ui/AppTextField.tsx";
 import { forgotPassword } from "../../../services/authService.ts";
 
 export default function PasswordRecoveryPage() {
@@ -64,13 +64,12 @@ export default function PasswordRecoveryPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && <div className="text-red-400 text-sm">{error}</div>}
 
-          <Input
+          <AppTextField
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="tu@email.com"
             required
-            className="bg-gray-800 border-gray-700 text-gray-100"
           />
 
           <Button

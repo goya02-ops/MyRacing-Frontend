@@ -1,13 +1,11 @@
 import Button from '@mui/material/Button';
 import { StatusChip } from '../../../components/ui/StatusChip';
-import {
-  Table,
-  TableHead,
-  TableRow,
-  TableHeaderCell,
-  TableBody,
-  TableCell,
-} from '../../../components/tremor/TremorComponents';
+import MuiTable from '@mui/material/Table';
+import MuiTableBody from '@mui/material/TableBody';
+import MuiTableCell from '@mui/material/TableCell';
+import MuiTableContainer from '@mui/material/TableContainer';
+import MuiTableHead from '@mui/material/TableHead';
+import MuiTableRow from '@mui/material/TableRow';
 import { CategoryVersion, CircuitVersion } from '../../../types/entities';
 
 interface VersionListProps {
@@ -28,30 +26,30 @@ export function VersionList({
   handleCancelVersion,
 }: VersionListProps) {
   return (
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableHeaderCell>Denominación</TableHeaderCell>
-            <TableHeaderCell>Estado</TableHeaderCell>
-            <TableHeaderCell className="text-right">Acciones</TableHeaderCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
+    <MuiTableContainer>
+      <MuiTable>
+        <MuiTableHead>
+          <MuiTableRow>
+            <MuiTableCell>Denominación</MuiTableCell>
+            <MuiTableCell>Estado</MuiTableCell>
+            <MuiTableCell align="right">Acciones</MuiTableCell>
+          </MuiTableRow>
+        </MuiTableHead>
+        <MuiTableBody>
           {versions.map((v: any) => (
-            <TableRow key={v.id}>
-              <TableCell className="font-medium">
+            <MuiTableRow key={v.id}>
+              <MuiTableCell className="font-medium">
                 {(isCategory
                   ? v.category?.denomination
                   : v.circuit?.denomination) || 'N/A'}
-              </TableCell>
-              <TableCell>
+              </MuiTableCell>
+              <MuiTableCell>
                 <StatusChip
                   statusVariant={v.status === 'Activo' ? 'success' : 'error'}
                   label={v.status}
                 />
-              </TableCell>
-              <TableCell className="text-right">
+              </MuiTableCell>
+              <MuiTableCell align="right">
                 <Button
                   variant={
                     editingVersion?.id === v.id && !isCreatingVersion
@@ -68,11 +66,11 @@ export function VersionList({
                     ? 'Cancelar'
                     : 'Editar'}
                 </Button>
-              </TableCell>
-            </TableRow>
+              </MuiTableCell>
+            </MuiTableRow>
           ))}
-        </TableBody>
-      </Table>
-    </div>
+        </MuiTableBody>
+      </MuiTable>
+    </MuiTableContainer>
   );
 }

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { registerUserToRace } from '../../../services/raceService.ts';
 import { User, Race } from '../../../types/entities';
 import { createRacesForCombinationKey } from '../../../utils/queryKeys';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 import { errorStatus } from '../../../services/apiError.ts';
 
 // Traduce la causa del error (status HTTP) a un mensaje útil, en vez de mostrar

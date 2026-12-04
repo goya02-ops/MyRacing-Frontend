@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 
 import UserProfile from './UserProfile';
-import { toast } from '../../../components/tremor/TremorComponents.tsx';
+import { toast } from '../../../components/ui/useToast.ts';
 
 // El perfil "no disponible" es el caso que antes disparaba el toast en el
 // cuerpo del render (spam por re-render).
@@ -28,7 +28,7 @@ vi.mock('../hooks/useUserProfile.ts', () => ({
   }),
 }));
 
-vi.mock('../../../components/tremor/TremorComponents.tsx', () => ({
+vi.mock('../../../components/ui/useToast.ts', () => ({
   toast: vi.fn(),
 }));
 

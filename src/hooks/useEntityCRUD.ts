@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useEntityQuery } from './useEntityQuery';
 import { useEntityMutation } from './useEntityMutation';
 import type { Constructor } from '../types/entityMeta';
-import { toast } from '../components/tremor/toast/hook/useToast';
+import { toast } from '../components/ui/useToast.ts';
 
 /**
  * Estado de la máquina de edición de una entidad admin.

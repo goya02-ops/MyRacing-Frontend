@@ -2,10 +2,7 @@ import { useState } from 'react';
 import { Membership } from '../../../types/entities.ts';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
-import {
-  Input,
-  Label,
-} from '../../../components/tremor/TremorComponents';
+import { AppTextField } from '../../../components/ui/AppTextField';
 
 interface Props {
   initial: Membership;
@@ -39,19 +36,17 @@ export default function MembershipForm({ initial, onSave, onCancel }: Props) {
       }}
       className="space-y-6"
     >
-      <div>
-        <Label htmlFor="price">Precio</Label>
-        <Input
-          id="price"
-          name="price"
-          type="number" // Tipo número para mejor UX
-          value={form.price}
-          onChange={handleChange}
-          placeholder="Precio"
-          required
-          min="0"
-        />
-      </div>
+      <AppTextField
+        id="price"
+        name="price"
+        label="Precio"
+        type="number"
+        value={form.price}
+        onChange={handleChange}
+        placeholder="Precio"
+        required
+        slotProps={{ htmlInput: { min: 0 } }}
+      />
 
       <Divider className="pt-2" />
 
