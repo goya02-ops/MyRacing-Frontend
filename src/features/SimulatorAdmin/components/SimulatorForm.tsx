@@ -1,16 +1,9 @@
 import { useState } from 'react';
 import { Simulator } from '../../../types/entities.ts';
-import {
-  Button,
-  Divider,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
+import { AppSelect } from '../../../components/ui/AppSelect';
+import { AppTextField } from '../../../components/ui/AppTextField';
 
 
 interface Props {
@@ -29,7 +22,9 @@ export default function SimulatorForm({
   const [form, setForm] = useState<Simulator>(initial);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -52,37 +47,31 @@ export default function SimulatorForm({
       className="space-y-6"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="name">Nombre</Label>
-          <Input
-            id="name"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            placeholder="Nombre del simulador"
-            required
-            disabled={isSaving} 
-          />
-        </div>
+        <AppTextField
+          id="name"
+          name="name"
+          label="Nombre"
+          value={form.name}
+          onChange={handleChange}
+          placeholder="Nombre del simulador"
+          required
+          disabled={isSaving}
+        />
 
-        <div>
-          <Label htmlFor="status">Estado</Label>
-          <Select
-            name="status"
-            value={form.status}
-            onValueChange={(value) => handleSelectChange('status', value)}
-            required
-            disabled={isSaving} 
-          >
-            <SelectTrigger id="status">
-              <SelectValue placeholder="Selecciona un estado" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Activo">Activo</SelectItem>
-              <SelectItem value="Inactivo">Inactivo</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <AppSelect
+          id="status"
+          name="status"
+          label="Estado"
+          value={form.status}
+          onValueChange={(value) => handleSelectChange('status', value)}
+          options={[
+            { value: 'Activo', label: 'Activo' },
+            { value: 'Inactivo', label: 'Inactivo' },
+          ]}
+          placeholder="Selecciona un estado"
+          required
+          disabled={isSaving}
+        />
       </div>
 
       <Divider className="pt-2" />
@@ -90,16 +79,16 @@ export default function SimulatorForm({
       <div className="flex justify-end gap-3">
         <Button
           type="button"
-          variant="secondary"
+          variant="outlined"
           onClick={onCancel}
-          disabled={isSaving} 
+          disabled={isSaving}
         >
           Cancelar
         </Button>
         <Button
           type="submit"
-          variant="primary"
-          disabled={isSaving} 
+          variant="contained"
+          disabled={isSaving}
         >
           {isSaving ? 'Guardando...' : 'Guardar'}
         </Button>

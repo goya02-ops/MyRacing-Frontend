@@ -1,6 +1,7 @@
 import { Combination } from '../../../types/entities';
 import { useCombinationForm } from '../hooks/useCombinationForm';
-import { Button, Divider } from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
 import { useCombinationAdminContext } from '../../../context/CombinationAdminContext.tsx';
 
 import { FormDependencySelects } from './form/FormDependencySelects';
@@ -55,10 +56,10 @@ export default function CombinationForm() {
       <FormUserTypeSelect form={form} onSelectChange={handleSelectChange} />
 
       <div className="flex justify-end gap-3 pt-4">
-        <Button type="button" variant="secondary" onClick={handleCancel}>
+        <Button type="button" variant="outlined" onClick={handleCancel}>
           Cancelar
         </Button>
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="contained">
           Guardar
         </Button>
       </div>

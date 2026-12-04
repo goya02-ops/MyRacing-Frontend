@@ -1,4 +1,5 @@
-import { Button, Input } from '../../../components/tremor/TremorComponents.tsx';
+import Button from '@mui/material/Button';
+import { AppTextField } from '../../../components/ui/AppTextField.tsx';
 
 type Props = {
   form: {
@@ -27,62 +28,60 @@ export function SignInForm({
       {error && <div className="text-red-600">{error}</div>}
 
       <div>
-        <Input
+        <AppTextField
           name="userName"
           value={form.userName}
           onChange={onChange}
           placeholder="Username"
-          className="mt-2"
         />
       </div>
 
       <div>
-        <Input
+        <AppTextField
           name="realName"
           value={form.realName}
           onChange={onChange}
           placeholder="Nombre real"
-          className="mt-2"
         />
       </div>
 
       <div>
-        <Input
+        <AppTextField
           type="email"
           name="email"
           value={form.email}
           onChange={onChange}
           placeholder="Email"
-          className="mt-2"
         />
       </div>
 
       <div>
-        <Input
+        <AppTextField
           type="password"
           name="password"
           value={form.password}
           onChange={onChange}
           placeholder="Contraseña"
-          className="mt-2"
         />
       </div>
 
       <div>
-        <Input
+        <AppTextField
           type="password"
           name="confirmPassword"
           value={form.confirmPassword}
           onChange={onChange}
           placeholder="Confirmar contraseña"
-          className="mt-2"
         />
       </div>
 
       <Button
         type="submit"
+        variant="contained"
+        fullWidth
+        sx={{ mt: 2 }}
         disabled={loading}
-        className="mt-4 w-full bg-[#F6BB20] dark:bg-[#F6BB20] text-black dark:text-black hover:bg-[#F8CB4C] dark:hover:bg-[#F8CB4C] font-semibold border-0"
+        loading={loading}
       >
         {loading ? 'Registrando...' : 'Crear Cuenta'}
       </Button>

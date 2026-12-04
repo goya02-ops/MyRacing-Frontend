@@ -4,17 +4,16 @@ import { lazy, Suspense } from 'react';
 import { Circuit } from '../../../types/entities';
 import { useEntityCRUD } from '../../../hooks/useEntityCRUD.ts';
 
-import {
-  Card,
-  Button,
-  Badge,
-  Divider,
-  Table,
-  TableHead,
-  TableRow,
-  TableHeaderCell,
-  TableBody,
-} from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
+import { StatusChip } from '../../../components/ui/StatusChip';
+import MuiTable from '@mui/material/Table';
+import MuiTableBody from '@mui/material/TableBody';
+import MuiTableCell from '@mui/material/TableCell';
+import MuiTableContainer from '@mui/material/TableContainer';
+import MuiTableHead from '@mui/material/TableHead';
+import MuiTableRow from '@mui/material/TableRow';
 import { useScrollToElement } from '../../../hooks/useScrollToElement.ts';
 import { CircuitRow } from '../components/CircuitRow.tsx';
 import Spinner from '../../../components/Spinner.tsx';
@@ -44,7 +43,7 @@ export default function CircuitAdmin() {
   }
 
   return (
-    <Card className="text-gray-200">
+    <Card variant="glass" className="p-6 text-gray-200">
       <div
         className="
         flex flex-col sm:flex-row    
@@ -56,9 +55,13 @@ export default function CircuitAdmin() {
       >
         <div className="flex items-center gap-4">
           <h2 className="text-xl font-semibold">Circuito</h2>
-          <Badge variant="neutral">Total: {list.length}</Badge>
+          <StatusChip statusVariant="neutral" label={`Total: ${list.length}`} />
         </div>
-        <Button onClick={handleNewCircuit} className="w-full sm:w-auto">
+        <Button
+          variant="contained"
+          onClick={handleNewCircuit}
+          className="w-full sm:w-auto"
+        >
           + Nuevo Circuito
         </Button>
       </div>
@@ -96,20 +99,18 @@ export default function CircuitAdmin() {
           No hay circuitos para mostrar
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableHeaderCell>Denominación</TableHeaderCell>
-                <TableHeaderCell>Abreviatura</TableHeaderCell>
-                <TableHeaderCell>Descripción</TableHeaderCell>
-                <TableHeaderCell className="text-right">
-                  Acciones
-                </TableHeaderCell>
-              </TableRow>
-            </TableHead>
+        <MuiTableContainer>
+          <MuiTable>
+            <MuiTableHead>
+              <MuiTableRow>
+                <MuiTableCell>Denominación</MuiTableCell>
+                <MuiTableCell>Abreviatura</MuiTableCell>
+                <MuiTableCell>Descripción</MuiTableCell>
+                <MuiTableCell align="right">Acciones</MuiTableCell>
+              </MuiTableRow>
+            </MuiTableHead>
 
-            <TableBody>
+            <MuiTableBody>
               {list.map((circuit) => (
                 <CircuitRow
                   key={circuit.id}
@@ -120,9 +121,9 @@ export default function CircuitAdmin() {
                   handleCancel={handleCancel}
                 />
               ))}
-            </TableBody>
-          </Table>
-        </div>
+            </MuiTableBody>
+          </MuiTable>
+        </MuiTableContainer>
       )}
     </Card>
   );

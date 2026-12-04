@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import Button from '@mui/material/Button';
 import { useUser } from '../../../context/UserContext';
 import { useMinimumLoading } from '../../../hooks/useMinimumLoading';
-import { Button } from '../../../components/tremor/TremorComponents.tsx';
 
 export function AuthButtons() {
   const { user, logout } = useUser();
@@ -25,8 +25,8 @@ export function AuthButtons() {
         onClick={() => {
           void handleLogout();
         }}
-        isLoading={showLoading}
-        variant="secondary"
+        loading={showLoading}
+        variant="outlined"
       >
         {showLoading ? 'Cerrando sesión...' : 'Cerrar Sesión'}
       </Button>

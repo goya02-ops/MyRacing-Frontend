@@ -1,20 +1,13 @@
+import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
-import {
-  Button,
-  Drawer,
-  DrawerBody,
-  DrawerClose,
-  DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-  TabNavigation,
-  TabNavigationLink,
-} from './tremor/TremorComponents.tsx';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
+import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
 
-import { RiMenuLine } from '@remixicon/react';
+import { RiCloseLine, RiMenuLine } from '@remixicon/react';
 import { MonzaLogo } from './MonzaLogo.tsx';
 
 type NavbarProps = {
@@ -25,12 +18,28 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
   const { user, logout } = useUser();
   const navigate = useNavigate();
   const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   const handleNavigate = (path: string) => {
+    setDrawerOpen(false);
     navigate(path);
   };
 
+  const navItems = [
+    { path: '/', label: 'Carreras Disponibles' },
+    ...(user
+      ? [
+          { path: '/my-profile', label: 'Mi Perfil' },
+          { path: '/membership-payment', label: 'Pagar membresía' },
+        ]
+      : []),
+    ...(user?.type === 'admin'
+      ? [{ path: '/admin-dashboard', label: 'Panel de Administración' }]
+      : []),
+  ];
+
   const navLinkClassName =
-    "relative border-b-0 !border-transparent font-poppins text-sm font-medium uppercase tracking-wider pb-1.5 !text-[#DAD2C8] group-hover:!text-[#DAD2C8] group-hover:!border-transparent group-[[data-active]]:!text-white group-[[data-active]]:group-hover:!text-white group-[[data-active]]:group-hover:!border-transparent after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-[1.5px] after:w-0 after:bg-[#DAD2C8] after:transition-[width] after:duration-200 after:ease-out group-hover:after:w-3/5 group-[[data-active]]:after:w-full group-[[data-active]]:after:bg-white group-[[data-active]]:group-hover:after:w-full";
+    "relative font-poppins text-sm font-medium uppercase tracking-wider pb-1.5 text-[#DAD2C8] hover:text-[#DAD2C8] data-[active]:text-white after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-[1.5px] after:w-0 after:bg-[#DAD2C8] after:transition-[width] after:duration-200 after:ease-out hover:after:w-3/5 data-[active]:after:w-full data-[active]:after:bg-white";
 
   return (
     <div
@@ -52,52 +61,24 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
           </button>
 
           <div className="hidden md:flex justify-center">
-            <TabNavigation className="border-b-0 border-transparent dark:border-transparent">
-              <TabNavigationLink
-                className={navLinkClassName}
-                data-active={location.pathname === '/' ? '' : undefined}
-                onClick={() => handleNavigate('/')}
-              >
-                Carreras Disponibles
-              </TabNavigationLink>
-
-              {user && (
-                <>
-                  <TabNavigationLink
-                    className={navLinkClassName}
-                    data-active={
-                      location.pathname === '/my-profile' ? '' : undefined
-                    }
-                    onClick={() => handleNavigate('/my-profile')}
-                  >
-                    Mi Perfil
-                  </TabNavigationLink>
-                  <TabNavigationLink
-                    className={navLinkClassName}
-                    data-active={
-                      location.pathname === '/membership-payment'
-                        ? ''
-                        : undefined
-                    }
-                    onClick={() => handleNavigate('/membership-payment')}
-                  >
-                    Pagar membresía
-                  </TabNavigationLink>
-                </>
-              )}
-
-              {user?.type === 'admin' && (
-                <TabNavigationLink
+            <nav
+              aria-label="Navegación principal"
+              className="flex items-center gap-6 whitespace-nowrap"
+            >
+              {navItems.map((item) => (
+                <button
+                  key={item.path}
+                  type="button"
                   className={navLinkClassName}
                   data-active={
-                    location.pathname === '/admin-dashboard' ? '' : undefined
+                    location.pathname === item.path ? '' : undefined
                   }
-                  onClick={() => handleNavigate('/admin-dashboard')}
+                  onClick={() => handleNavigate(item.path)}
                 >
-                  Panel de Administración
-                </TabNavigationLink>
-              )}
-            </TabNavigation>
+                  {item.label}
+                </button>
+              ))}
+            </nav>
           </div>
 
           {/* Columna 3: Botones de Sesión y Menú Móvil */}
@@ -107,17 +88,27 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
             <div className="hidden md:flex">
               {!user ? (
                 <Button
+                  variant="contained"
                   onClick={() => handleNavigate('/login-register')}
-                  className="bg-[#DAD2C8] dark:bg-[#DAD2C8] text-black dark:text-black hover:bg-white dark:hover:bg-white font-semibold"
+                  sx={{
+                    backgroundColor: '#DAD2C8',
+                    color: '#000000',
+                    '&:hover': { backgroundColor: '#FFFFFF' },
+                  }}
                 >
                   Iniciar Sesión
                 </Button>
               ) : (
                 <Button
+                  variant="contained"
                   onClick={() => {
                     void logout();
                   }}
-                  className="bg-[#DAD2C8] dark:bg-[#DAD2C8] text-black dark:text-black hover:bg-white dark:hover:bg-white font-semibold"
+                  sx={{
+                    backgroundColor: '#DAD2C8',
+                    color: '#000000',
+                    '&:hover': { backgroundColor: '#FFFFFF' },
+                  }}
                 >
                   Cerrar Sesión
                 </Button>
@@ -127,106 +118,82 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
             {/* Botón de Menú y Drawer para Móvil */}
             {/* Visible en pantallas pequeñas, oculto a partir de 'md' */}
             <div className="flex md:hidden">
-              <Drawer>
-                <DrawerTrigger asChild>
-                  {/* Botón de hamburguesa */}
-                  <Button variant="ghost" className="p-2">
-                    <RiMenuLine className="h-6 w-6 text-white" />
+              <Button
+                variant="text"
+                aria-label="Abrir menú"
+                sx={{ minWidth: 0, p: 1 }}
+                onClick={() => setDrawerOpen(true)}
+              >
+                <RiMenuLine className="h-6 w-6 text-white" />
+              </Button>
+              <Drawer
+                anchor="right"
+                open={drawerOpen}
+                onClose={() => setDrawerOpen(false)}
+                slotProps={{
+                  paper: {
+                    sx: {
+                      width: 288,
+                      bgcolor: '#0B0E14',
+                      borderLeft: '1px solid rgba(218, 210, 200, 0.14)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      p: 2,
+                    },
+                  },
+                }}
+              >
+                <div className="flex items-center justify-between pb-3">
+                  <Typography variant="h6" sx={{ color: '#FFFFFF' }}>
+                    Menú
+                  </Typography>
+                  <IconButton
+                    aria-label="Cerrar menú"
+                    size="small"
+                    onClick={() => setDrawerOpen(false)}
+                  >
+                    <RiCloseLine size={20} />
+                  </IconButton>
+                </div>
+                <Divider sx={{ mb: 2 }} />
+
+                <nav className="flex flex-1 flex-col space-y-2">
+                  {navItems.map((item) => (
+                    <Button
+                      key={item.path}
+                      variant={
+                        location.pathname === item.path ? 'contained' : 'text'
+                      }
+                      fullWidth
+                      sx={{ justifyContent: 'flex-start' }}
+                      onClick={() => handleNavigate(item.path)}
+                    >
+                      {item.label}
+                    </Button>
+                  ))}
+                </nav>
+
+                <Divider sx={{ my: 2 }} />
+                {!user ? (
+                  <Button
+                    variant="contained"
+                    fullWidth
+                    onClick={() => handleNavigate('/login-register')}
+                  >
+                    Iniciar Sesión
                   </Button>
-                </DrawerTrigger>
-                <DrawerContent>
-                  <DrawerHeader>
-                    <DrawerTitle>Menú</DrawerTitle>
-                  </DrawerHeader>
-                  <DrawerBody>
-                    {/* Replicamos los enlaces de navegación dentro del Drawer */}
-                    <nav className="flex flex-col space-y-2">
-                      <DrawerClose asChild>
-                        <Button
-                          variant={
-                            location.pathname === '/' ? 'primary' : 'ghost'
-                          }
-                          className="w-full justify-start"
-                          onClick={() => handleNavigate('/')}
-                        >
-                          Carreras Disponibles
-                        </Button>
-                      </DrawerClose>
-
-                      {user && (
-                        <>
-                          <DrawerClose asChild>
-                            <Button
-                              variant={
-                                location.pathname === '/my-profile'
-                                  ? 'primary'
-                                  : 'ghost'
-                              }
-                              className="w-full justify-start"
-                              onClick={() => handleNavigate('/my-profile')}
-                            >
-                              Mi Perfil
-                            </Button>
-                          </DrawerClose>
-                          <DrawerClose asChild>
-                            <Button
-                              variant={
-                                location.pathname === '/membership-payment'
-                                  ? 'primary'
-                                  : 'ghost'
-                              }
-                              className="w-full justify-start"
-                              onClick={() =>
-                                handleNavigate('/membership-payment')
-                              }
-                            >
-                              Pagar membresía
-                            </Button>
-                          </DrawerClose>
-                        </>
-                      )}
-
-                      {user?.type === 'admin' && (
-                        <DrawerClose asChild>
-                          <Button
-                            variant={
-                              location.pathname === '/admin-dashboard'
-                                ? 'primary'
-                                : 'ghost'
-                            }
-                            className="w-full justify-start"
-                            onClick={() => handleNavigate('/admin-dashboard')}
-                          >
-                            Panel de Administración
-                          </Button>
-                        </DrawerClose>
-                      )}
-                    </nav>
-                  </DrawerBody>
-                  <DrawerFooter>
-                    {/* Replicamos los botones de sesión en el pie del Drawer */}
-                    <DrawerClose asChild>
-                      {!user ? (
-                        <Button
-                          className="w-full"
-                          onClick={() => handleNavigate('/login-register')}
-                        >
-                          Iniciar Sesión
-                        </Button>
-                      ) : (
-                        <Button
-                          className="w-full"
-                          variant="secondary"
-                          onClick={() => {
-                            void logout();
-                          }}
-                        >
-                          Cerrar Sesión
-                        </Button>
-                      )}
-                    </DrawerClose>
-                  </DrawerFooter>
-                </DrawerContent>
+                ) : (
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      void logout();
+                    }}
+                  >
+                    Cerrar Sesión
+                  </Button>
+                )}
               </Drawer>
             </div>
           </div>

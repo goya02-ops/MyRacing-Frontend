@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Button, Input } from '../../../components/tremor/TremorComponents.tsx';
+import Button from '@mui/material/Button';
+import { AppTextField } from '../../../components/ui/AppTextField.tsx';
 import { useMinimumLoading } from '../../../hooks/useMinimumLoading.ts';
 
 type Props = {
@@ -24,7 +25,7 @@ export function LoginForm({
     <form onSubmit={onSubmit} className="space-y-4 w-full">
       {error && <div className={errorClassName}>{error}</div>}
 
-      <Input
+      <AppTextField
         type="text"
         id="emailOrUsername"
         name="emailOrUsername"
@@ -32,11 +33,9 @@ export function LoginForm({
         onChange={onChange}
         autoComplete="username"
         placeholder="Email o username"
-        className="mt-2"
-        inputClassName="focus:ring-[#F6BB20] focus:border-[#F6BB20]"
       />
 
-      <Input
+      <AppTextField
         type="password"
         id="password"
         name="password"
@@ -44,14 +43,14 @@ export function LoginForm({
         onChange={onChange}
         autoComplete="current-password"
         placeholder="Contraseña"
-        className="mt-2"
-        inputClassName="focus:ring-[#F6BB20] focus:border-[#F6BB20]"
       />
 
       <Button
         type="submit"
-        className="mt-4 w-full bg-[#F6BB20] dark:bg-[#F6BB20] text-black dark:text-black hover:bg-[#F8CB4C] dark:hover:bg-[#F8CB4C] font-semibold border-0"
-        isLoading={visibleLoading}
+        variant="contained"
+        fullWidth
+        sx={{ mt: 2 }}
+        loading={visibleLoading}
       >
         {visibleLoading ? 'Cargando...' : 'Iniciar sesión'}
       </Button>

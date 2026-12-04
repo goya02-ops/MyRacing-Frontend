@@ -7,7 +7,6 @@ import {
   combinationFixture,
   makeCombinationAdminContextValue,
 } from '../../../test/fixtures/combinationAdmin';
-import { badgeVariants } from '../../../components/tremor/Badge';
 import type { CombinationAdminContextType } from '../../../context/CombinationAdminContext';
 
 vi.mock('../components/CombinationForm', () => ({
@@ -88,8 +87,8 @@ describe('CombinationList (sin props, lee del contexto)', () => {
     const premium = combinationFixture({ userType: 'premium' });
     renderList({ list: [premium], filteredList: [premium] });
 
-    expect(screen.getByText('PREMIUM')).toHaveClass(
-      ...badgeVariants({ variant: 'warning' }).split(' '),
+    expect(screen.getByText('PREMIUM').closest('.MuiChip-root')).toHaveClass(
+      'MuiChip-colorWarning',
     );
   });
 });

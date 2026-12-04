@@ -1,10 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
-import {
-  Button,
-  Divider,
-  Input,
-  Label,
-} from '../tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
+import { AppTextField } from '../ui/AppTextField';
 
 export type EntityFormKind = 'category' | 'circuit';
 
@@ -54,49 +51,43 @@ export default function EntityForm({ kind, initial, onSave, onCancel }: Props) {
       className="space-y-6"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="denomination">Denominación</Label>
-          <Input
-            id="denomination"
-            name="denomination"
-            value={form.denomination}
-            onChange={handleChange}
-            placeholder={placeholders.denomination}
-            required
-          />
-        </div>
-        <div>
-          <Label htmlFor="abbreviation">Abreviación</Label>
-          <Input
-            id="abbreviation"
-            name="abbreviation"
-            value={form.abbreviation}
-            onChange={handleChange}
-            placeholder={placeholders.abbreviation}
-            required
-            maxLength={10}
-          />
-        </div>
-      </div>
-
-      <div>
-        <Label htmlFor="description">Descripción</Label>
-        <Input
-          id="description"
-          name="description"
-          value={form.description}
+        <AppTextField
+          id="denomination"
+          name="denomination"
+          label="Denominación"
+          value={form.denomination}
           onChange={handleChange}
-          placeholder="Descripción (opcional)"
+          placeholder={placeholders.denomination}
+          required
+        />
+        <AppTextField
+          id="abbreviation"
+          name="abbreviation"
+          label="Abreviación"
+          value={form.abbreviation}
+          onChange={handleChange}
+          placeholder={placeholders.abbreviation}
+          required
+          slotProps={{ htmlInput: { maxLength: 10 } }}
         />
       </div>
+
+      <AppTextField
+        id="description"
+        name="description"
+        label="Descripción"
+        value={form.description}
+        onChange={handleChange}
+        placeholder="Descripción (opcional)"
+      />
 
       <Divider className="pt-2" />
 
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="secondary" onClick={onCancel}>
+        <Button type="button" variant="outlined" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="contained">
           Guardar
         </Button>
       </div>

@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import {
-  Button,
-  Input,
-} from "../../../components/tremor/TremorComponents.tsx";
+import Button from "@mui/material/Button";
+import { AppTextField } from "../../../components/ui/AppTextField.tsx";
 import { resetPassword } from "../../../services/authService.ts";
 
 export default function ResetPasswordPage() {
@@ -33,7 +31,7 @@ export default function ResetPasswordPage() {
             El enlace de recuperación no es válido o ha expirado.
           </p>
           <Link to="/password-recovery">
-            <Button variant="secondary" className="w-full">
+            <Button variant="outlined" fullWidth>
               Solicitar nuevo enlace
             </Button>
           </Link>
@@ -81,7 +79,7 @@ export default function ResetPasswordPage() {
             login...
           </p>
           <Link to="/login">
-            <Button variant="secondary" className="w-full">
+            <Button variant="outlined" fullWidth>
               Ir al login
             </Button>
           </Link>
@@ -103,30 +101,29 @@ export default function ResetPasswordPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && <div className="text-red-400 text-sm">{error}</div>}
 
-          <Input
+          <AppTextField
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="Nueva contraseña"
             required
             autoComplete="new-password"
-            className="bg-gray-800 border-gray-700 text-gray-100"
           />
 
-          <Input
+          <AppTextField
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Confirmar contraseña"
             required
             autoComplete="new-password"
-            className="bg-gray-800 border-gray-700 text-gray-100"
           />
 
           <Button
             type="submit"
-            className="w-full bg-[#F6BB20] dark:bg-[#F6BB20] text-black dark:text-black hover:bg-[#F8CB4C] dark:hover:bg-[#F8CB4C] font-semibold border-0"
-            isLoading={resetPasswordMutation.isPending}
+            variant="contained"
+            fullWidth
+            loading={resetPasswordMutation.isPending}
           >
             {resetPasswordMutation.isPending
               ? "Procesando..."

@@ -1,9 +1,7 @@
 import { Circuit } from '../../../types/entities.ts';
-import {
-  Button,
-  TableRow,
-  TableCell,
-} from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import TableCell from '@mui/material/TableCell';
+import TableRow from '@mui/material/TableRow';
 
 interface CircuitRowProps {
   circuit: Circuit;
@@ -31,7 +29,7 @@ export const CircuitRow: React.FC<CircuitRowProps> = ({
       <TableCell className="truncate max-w-xs">{circuit.description}</TableCell>
       <TableCell className="text-right">
         <Button
-          variant={isThisRowEditing ? 'primary' : 'ghost'}
+          variant={isThisRowEditing ? 'contained' : 'text'}
           onClick={() =>
             isThisRowEditing ? handleCancel() : handleEditCircuit(circuit)
           }

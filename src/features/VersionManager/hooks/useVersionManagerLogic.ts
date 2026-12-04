@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { useEntityQuery } from '../../../hooks/useEntityQuery.ts';
 import { useEntityMutation } from '../../../hooks/useEntityMutation.ts';
 import { getRelationId } from '../../../utils/GlobalHandlers';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 import { CategoryVersion, CircuitVersion } from '../../../types/entities';
 import type { ActiveManager } from '../../../context/SimulatorAdminContext.tsx';
 

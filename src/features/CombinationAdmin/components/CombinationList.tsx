@@ -5,12 +5,10 @@ import {
   getSimulatorName,
 } from '../../../utils/combination/getters';
 import { COMBINATION_USER_TYPE_LABELS } from '../../../utils/combination/userType';
-import {
-  Button,
-  Badge,
-  TableRow,
-  TableCell,
-} from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import { StatusChip } from '../../../components/ui/StatusChip';
+import TableCell from '@mui/material/TableCell';
+import TableRow from '@mui/material/TableRow';
 import Spinner from '../../../components/Spinner';
 import { useCombinationAdminContext } from '../../../context/CombinationAdminContext';
 
@@ -47,27 +45,32 @@ export const CombinationList: React.FC = () => {
             </TableCell>
             <TableCell className="text-center">
               <div className="flex flex-col items-center gap-1">
-                <Badge
-                  variant="neutral"
+                <StatusChip
+                  statusVariant="neutral"
                   title="Vueltas"
-                >{`V: ${comb.lapsNumber}`}</Badge>
-                <Badge
-                  variant="neutral"
+                  label={`V: ${comb.lapsNumber}`}
+                />
+                <StatusChip
+                  statusVariant="neutral"
                   title="Paradas"
-                >{`P: ${comb.obligatoryStopsQuantity}`}</Badge>
+                  label={`P: ${comb.obligatoryStopsQuantity}`}
+                />
               </div>
             </TableCell>
             <TableCell className="text-center">
-              <Badge
-                variant={comb.userType === 'premium' ? 'warning' : 'default'}
-              >
-                {COMBINATION_USER_TYPE_LABELS[comb.userType].toUpperCase()}
-              </Badge>
+              <StatusChip
+                statusVariant={
+                  comb.userType === 'premium' ? 'warning' : 'default'
+                }
+                label={COMBINATION_USER_TYPE_LABELS[
+                  comb.userType
+                ].toUpperCase()}
+              />
             </TableCell>
             <TableCell className="text-right">
               <Button
                 variant={
-                  editing?.id === comb.id && !isCreating ? 'primary' : 'ghost'
+                  editing?.id === comb.id && !isCreating ? 'contained' : 'text'
                 }
                 onClick={() =>
                   editing?.id === comb.id && !isCreating

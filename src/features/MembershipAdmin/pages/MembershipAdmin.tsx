@@ -1,11 +1,8 @@
 import { lazy, Suspense } from 'react'; 
 import { useMembershipAdmin } from '../hooks/useMembershipAdmin';
-import {
-  Card,
-  Button,
-  Divider,
-  Label,
-} from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
 
 
 const MembershipForm = lazy(() => import('../components/MembershipForm'));
@@ -33,7 +30,7 @@ export default function MembershipAdmin() {
   }
 
   return (
-    <Card className="text-gray-200">
+    <Card variant="glass" className="p-6 text-gray-200">
      
       {/* 3.1 BOTONES DE CONTROL */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
@@ -43,7 +40,7 @@ export default function MembershipAdmin() {
           {/* Botón para ver historial */}
           <Button
             onClick={handleToggleHistory}
-            variant={showHistory ? 'primary' : 'ghost'}
+            variant={showHistory ? 'contained' : 'text'}
           >
             {showHistory ? 'Ocultar Historial' : 'Ver Historial'}
           </Button>
@@ -51,7 +48,7 @@ export default function MembershipAdmin() {
           {/* Botón para abrir/cerrar el formulario */}
           <Button
             onClick={handleToggleForm}
-            variant={editing ? 'secondary' : 'primary'}
+            variant={editing ? 'outlined' : 'contained'}
           >
             {editing ? 'Cancelar Nuevo Valor' : '+ Nuevo Valor'}
           </Button>
@@ -61,7 +58,7 @@ export default function MembershipAdmin() {
 
       {/* 3.2 VALOR ACTUAL */}
       <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
-        <Label className="text-sm">Valor Actual</Label>
+        <span className="text-sm font-medium text-[#DAD2C8]">Valor Actual</span>
         {!currentMembership ? (
           <p className="text-gray-400 mt-2">
             Aún no se cargó ninguna membresía

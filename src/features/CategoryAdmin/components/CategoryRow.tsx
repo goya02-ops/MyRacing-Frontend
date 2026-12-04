@@ -1,10 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Category } from '../../../types/entities';
-import {
-  TableRow,
-  TableCell,
-  Button,
-} from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import TableCell from '@mui/material/TableCell';
+import TableRow from '@mui/material/TableRow';
 
 const EntityForm = lazy(() => import('../../../components/forms/EntityForm'));
 
@@ -39,7 +37,7 @@ export function CategoryRow({
         </TableCell>
         <TableCell className="text-right">
           <Button
-            variant={isEditingThis ? 'primary' : 'ghost'}
+            variant={isEditingThis ? 'contained' : 'text'}
             onClick={() =>
               isEditingThis ? handleCancel() : handleEditCategory(category)
             }

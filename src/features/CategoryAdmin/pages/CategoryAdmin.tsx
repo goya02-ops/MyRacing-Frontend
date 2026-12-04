@@ -1,17 +1,16 @@
 import { lazy, Suspense } from 'react';
 import { Category } from '../../../types/entities';
 import { useEntityCRUD } from '../../../hooks/useEntityCRUD';
-import {
-  Card,
-  Button,
-  Badge,
-  Divider,
-  Table,
-  TableHead,
-  TableRow,
-  TableHeaderCell,
-  TableBody,
-} from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
+import { StatusChip } from '../../../components/ui/StatusChip';
+import MuiTable from '@mui/material/Table';
+import MuiTableBody from '@mui/material/TableBody';
+import MuiTableCell from '@mui/material/TableCell';
+import MuiTableContainer from '@mui/material/TableContainer';
+import MuiTableHead from '@mui/material/TableHead';
+import MuiTableRow from '@mui/material/TableRow';
 import { useScrollToElement } from '../../../hooks/useScrollToElement';
 import { CategoryRow } from '../components/CategoryRow';
 
@@ -40,14 +39,18 @@ export default function CategoryAdmin() {
   }
 
   return (
-    <Card className="text-gray-200">
+    <Card variant="glass" className="p-6 text-gray-200">
     
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
         <div className="flex items-center gap-4">
           <h2 className="text-xl font-semibold">Categorías</h2>
-          <Badge variant="neutral">Total: {list.length}</Badge>
+          <StatusChip statusVariant="neutral" label={`Total: ${list.length}`} />
         </div>
-        <Button onClick={handleNewCategory} className="w-full sm:w-auto">
+        <Button
+          variant="contained"
+          onClick={handleNewCategory}
+          className="w-full sm:w-auto"
+        >
           + Nueva Categoría
         </Button>
       </div>
@@ -85,19 +88,17 @@ export default function CategoryAdmin() {
           No hay categorías para mostrar
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableHeaderCell>Denominación</TableHeaderCell>
-                <TableHeaderCell>Abreviatura</TableHeaderCell>
-                <TableHeaderCell>Descripción</TableHeaderCell>
-                <TableHeaderCell className="text-right">
-                  Acciones
-                </TableHeaderCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
+        <MuiTableContainer>
+          <MuiTable>
+            <MuiTableHead>
+              <MuiTableRow>
+                <MuiTableCell>Denominación</MuiTableCell>
+                <MuiTableCell>Abreviatura</MuiTableCell>
+                <MuiTableCell>Descripción</MuiTableCell>
+                <MuiTableCell align="right">Acciones</MuiTableCell>
+              </MuiTableRow>
+            </MuiTableHead>
+            <MuiTableBody>
               {list.map((category) => (
                 <CategoryRow
                   key={category.id}
@@ -109,9 +110,9 @@ export default function CategoryAdmin() {
                   handleSave={handleSave}
                 />
               ))}
-            </TableBody>
-          </Table>
-        </div>
+            </MuiTableBody>
+          </MuiTable>
+        </MuiTableContainer>
       )}
     </Card>
   );

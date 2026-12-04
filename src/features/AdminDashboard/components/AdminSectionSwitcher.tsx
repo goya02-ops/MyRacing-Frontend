@@ -1,5 +1,5 @@
 import type { AdminSection } from '../hooks/useAdminSection';
-import { Button } from '../../../components/tremor/Button';
+import Button from '@mui/material/Button';
 
 type Props = {
   active: AdminSection;
@@ -23,7 +23,7 @@ export default function AdminSectionSwitcher({ active, onChange }: Props) {
         <Button
           key={s.key}
           onClick={() => onChange(s.key)}
-          variant={active === s.key ? 'primary' : 'ghost'}
+          variant={active === s.key ? 'contained' : 'text'}
         >
           {s.label}
         </Button>

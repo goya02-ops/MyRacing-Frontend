@@ -1,4 +1,5 @@
-import { Button, Badge } from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import { StatusChip } from '../../../components/ui/StatusChip';
 
 interface AdminHeaderProps {
   listLength: number;
@@ -10,9 +11,13 @@ export function AdminHeader({ listLength, onNew }: AdminHeaderProps) {
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
       <div className="flex items-center gap-4">
         <h2 className="text-xl font-semibold">Simuladores</h2>
-        <Badge variant="neutral">Total: {listLength}</Badge>
+        <StatusChip statusVariant="neutral" label={`Total: ${listLength}`} />
       </div>
-      <Button onClick={onNew} className="w-full sm:w-auto">
+      <Button
+        variant="contained"
+        onClick={onNew}
+        className="w-full sm:w-auto"
+      >
         + Nuevo Simulador
       </Button>
     </div>

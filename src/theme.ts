@@ -12,30 +12,31 @@ declare module '@mui/material/Paper' {
  */
 export const THEME_TOKENS = {
   palette: {
-    primary: '#F27127',
-    primaryLight: '#FB923C',
-    primaryDark: '#C2410C',
-    secondary: '#3098D9',
-    backgroundDefault: '#111827',
-    backgroundPaper: '#090E1A',
-    textPrimary: '#F9FAFB',
-    textSecondary: '#9CA3AF',
+    primary: '#F6BB20',
+    primaryLight: '#F8CB4C',
+    primaryDark: '#D99B0C',
+    secondary: '#DAD2C8',
+    backgroundDefault: '#050608',
+    backgroundPaper: '#0B0C10',
+    textPrimary: '#FFFFFF',
+    textSecondary: '#DAD2C8',
   },
   glass: {
-    surfaceColor: '#0B1220',
-    cardOpacity: 0.22,
-    inputOpacity: 0.2,
-    blurPx: 8,
+    surfaceColor: '#050608',
+    cardOpacity: 0.45,
+    inputOpacity: 0.25,
+    blurPx: 10,
     saturatePercent: 140,
-    borderOpacity: 0.18,
+    borderOpacity: 0.16,
     hoverBorderOpacity: 0.3,
-    topHighlightOpacity: 0.22,
-    inputTopHighlightOpacity: 0.14,
-    shadowOpacity: 0.32,
+    topHighlightOpacity: 0.16,
+    inputTopHighlightOpacity: 0.1,
+    shadowOpacity: 0.36,
   },
   radius: {
-    card: 12,
+    card: 16,
     input: 8,
+    chip: 6,
   },
 } as const;
 
@@ -55,7 +56,7 @@ export const theme = createTheme({
       main: THEME_TOKENS.palette.primary,
       light: THEME_TOKENS.palette.primaryLight,
       dark: THEME_TOKENS.palette.primaryDark,
-      contrastText: '#FFFFFF',
+      contrastText: '#000000',
     },
     secondary: {
       main: THEME_TOKENS.palette.secondary,
@@ -84,6 +85,57 @@ export const theme = createTheme({
         },
       },
     },
+    MuiButton: {
+      defaultProps: {
+        disableElevation: true,
+      },
+      styleOverrides: {
+        root: {
+          textTransform: 'none',
+          fontWeight: 600,
+          borderRadius: THEME_TOKENS.radius.input,
+        },
+        contained: ({ theme: muiTheme }) => ({
+          '&.MuiButton-containedPrimary:hover': {
+            backgroundColor: muiTheme.palette.primary.light,
+          },
+        }),
+        outlined: ({ theme: muiTheme }) => ({
+          borderColor: alpha(
+            muiTheme.palette.common.white,
+            THEME_TOKENS.glass.borderOpacity
+          ),
+          color: muiTheme.palette.text.secondary,
+          '&:hover': {
+            borderColor: muiTheme.palette.primary.main,
+            backgroundColor: alpha(muiTheme.palette.primary.main, 0.12),
+            color: muiTheme.palette.text.primary,
+          },
+        }),
+        text: ({ theme: muiTheme }) => ({
+          color: muiTheme.palette.text.secondary,
+          '&:hover': {
+            backgroundColor: alpha(muiTheme.palette.common.white, 0.08),
+            color: muiTheme.palette.text.primary,
+          },
+        }),
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          borderRadius: THEME_TOKENS.radius.chip,
+          fontWeight: 600,
+        },
+      },
+    },
+    MuiDivider: {
+      styleOverrides: {
+        root: ({ theme: muiTheme }) => ({
+          borderColor: alpha(muiTheme.palette.common.white, 0.14),
+        }),
+      },
+    },
     MuiCard: {
       variants: [
         {
@@ -105,6 +157,20 @@ export const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
+        input: {
+          backgroundColor: 'transparent',
+          border: 0,
+          boxShadow: 'none',
+          color: THEME_TOKENS.palette.textPrimary,
+          '&::placeholder': {
+            color: THEME_TOKENS.palette.textSecondary,
+            opacity: 0.65,
+          },
+          '&:focus': {
+            outline: 'none',
+            boxShadow: 'none',
+          },
+        },
         root: ({ theme: muiTheme }) => ({
           ...createGlassBackdrop(THEME_TOKENS.glass.inputOpacity),
           borderRadius: THEME_TOKENS.radius.input,
@@ -140,6 +206,77 @@ export const theme = createTheme({
         root: ({ theme: muiTheme }) => ({
           color: muiTheme.palette.text.secondary,
           '&.Mui-focused': {
+            color: muiTheme.palette.primary.main,
+          },
+        }),
+      },
+    },
+    MuiAlert: {
+      styleOverrides: {
+        root: {
+          borderRadius: THEME_TOKENS.radius.input,
+          backdropFilter: `blur(${THEME_TOKENS.glass.blurPx}px)`,
+        },
+      },
+    },
+    MuiSelect: {
+      styleOverrides: {
+        icon: ({ theme: muiTheme }) => ({
+          color: muiTheme.palette.text.secondary,
+        }),
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: ({ theme: muiTheme }) => ({
+          ...createGlassBackdrop(0.92),
+          backgroundImage: 'none',
+          border: `1px solid ${alpha(muiTheme.palette.common.white, THEME_TOKENS.glass.borderOpacity)}`,
+        }),
+      },
+    },
+    MuiTableContainer: {
+      styleOverrides: {
+        root: ({ theme: muiTheme }) => ({
+          ...createGlassBackdrop(THEME_TOKENS.glass.cardOpacity),
+          backgroundImage: 'none',
+          borderRadius: THEME_TOKENS.radius.card,
+          border: `1px solid ${alpha(muiTheme.palette.common.white, THEME_TOKENS.glass.borderOpacity)}`,
+        }),
+      },
+    },
+    MuiTableHead: {
+      styleOverrides: {
+        root: {
+          backgroundColor: alpha(THEME_TOKENS.glass.surfaceColor, 0.55),
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: ({ theme: muiTheme }) => ({
+          borderBottom: `1px solid ${alpha(muiTheme.palette.common.white, 0.08)}`,
+          color: muiTheme.palette.text.primary,
+        }),
+        head: ({ theme: muiTheme }) => ({
+          color: muiTheme.palette.text.secondary,
+          fontWeight: 600,
+        }),
+      },
+    },
+    MuiTabs: {
+      styleOverrides: {
+        indicator: {
+          backgroundColor: THEME_TOKENS.palette.primary,
+        },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: ({ theme: muiTheme }) => ({
+          textTransform: 'none',
+          fontWeight: 500,
+          '&.Mui-selected': {
             color: muiTheme.palette.primary.main,
           },
         }),

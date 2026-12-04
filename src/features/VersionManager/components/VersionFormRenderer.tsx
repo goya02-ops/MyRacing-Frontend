@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Divider } from '../../../components/tremor/TremorComponents';
+import Divider from '@mui/material/Divider';
 import {
   Category,
   Circuit,

@@ -1,5 +1,5 @@
 import { saveEntity } from '../services/apiService';
-import { toast } from '../components/tremor/toast/hook/useToast';
+import { toast } from '../components/ui/useToast.ts';
 
 export const getRelationId = (
   entity: any,

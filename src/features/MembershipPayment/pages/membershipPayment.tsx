@@ -1,13 +1,12 @@
 import { initMercadoPago, Payment } from '@mercadopago/sdk-react';
 import { useCallback, useMemo } from 'react';
 import type { ComponentProps } from 'react';
-import {
-  Card,
-  Button,
-  Badge,
-  Divider,
-  Callout,
-} from '../../../components/tremor/TremorComponents.tsx';
+import Alert from '@mui/material/Alert';
+import AlertTitle from '@mui/material/AlertTitle';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
+import { StatusChip } from '../../../components/ui/StatusChip.tsx';
 import Spinner from '../../../components/Spinner.tsx';
 import { useMembershipPage } from '../hooks/useMembershipPayment.ts';
 import {
@@ -17,7 +16,7 @@ import {
 } from '@remixicon/react';
 import { useNavigate } from 'react-router-dom';
 import type { PaymentFormData } from '../../../services/membershipService.ts';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 
 type PaymentBrickOnSubmit = ComponentProps<typeof Payment>['onSubmit'];
 type PaymentBrickOnError = NonNullable<
@@ -113,15 +112,16 @@ export default function MembershipPage() {
   const renderContent = () => {
     if (!MP_PUBLIC_KEY) {
       return (
-        <Callout
-          title="Error de Configuración"
-          icon={RiAlertFill}
-          variant="error"
-          className="mt-4"
+        <Alert
+          severity="error"
+          variant="outlined"
+          icon={<RiAlertFill size={20} />}
+          sx={{ mt: 2 }}
         >
+          <AlertTitle>Error de Configuración</AlertTitle>
           La integración con Mercado Pago no está configurada (falta PUBLIC
           KEY).
-        </Callout>
+        </Alert>
       );
     }
 
@@ -135,40 +135,46 @@ export default function MembershipPage() {
 
     if (isError || !membership) {
       return (
-        <Callout
-          title="Error"
-          icon={RiAlertFill}
-          variant="error"
-          className="mt-4"
+        <Alert
+          severity="error"
+          variant="outlined"
+          icon={<RiAlertFill size={20} />}
+          sx={{ mt: 2 }}
         >
+          <AlertTitle>Error</AlertTitle>
           No se pudo cargar el precio de la membresía. Por favor, intente más
           tarde.
-        </Callout>
+        </Alert>
       );
     }
 
     if (isPremium) {
       return (
-        <Callout
-          title="¡Ya sos Premium!"
-          icon={RiCheckboxCircleFill}
-          variant="success"
-          className="mt-4 text-center"
+        <Alert
+          severity="success"
+          variant="outlined"
+          icon={<RiCheckboxCircleFill size={20} />}
+          sx={{ mt: 2 }}
         >
+          <AlertTitle>¡Ya sos Premium!</AlertTitle>
           Tu cuenta ya goza de todos los beneficios. No necesitas realizar
           ningún pago.
-        </Callout>
+        </Alert>
       );
     }
 
     if (isAdmin) {
       return (
-        <Callout
-          title="¡El administrador no tiene que pagar membresía!"
-          icon={RiCheckboxCircleFill}
-          variant="warning"
-          className="mt-4 text-center"
-        />
+        <Alert
+          severity="warning"
+          variant="outlined"
+          icon={<RiCheckboxCircleFill size={20} />}
+          sx={{ mt: 2 }}
+        >
+          <AlertTitle>
+            ¡El administrador no tiene que pagar membresía!
+          </AlertTitle>
+        </Alert>
       );
     }
 
@@ -192,19 +198,24 @@ export default function MembershipPage() {
 
         {!preferenceId ? (
           <Button
+            variant="contained"
+            fullWidth
             onClick={() => handleCreatePreference()}
-            className="w-full mt-6 bg-[#DAD2C8] dark:bg-[#DAD2C8] text-black dark:text-black hover:bg-white dark:hover:bg-white font-semibold border-0"
-            isLoading={isCreatingPreference}
+            loading={isCreatingPreference}
             disabled={isCreatingPreference}
+            startIcon={
+              isCreatingPreference ? undefined : <RiCopperCoinFill size={18} />
+            }
+            sx={{
+              mt: 3,
+              backgroundColor: '#DAD2C8',
+              color: '#000000',
+              '&:hover': { backgroundColor: '#FFFFFF' },
+            }}
           >
-            {isCreatingPreference ? (
-              'Generando link de pago...'
-            ) : (
-              <>
-                <RiCopperCoinFill />
-                Pagar y convertirme en Premium
-              </>
-            )}
+            {isCreatingPreference
+              ? 'Generando link de pago...'
+              : 'Pagar y convertirme en Premium'}
           </Button>
         ) : (
           <div
@@ -230,18 +241,16 @@ export default function MembershipPage() {
         <h1 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white mb-6">
           Membresía Premium
         </h1>
-        <Card className="rounded-2xl border border-white/15 bg-black/45 backdrop-blur-md text-gray-200 font-poppins">
+        <Card variant="glass" className="p-6 text-gray-200 font-poppins">
           <h3 className="text-lg font-semibold text-white mb-2">
             ¡Hola, {user?.realName || user?.userName}!
           </h3>
           <div className="flex items-center gap-2 mb-4">
             <p className="text-[#DAD2C8]">Tu estado actual es:</p>
-            <Badge
-              variant={isPremium ? 'success' : 'neutral'}
-              className="text-base"
-            >
-              {user?.type.toUpperCase()}
-            </Badge>
+            <StatusChip
+              statusVariant={isPremium ? 'success' : 'neutral'}
+              label={user?.type.toUpperCase()}
+            />
           </div>
 
           {renderContent()}

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Button } from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
 import { User } from '../../../types/entities';
 
 interface UserListPanelProps {
@@ -57,8 +57,9 @@ const UserListPanel: React.FC<UserListPanelProps> = ({
           <Button
             key={user.id}
             onClick={() => handleUserSelect(user.id!)}
-            variant={selectedUserId === user.id ? 'primary' : 'ghost'}
-            className="w-full !justify-start !text-left h-auto py-3"
+            variant={selectedUserId === user.id ? 'contained' : 'text'}
+            fullWidth
+            sx={{ justifyContent: 'flex-start', textAlign: 'left', py: 1.5 }}
           >
             <div>
               <div className="font-medium">{user.userName}</div>

@@ -1,12 +1,10 @@
 import { Suspense } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-  TableHead,
-  TableHeaderCell,
-} from '../../../components/tremor/TremorComponents';
+import MuiTable from '@mui/material/Table';
+import MuiTableBody from '@mui/material/TableBody';
+import MuiTableCell from '@mui/material/TableCell';
+import MuiTableContainer from '@mui/material/TableContainer';
+import MuiTableHead from '@mui/material/TableHead';
+import MuiTableRow from '@mui/material/TableRow';
 import { useSimulatorAdminContext } from '../../../context/SimulatorAdminContext.tsx';
 import { SimulatorRow } from './SimulatorRow.tsx';
 
@@ -14,30 +12,30 @@ export function SimulatorList() {
   const { simulators } = useSimulatorAdminContext();
 
   return (
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableHeaderCell>Nombre</TableHeaderCell>
-            <TableHeaderCell>Estado</TableHeaderCell>
-            <TableHeaderCell className="text-right">Acciones</TableHeaderCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
+    <MuiTableContainer>
+      <MuiTable>
+        <MuiTableHead>
+          <MuiTableRow>
+            <MuiTableCell>Nombre</MuiTableCell>
+            <MuiTableCell>Estado</MuiTableCell>
+            <MuiTableCell align="right">Acciones</MuiTableCell>
+          </MuiTableRow>
+        </MuiTableHead>
+        <MuiTableBody>
           {simulators.map((s) => (
             <Suspense
               key={s.id}
               fallback={
-                <TableRow>
-                  <TableCell colSpan={3}>Cargando...</TableCell>
-                </TableRow>
+                <MuiTableRow>
+                  <MuiTableCell colSpan={3}>Cargando...</MuiTableCell>
+                </MuiTableRow>
               }
             >
               <SimulatorRow simulator={s} />
             </Suspense>
           ))}
-        </TableBody>
-      </Table>
-    </div>
+        </MuiTableBody>
+      </MuiTable>
+    </MuiTableContainer>
   );
 }

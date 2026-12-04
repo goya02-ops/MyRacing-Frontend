@@ -4,7 +4,7 @@ import { useUserProfile, type SaveResult } from '../hooks/useUserProfile.ts';
 import { UserDataForm } from '../components/UserData.tsx';
 import { UserRaceHistory } from '../components/UserRaceHistory.tsx';
 import Spinner from '../../../components/Spinner.tsx';
-import { toast } from '../../../components/tremor/TremorComponents.tsx';
+import { toast } from '../../../components/ui/useToast.ts';
 
 export default function UserProfile() {
   const {
