@@ -157,20 +157,6 @@ export const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        input: {
-          backgroundColor: 'transparent',
-          border: 0,
-          boxShadow: 'none',
-          color: THEME_TOKENS.palette.textPrimary,
-          '&::placeholder': {
-            color: THEME_TOKENS.palette.textSecondary,
-            opacity: 0.65,
-          },
-          '&:focus': {
-            outline: 'none',
-            boxShadow: 'none',
-          },
-        },
         root: ({ theme: muiTheme }) => ({
           ...createGlassBackdrop(THEME_TOKENS.glass.inputOpacity),
           borderRadius: THEME_TOKENS.radius.input,
@@ -179,6 +165,28 @@ export const theme = createTheme({
             ['border-color', 'box-shadow', 'background-color'],
             { duration: muiTheme.transitions.duration.short }
           ),
+          '& .MuiOutlinedInput-input': {
+            backgroundColor: 'transparent',
+            border: 0,
+            borderRadius: 0,
+            boxShadow: 'none',
+            color: THEME_TOKENS.palette.textPrimary,
+            '&::placeholder': {
+              color: THEME_TOKENS.palette.textSecondary,
+              opacity: 0.65,
+            },
+            '&:focus': {
+              outline: 'none',
+              boxShadow: 'none',
+            },
+            '&:-webkit-autofill, &:-webkit-autofill:hover, &:-webkit-autofill:focus':
+              {
+                WebkitBoxShadow: '0 0 0 100px #0F1218 inset',
+                WebkitTextFillColor: THEME_TOKENS.palette.textPrimary,
+                caretColor: THEME_TOKENS.palette.textPrimary,
+                borderRadius: THEME_TOKENS.radius.input,
+              },
+          },
           '& .MuiOutlinedInput-notchedOutline': {
             borderColor: alpha(
               muiTheme.palette.common.white,
