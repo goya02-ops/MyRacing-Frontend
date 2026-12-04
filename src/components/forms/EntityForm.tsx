@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
 import {
-  Button,
-  Divider,
   Input,
   Label,
 } from '../tremor/TremorComponents';
@@ -93,10 +93,10 @@ export default function EntityForm({ kind, initial, onSave, onCancel }: Props) {
       <Divider className="pt-2" />
 
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="secondary" onClick={onCancel}>
+        <Button type="button" variant="outlined" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="contained">
           Guardar
         </Button>
       </div>

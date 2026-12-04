@@ -2,9 +2,9 @@ import { useMemo, useCallback } from 'react';
 import type { ComponentProps } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { StatusScreen, initMercadoPago } from '@mercadopago/sdk-react';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
 import {
-  Card,
-  Button,
   Callout,
 } from '../../../components/tremor/TremorComponents.tsx';
 import Spinner from '../../../components/Spinner.tsx';
@@ -51,7 +51,7 @@ export default function PaymentStatusPage() {
         Estado de la Operación
       </h1>
 
-      <Card className="text-gray-200 bg-white dark:bg-[#090E1A] p-0 overflow-hidden border border-gray-800">
+      <Card variant="glass" sx={{ p: 0, overflow: 'hidden' }} className="text-gray-200">
         {isChecking && (
           <div className="p-12 text-center">
             <Spinner>Verificando transacción...</Spinner>
@@ -92,7 +92,7 @@ export default function PaymentStatusPage() {
         )}
 
         <div className="p-4 border-t border-gray-800/50 bg-gray-900/30">
-          <Button onClick={handleReturn} className="w-full" variant="secondary">
+          <Button onClick={handleReturn} fullWidth variant="outlined">
             Volver a Mi Perfil
           </Button>
         </div>

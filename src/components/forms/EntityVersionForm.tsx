@@ -5,9 +5,9 @@ import {
   Circuit,
   Simulator,
 } from '../../types/entities';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
 import {
-  Button,
-  Divider,
   Input,
   Label,
   Select,
@@ -140,13 +140,13 @@ export default function EntityVersionForm({
       <div className="flex justify-end gap-3">
         <Button
           type="button"
-          variant="secondary"
+          variant="outlined"
           onClick={onCancel}
           disabled={isSaving}
         >
           Cancelar
         </Button>
-        <Button type="submit" variant="primary" disabled={isSaving}>
+        <Button type="submit" variant="contained" disabled={isSaving}>
           {isSaving ? 'Guardando...' : 'Guardar'}
         </Button>
       </div>

@@ -1,4 +1,5 @@
-import { Badge, Divider } from '../../../components/tremor/TremorComponents';
+import Divider from '@mui/material/Divider';
+import { StatusChip } from '../../../components/ui/StatusChip';
 import { User, RaceUser } from '../../../types/entities';
 import RaceFilterPanel from './RaceFilterPanel';
 import { RaceResultRow } from './RaceResultRow';
@@ -39,9 +40,10 @@ export function RaceResultsPanel({
           <p className="text-sm text-gray-400">@{selectedUser.userName}</p>
         </div>
         {!loadingRaces && (
-          <Badge variant="neutral" className="text-base">
-            Carreras visibles: {filteredRaceUsers.length} / {raceUsers.length}
-          </Badge>
+          <StatusChip
+            statusVariant="neutral"
+            label={`Carreras visibles: ${filteredRaceUsers.length} / ${raceUsers.length}`}
+          />
         )}
       </div>
       <Divider className="my-4" />

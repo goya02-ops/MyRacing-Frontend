@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react'; 
 import { useMembershipAdmin } from '../hooks/useMembershipAdmin';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
 import {
-  Card,
-  Button,
-  Divider,
   Label,
 } from '../../../components/tremor/TremorComponents';
 
@@ -33,7 +33,7 @@ export default function MembershipAdmin() {
   }
 
   return (
-    <Card className="text-gray-200">
+    <Card variant="glass" className="p-6 text-gray-200">
      
       {/* 3.1 BOTONES DE CONTROL */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
@@ -43,7 +43,7 @@ export default function MembershipAdmin() {
           {/* Botón para ver historial */}
           <Button
             onClick={handleToggleHistory}
-            variant={showHistory ? 'primary' : 'ghost'}
+            variant={showHistory ? 'contained' : 'text'}
           >
             {showHistory ? 'Ocultar Historial' : 'Ver Historial'}
           </Button>
@@ -51,7 +51,7 @@ export default function MembershipAdmin() {
           {/* Botón para abrir/cerrar el formulario */}
           <Button
             onClick={handleToggleForm}
-            variant={editing ? 'secondary' : 'primary'}
+            variant={editing ? 'outlined' : 'contained'}
           >
             {editing ? 'Cancelar Nuevo Valor' : '+ Nuevo Valor'}
           </Button>

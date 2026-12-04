@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Card } from '../../../components/tremor/TremorComponents';
+import Card from '@mui/material/Card';
 import { useUserRacesPage } from '../hooks/useUserRacesPage';
 import UserListPanel from '../components/UserListPanel';
 import { RaceResultsPanel } from '../components/RaceResultPanel.tsx';
@@ -39,7 +39,7 @@ export default function UserRacesAdmin() {
   }
 
   return (
-    <Card className="text-gray-200">
+    <Card variant="glass" className="p-6 text-gray-200">
       <h2 className="text-xl font-semibold mb-6">Carreras por Usuario</h2>
 
       <div className="flex flex-col md:flex-row gap-6">

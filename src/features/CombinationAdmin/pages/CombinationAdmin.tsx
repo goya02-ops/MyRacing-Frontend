@@ -7,11 +7,11 @@ import {
   type CombinationAdminContextType,
 } from '../../../context/CombinationAdminContext.tsx';
 
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
+import { StatusChip } from '../../../components/ui/StatusChip';
 import {
-  Card,
-  Button,
-  Badge,
-  Divider,
   Table,
   TableHead,
   TableRow,
@@ -85,15 +85,16 @@ export default function CombinationAdmin() {
   return (
     <CombinationAdminProvider value={contextValue}>
       <div className="space-y-6">
-        <Card className="text-gray-200">
+        <Card variant="glass" className="p-6 text-gray-200">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
             <div className="flex items-center gap-4">
               <h2 className="text-xl font-semibold">
                 Administrar Combinaciones
               </h2>
-              <Badge variant="neutral">
-                Total: {filteredList.length} / {list.length}
-              </Badge>
+              <StatusChip
+                statusVariant="neutral"
+                label={`Total: ${filteredList.length} / ${list.length}`}
+              />
             </div>
             <div className="flex items-center gap-3">
               <button
@@ -104,6 +105,7 @@ export default function CombinationAdmin() {
                 {filtersVisible ? 'Ocultar Filtros' : 'Mostrar Filtros'}
               </button>
               <Button
+                variant="contained"
                 onClick={handleNewCombination}
                 className="w-full sm:w-auto"
               >

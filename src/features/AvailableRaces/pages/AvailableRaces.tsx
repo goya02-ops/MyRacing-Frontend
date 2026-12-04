@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo } from 'react';
-import { Button } from '../../../components/tremor/TremorComponents.tsx';
+import Button from '@mui/material/Button';
 import { RiArrowLeftFill } from '@remixicon/react';
 
 import { CategoryHeroCarousel } from '../components/CategoryHeroCarousel.tsx';
@@ -76,8 +76,11 @@ export default function AvailableRaces() {
   return (
     <section className="mx-auto max-w-7xl px-4 pt-24 pb-28 sm:pb-24 sm:px-6 lg:px-8 min-h-screen">
       <header className="flex items-center justify-between mb-8">
-        <Button variant="secondary" onClick={clearCombination}>
-          <RiArrowLeftFill />
+        <Button
+          variant="outlined"
+          startIcon={<RiArrowLeftFill size={18} />}
+          onClick={clearCombination}
+        >
           Volver
         </Button>
         <h2 className="font-heading text-3xl font-bold text-white text-center flex-1">

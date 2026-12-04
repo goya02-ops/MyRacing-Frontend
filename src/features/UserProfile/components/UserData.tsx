@@ -1,6 +1,7 @@
 import React from 'react';
 import { User } from '../../../types/entities.ts';
-import { Button, Input } from '../../../components/tremor/TremorComponents.tsx';
+import Button from '@mui/material/Button';
+import { Input } from '../../../components/tremor/TremorComponents.tsx';
 
 interface UserDataFormProps {
   readonly user: User;
@@ -111,8 +112,14 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
           {!isEditing ? (
             <Button
               type="button"
+              variant="contained"
               onClick={handleStartEdit}
-              className="bg-[#DAD2C8] dark:bg-[#DAD2C8] text-black dark:text-black hover:bg-white dark:hover:bg-white font-poppins font-semibold border-0"
+              sx={{
+                backgroundColor: '#DAD2C8',
+                color: '#000000',
+                fontFamily: 'Poppins, sans-serif',
+                '&:hover': { backgroundColor: '#FFFFFF' },
+              }}
             >
               Editar Perfil
             </Button>
@@ -122,15 +129,20 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
                 type="button"
                 onClick={handleCancel}
                 disabled={saving}
-                variant="ghost"
-                className="font-poppins text-[#DAD2C8] hover:text-white hover:bg-white/10"
+                variant="text"
               >
                 Cancelar
               </Button>
               <Button
                 type="submit"
+                variant="contained"
                 disabled={saving}
-                className="bg-[#DAD2C8] dark:bg-[#DAD2C8] text-black dark:text-black hover:bg-white dark:hover:bg-white font-poppins font-semibold border-0"
+                sx={{
+                  backgroundColor: '#DAD2C8',
+                  color: '#000000',
+                  fontFamily: 'Poppins, sans-serif',
+                  '&:hover': { backgroundColor: '#FFFFFF' },
+                }}
               >
                 {saving ? 'Guardando...' : 'Guardar Cambios'}
               </Button>

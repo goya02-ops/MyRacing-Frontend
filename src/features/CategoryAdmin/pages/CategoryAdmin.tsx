@@ -1,11 +1,11 @@
 import { lazy, Suspense } from 'react';
 import { Category } from '../../../types/entities';
 import { useEntityCRUD } from '../../../hooks/useEntityCRUD';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
+import { StatusChip } from '../../../components/ui/StatusChip';
 import {
-  Card,
-  Button,
-  Badge,
-  Divider,
   Table,
   TableHead,
   TableRow,
@@ -40,14 +40,18 @@ export default function CategoryAdmin() {
   }
 
   return (
-    <Card className="text-gray-200">
+    <Card variant="glass" className="p-6 text-gray-200">
     
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
         <div className="flex items-center gap-4">
           <h2 className="text-xl font-semibold">Categorías</h2>
-          <Badge variant="neutral">Total: {list.length}</Badge>
+          <StatusChip statusVariant="neutral" label={`Total: ${list.length}`} />
         </div>
-        <Button onClick={handleNewCategory} className="w-full sm:w-auto">
+        <Button
+          variant="contained"
+          onClick={handleNewCategory}
+          className="w-full sm:w-auto"
+        >
           + Nueva Categoría
         </Button>
       </div>

@@ -1,3 +1,5 @@
+import Button from '@mui/material/Button';
+import { StatusChip } from '../../../components/ui/StatusChip';
 import {
   Table,
   TableHead,
@@ -5,8 +7,6 @@ import {
   TableHeaderCell,
   TableBody,
   TableCell,
-  Badge,
-  Button,
 } from '../../../components/tremor/TremorComponents';
 import { CategoryVersion, CircuitVersion } from '../../../types/entities';
 
@@ -46,16 +46,17 @@ export function VersionList({
                   : v.circuit?.denomination) || 'N/A'}
               </TableCell>
               <TableCell>
-                <Badge variant={v.status === 'Activo' ? 'success' : 'error'}>
-                  {v.status}
-                </Badge>
+                <StatusChip
+                  statusVariant={v.status === 'Activo' ? 'success' : 'error'}
+                  label={v.status}
+                />
               </TableCell>
               <TableCell className="text-right">
                 <Button
                   variant={
                     editingVersion?.id === v.id && !isCreatingVersion
-                      ? 'primary'
-                      : 'ghost'
+                      ? 'contained'
+                      : 'text'
                   }
                   onClick={() =>
                     editingVersion?.id === v.id && !isCreatingVersion

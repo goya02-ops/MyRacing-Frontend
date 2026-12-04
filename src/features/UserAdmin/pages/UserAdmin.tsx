@@ -1,8 +1,6 @@
-import {
-  Card,
-  Badge,
-  Button,
-} from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import { StatusChip } from '../../../components/ui/StatusChip';
 
 import { useUserAdminData } from '../hooks/useUserAdminData'; 
 import Spinner from '../../../components/Spinner';
@@ -19,10 +17,10 @@ export default function UserAdmin() {
   }
 
   return (
-    <Card className="text-gray-200 p-0">
+    <Card variant="glass" className="text-gray-200 p-0">
       <div className="flex justify-between items-center p-6">
         <h2 className="text-xl font-semibold">Usuarios Registrados</h2>
-        <Badge color="gray">Total: {list.length}</Badge>
+        <StatusChip statusVariant="neutral" label={`Total: ${list.length}`} />
       </div>
       <div className="px-6">
         {/* Encabezado de la tabla */}
@@ -58,13 +56,16 @@ export default function UserAdmin() {
                   {user.email}
                 </div>
                 <div className="w-full md:w-1/6 mb-2 md:mb-0">
-                  <Badge color={user.type === 'premium' ? 'blue' : 'gray'}>
-                    {user.type.toUpperCase()}
-                  </Badge>
+                  <StatusChip
+                    statusVariant={
+                      user.type === 'premium' ? 'default' : 'neutral'
+                    }
+                    label={user.type.toUpperCase()}
+                  />
                 </div>
                 <div className="w-full md:w-1/6">
                   {/* Botón de acción (Mantenemos la funcionalidad futura) */}
-                  <Button variant="secondary" disabled>
+                  <Button variant="outlined" disabled>
                     Funcionalidad futura
                   </Button>
                 </div>

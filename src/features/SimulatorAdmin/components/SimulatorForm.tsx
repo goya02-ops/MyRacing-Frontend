@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Simulator } from '../../../types/entities.ts';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
 import {
-  Button,
-  Divider,
   Input,
   Label,
   Select,
@@ -90,16 +90,16 @@ export default function SimulatorForm({
       <div className="flex justify-end gap-3">
         <Button
           type="button"
-          variant="secondary"
+          variant="outlined"
           onClick={onCancel}
-          disabled={isSaving} 
+          disabled={isSaving}
         >
           Cancelar
         </Button>
         <Button
           type="submit"
-          variant="primary"
-          disabled={isSaving} 
+          variant="contained"
+          disabled={isSaving}
         >
           {isSaving ? 'Guardando...' : 'Guardar'}
         </Button>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Membership } from '../../../types/entities.ts';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
 import {
-  Button,
-  Divider,
   Input,
   Label,
 } from '../../../components/tremor/TremorComponents';
@@ -56,10 +56,10 @@ export default function MembershipForm({ initial, onSave, onCancel }: Props) {
       <Divider className="pt-2" />
 
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="secondary" onClick={onCancel}>
+        <Button type="button" variant="outlined" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="contained">
           Guardar
         </Button>
       </div>
