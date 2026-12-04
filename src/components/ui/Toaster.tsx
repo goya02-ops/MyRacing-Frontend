@@ -27,7 +27,10 @@ export function Toaster() {
       open
       anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       autoHideDuration={activeToasts[0]?.duration ?? 6000}
-      onClose={() => dismissToast(activeToasts[0]?.id)}
+      onClose={(_event, reason) => {
+        if (reason === 'clickaway') return;
+        dismissToast(activeToasts[0]?.id);
+      }}
     >
       <Stack spacing={1} sx={{ maxWidth: 420 }}>
         {activeToasts.map((item) => (
@@ -49,7 +52,7 @@ export function Toaster() {
             }
           >
             {item.title && <AlertTitle>{item.title}</AlertTitle>}
-            {item.description}
+            {item.description && <div>{item.description}</div>}
           </Alert>
         ))}
       </Stack>
