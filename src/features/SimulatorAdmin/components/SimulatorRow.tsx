@@ -1,10 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { Simulator } from '../../../types/entities';
+import Button from '@mui/material/Button';
+import { StatusChip } from '../../../components/ui/StatusChip';
 import {
   TableRow,
   TableCell,
-  Badge,
-  Button,
 } from '../../../components/tremor/TremorComponents';
 import { useSimulatorAdminContext } from '../../../context/SimulatorAdminContext.tsx';
 
@@ -38,14 +38,15 @@ export function SimulatorRow({ simulator: s }: SimulatorRowProps) {
       <TableRow>
         <TableCell className="font-semibold">{s.name}</TableCell>
         <TableCell>
-          <Badge variant={s.status === 'Activo' ? 'success' : 'error'}>
-            {s.status}
-          </Badge>
+          <StatusChip
+            statusVariant={s.status === 'Activo' ? 'success' : 'error'}
+            label={s.status}
+          />
         </TableCell>
         <TableCell className="text-right">
           <div className="flex justify-end gap-2 flex-wrap">
             <Button
-              variant={isEditingThis ? 'primary' : 'ghost'}
+              variant={isEditingThis ? 'contained' : 'text'}
               onClick={() =>
                 isEditingThis ? handleCancelSimulator() : handleEditSimulator(s)
               }
@@ -54,14 +55,14 @@ export function SimulatorRow({ simulator: s }: SimulatorRowProps) {
             </Button>
 
             <Button
-              variant={isActiveCategory ? 'primary' : 'ghost'}
+              variant={isActiveCategory ? 'contained' : 'text'}
               onClick={() => handleToggleManager(s, 'category')}
             >
               {isActiveCategory ? 'Ocultar' : 'Ver'} Cat.
             </Button>
 
             <Button
-              variant={isActiveCircuit ? 'primary' : 'ghost'}
+              variant={isActiveCircuit ? 'contained' : 'text'}
               onClick={() => handleToggleManager(s, 'circuit')}
             >
               {isActiveCircuit ? 'Ocultar' : 'Ver'} Circ.

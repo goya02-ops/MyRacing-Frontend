@@ -1,4 +1,4 @@
-import { Button } from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
 
 interface VersionHeaderProps {
   title: string;
@@ -17,7 +17,11 @@ export function VersionHeader({
         Versiones de {title} para{' '}
         <span className="text-orange-400">{simulatorName}</span>
       </h3>
-      <Button onClick={onNewVersion} className="w-full sm:w-auto">
+      <Button
+        variant="contained"
+        onClick={onNewVersion}
+        className="w-full sm:w-auto"
+      >
         + Nueva Versión
       </Button>
     </div>

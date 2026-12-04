@@ -1,5 +1,5 @@
 import type { Membership } from '../../../types/entities';
-import { Badge } from '../../../components/tremor/TremorComponents';
+import { StatusChip } from '../../../components/ui/StatusChip';
 
 interface Props {
   memberships: Membership[];
@@ -42,9 +42,7 @@ export default function MembershipHistory({ memberships }: Props) {
 
            
             <div className="w-full md:w-1/2 flex justify-start md:justify-end">
-              <Badge variant="neutral" className="text-base">
-                ${m.price}
-              </Badge>
+              <StatusChip statusVariant="neutral" label={`$${m.price}`} />
             </div>
           </div>
         ))}

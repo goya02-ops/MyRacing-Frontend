@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { Combination, Race } from '../../../types/entities.ts';
-import { Card } from '../../../components/tremor/TremorComponents.tsx';
+import Card from '@mui/material/Card';
 import { GiFullMotorcycleHelmet } from 'react-icons/gi';
 
 const Spinner = lazy(() => import('../../../components/Spinner.tsx'));
@@ -27,7 +27,10 @@ export default function InformativeCard({
   return (
     <>
       <div className="lg:col-span-2">
-        <Card className="relative h-full overflow-hidden rounded-3xl">
+        <Card
+          variant="glass"
+          className="relative h-full overflow-hidden rounded-3xl p-6"
+        >
           <img
             className="w-full h-full object-cover rounded-xl"
             src={srcImage}

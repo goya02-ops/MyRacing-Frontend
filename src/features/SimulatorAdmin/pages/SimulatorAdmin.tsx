@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useScrollToElement } from '../../../hooks/useScrollToElement';
 import { Simulator } from '../../../types/entities';
-import { Card } from '../../../components/tremor/TremorComponents';
+import Card from '@mui/material/Card';
 
 import { useEntityCRUD } from '../../../hooks/useEntityCRUD.ts';
 import { AdminHeader } from '../components/AdminHeader';
@@ -82,7 +82,7 @@ export default function SimulatorAdmin() {
 
   return (
     <SimulatorAdminProvider value={contextValue}>
-      <Card className="text-gray-200">
+      <Card variant="glass" className="p-6 text-gray-200">
         <AdminHeader
           listLength={simulators.length}
           onNew={handleNewSimulator}

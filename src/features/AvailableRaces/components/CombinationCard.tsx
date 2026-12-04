@@ -1,9 +1,7 @@
-import {
-  Card,
-  Divider,
-  Badge,
-  Button,
-} from '../../../components/tremor/TremorComponents.tsx';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
+import { StatusChip } from '../../../components/ui/StatusChip.tsx';
 import { Combination, Race } from '../../../types/entities.ts';
 import {
   getCategoryName,
@@ -32,14 +30,18 @@ export function CombinationCard({ combination, nextRace }: Props) {
   return (
     <Card
       key={combination.id}
+      variant="glass"
       className="cursor-pointer hover:shadow-lg transition-shadow duration-200 h-full flex flex-col justify-between p-4 text-gray-200"
     >
       <div className="flex justify-between items-start mb-3">
-        <Badge
-          variant={combination.userType === 'premium' ? 'warning' : 'success'}
-        >
-          {COMBINATION_USER_TYPE_LABELS[combination.userType].toUpperCase()}
-        </Badge>
+        <StatusChip
+          statusVariant={
+            combination.userType === 'premium' ? 'warning' : 'success'
+          }
+          label={COMBINATION_USER_TYPE_LABELS[
+            combination.userType
+          ].toUpperCase()}
+        />
         <p className="text-xs md:text-sm text-gray-500">
           Hasta: {new Date(combination.dateTo).toLocaleDateString()}
         </p>
@@ -55,8 +57,9 @@ export function CombinationCard({ combination, nextRace }: Props) {
       </div>
 
       {nextRace && (
-        <Button 
-          onClick={() => canInscribe && handleInscription()} 
+        <Button
+          variant="contained"
+          onClick={() => canInscribe && handleInscription()}
           disabled={loading || success || !canInscribe}
         >
           {!canInscribe

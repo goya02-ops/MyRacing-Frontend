@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '../../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
 
 interface AuthOverlayProps {
   isActive: boolean;
@@ -49,8 +49,14 @@ export const AuthOverlay: React.FC<AuthOverlayProps> = ({
           personal
         </p>
         <Button
-          variant="ghost"
-          className="mt-2 px-10 bg-black dark:bg-black text-white dark:text-white border border-black hover:bg-[#DAD2C8] dark:hover:bg-[#DAD2C8] hover:text-black dark:hover:text-black hover:border-[#DAD2C8]"
+          variant="contained"
+          sx={{
+            mt: 1,
+            px: 5,
+            backgroundColor: '#000000',
+            color: '#FFFFFF',
+            '&:hover': { backgroundColor: '#DAD2C8', color: '#000000' },
+          }}
           onClick={() => setIsActive(false)}
         >
           Sign In
@@ -73,8 +79,14 @@ export const AuthOverlay: React.FC<AuthOverlayProps> = ({
           Ingresa tus datos personales y comienza tu viaje con nosotros
         </p>
         <Button
-          variant="ghost"
-          className="mt-2 px-10 bg-black dark:bg-black text-white dark:text-white border border-black hover:bg-[#DAD2C8] dark:hover:bg-[#DAD2C8] hover:text-black dark:hover:text-black hover:border-[#DAD2C8]"
+          variant="contained"
+          sx={{
+            mt: 1,
+            px: 5,
+            backgroundColor: '#000000',
+            color: '#FFFFFF',
+            '&:hover': { backgroundColor: '#DAD2C8', color: '#000000' },
+          }}
           onClick={() => setIsActive(true)}
         >
           Sign Up

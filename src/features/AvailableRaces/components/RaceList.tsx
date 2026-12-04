@@ -1,5 +1,5 @@
+import Card from '@mui/material/Card';
 import {
-  Card,
   Tabs,
   TabsContent,
   TabsList,
@@ -29,7 +29,7 @@ export default function RaceList({
   ];
 
   return (
-    <Card className="bg-gray-900 p-0 shadow-md">
+    <Card variant="glass" sx={{ p: 0, overflow: 'hidden' }}>
       <div className="p-6">
         <h3 className="text-lg font-semibold text-gray-50">Carreras</h3>
         <p className="text-sm text-gray-400">

@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
+import Button from '@mui/material/Button';
 import {
-  Button,
   Drawer,
   DrawerBody,
   DrawerClose,
@@ -107,17 +107,27 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
             <div className="hidden md:flex">
               {!user ? (
                 <Button
+                  variant="contained"
                   onClick={() => handleNavigate('/login-register')}
-                  className="bg-[#DAD2C8] dark:bg-[#DAD2C8] text-black dark:text-black hover:bg-white dark:hover:bg-white font-semibold"
+                  sx={{
+                    backgroundColor: '#DAD2C8',
+                    color: '#000000',
+                    '&:hover': { backgroundColor: '#FFFFFF' },
+                  }}
                 >
                   Iniciar Sesión
                 </Button>
               ) : (
                 <Button
+                  variant="contained"
                   onClick={() => {
                     void logout();
                   }}
-                  className="bg-[#DAD2C8] dark:bg-[#DAD2C8] text-black dark:text-black hover:bg-white dark:hover:bg-white font-semibold"
+                  sx={{
+                    backgroundColor: '#DAD2C8',
+                    color: '#000000',
+                    '&:hover': { backgroundColor: '#FFFFFF' },
+                  }}
                 >
                   Cerrar Sesión
                 </Button>
@@ -130,7 +140,7 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
               <Drawer>
                 <DrawerTrigger asChild>
                   {/* Botón de hamburguesa */}
-                  <Button variant="ghost" className="p-2">
+                  <Button variant="text" sx={{ minWidth: 0, p: 1 }}>
                     <RiMenuLine className="h-6 w-6 text-white" />
                   </Button>
                 </DrawerTrigger>
@@ -144,9 +154,10 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
                       <DrawerClose asChild>
                         <Button
                           variant={
-                            location.pathname === '/' ? 'primary' : 'ghost'
+                            location.pathname === '/' ? 'contained' : 'text'
                           }
-                          className="w-full justify-start"
+                          fullWidth
+                          sx={{ justifyContent: 'flex-start' }}
                           onClick={() => handleNavigate('/')}
                         >
                           Carreras Disponibles
@@ -159,10 +170,11 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
                             <Button
                               variant={
                                 location.pathname === '/my-profile'
-                                  ? 'primary'
-                                  : 'ghost'
+                                  ? 'contained'
+                                  : 'text'
                               }
-                              className="w-full justify-start"
+                              fullWidth
+                              sx={{ justifyContent: 'flex-start' }}
                               onClick={() => handleNavigate('/my-profile')}
                             >
                               Mi Perfil
@@ -172,10 +184,11 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
                             <Button
                               variant={
                                 location.pathname === '/membership-payment'
-                                  ? 'primary'
-                                  : 'ghost'
+                                  ? 'contained'
+                                  : 'text'
                               }
-                              className="w-full justify-start"
+                              fullWidth
+                              sx={{ justifyContent: 'flex-start' }}
                               onClick={() =>
                                 handleNavigate('/membership-payment')
                               }
@@ -191,10 +204,11 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
                           <Button
                             variant={
                               location.pathname === '/admin-dashboard'
-                                ? 'primary'
-                                : 'ghost'
+                                ? 'contained'
+                                : 'text'
                             }
-                            className="w-full justify-start"
+                            fullWidth
+                            sx={{ justifyContent: 'flex-start' }}
                             onClick={() => handleNavigate('/admin-dashboard')}
                           >
                             Panel de Administración
@@ -208,15 +222,16 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
                     <DrawerClose asChild>
                       {!user ? (
                         <Button
-                          className="w-full"
+                          variant="contained"
+                          fullWidth
                           onClick={() => handleNavigate('/login-register')}
                         >
                           Iniciar Sesión
                         </Button>
                       ) : (
                         <Button
-                          className="w-full"
-                          variant="secondary"
+                          fullWidth
+                          variant="outlined"
                           onClick={() => {
                             void logout();
                           }}

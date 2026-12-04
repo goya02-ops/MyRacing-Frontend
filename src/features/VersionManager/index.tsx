@@ -1,4 +1,5 @@
-import { Button, Divider } from '../../components/tremor/TremorComponents';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
 import { VersionHeader } from './components/VersionHeader';
 import { VersionFormRenderer } from './components/VersionFormRenderer';
 import { VersionList } from './components/VersionList';
@@ -64,7 +65,7 @@ export default function VersionManager() {
 
       <Divider className="my-4" />
       <div className="flex justify-end">
-        <Button variant="secondary" onClick={handleCloseManager}>
+        <Button variant="outlined" onClick={handleCloseManager}>
           Cerrar
         </Button>
       </div>

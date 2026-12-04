@@ -1,4 +1,4 @@
-import { Badge } from '../../../components/tremor/TremorComponents.tsx';
+import { StatusChip } from '../../../components/ui/StatusChip';
 import { formatDateTime } from '../../../utils/dateUtils.ts';
 import { RaceUser } from '../../../types/entities.ts';
 
@@ -16,10 +16,16 @@ export function RaceResultRow({ raceUser }: RaceResultRowProps) {
         {formatDateTime(raceUser.race?.raceDateTime)} hs
       </div>
       <div className="w-full md:w-24 flex justify-start md:justify-center mb-2 md:mb-0">
-        <Badge variant="neutral">{raceUser.startPosition}</Badge>
+        <StatusChip
+          statusVariant="neutral"
+          label={raceUser.startPosition}
+        />
       </div>
       <div className="w-full md:w-24 flex justify-start md:justify-center">
-        <Badge variant="neutral">{raceUser.finishPosition}</Badge>
+        <StatusChip
+          statusVariant="neutral"
+          label={raceUser.finishPosition}
+        />
       </div>
     </div>
   );

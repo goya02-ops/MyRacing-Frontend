@@ -1,9 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
-import {
-  Button,
-  Input,
-} from "../../../components/tremor/TremorComponents.tsx";
+import Button from "@mui/material/Button";
+import { Input } from "../../../components/tremor/TremorComponents.tsx";
 import { fetchWithAuth } from "../../../services/apiClient.ts";
 
 export default function ResetPasswordPage() {
@@ -28,7 +26,7 @@ export default function ResetPasswordPage() {
             El enlace de recuperación no es válido o ha expirado.
           </p>
           <Link to="/password-recovery">
-            <Button variant="secondary" className="w-full">
+            <Button variant="outlined" fullWidth>
               Solicitar nuevo enlace
             </Button>
           </Link>
@@ -86,7 +84,7 @@ export default function ResetPasswordPage() {
             login...
           </p>
           <Link to="/login">
-            <Button variant="secondary" className="w-full">
+            <Button variant="outlined" fullWidth>
               Ir al login
             </Button>
           </Link>
@@ -130,8 +128,9 @@ export default function ResetPasswordPage() {
 
           <Button
             type="submit"
-            className="w-full bg-[#F6BB20] dark:bg-[#F6BB20] text-black dark:text-black hover:bg-[#F8CB4C] dark:hover:bg-[#F8CB4C] font-semibold border-0"
-            isLoading={loading}
+            variant="contained"
+            fullWidth
+            loading={loading}
           >
             {loading ? "Procesando..." : "Restablecer contraseña"}
           </Button>
