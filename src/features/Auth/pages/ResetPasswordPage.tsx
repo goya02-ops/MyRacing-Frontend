@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
 import Button from "@mui/material/Button";
 import { AppTextField } from "../../../components/ui/AppTextField.tsx";
-import { fetchWithAuth } from "../../../services/apiClient.ts";
+import { resetPassword } from "../../../services/authService.ts";
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -11,9 +12,13 @@ export default function ResetPasswordPage() {
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+
+  const resetPasswordMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof resetPassword>[0]) =>
+      resetPassword(payload),
+  });
 
   if (!token) {
     return (
@@ -49,26 +54,16 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    setLoading(true);
-
     try {
-      const response = await fetchWithAuth("/auth/reset-password", {
-        method: "POST",
-        body: JSON.stringify({ token, newPassword }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        setError(data.message || "Error al restablecer la contraseña");
-        return;
-      }
-
+      await resetPasswordMutation.mutateAsync({ token, newPassword });
       setSuccess(true);
       setTimeout(() => navigate("/login"), 3000);
-    } catch {
-      setError("Error al procesar la solicitud. Intenta nuevamente.");
-    } finally {
-      setLoading(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Error al procesar la solicitud. Intenta nuevamente.",
+      );
     }
   };
 
@@ -128,9 +123,11 @@ export default function ResetPasswordPage() {
             type="submit"
             variant="contained"
             fullWidth
-            loading={loading}
+            loading={resetPasswordMutation.isPending}
           >
-            {loading ? "Procesando..." : "Restablecer contraseña"}
+            {resetPasswordMutation.isPending
+              ? "Procesando..."
+              : "Restablecer contraseña"}
           </Button>
 
           <div className="text-center">

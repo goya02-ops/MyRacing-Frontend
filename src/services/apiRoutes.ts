@@ -1,4 +1,7 @@
 export const API_ROUTES = {
+  AUTH: {
+    RESET_PASSWORD: '/auth/reset-password',
+  },
   USERS: {
     ME: '/users/me',
     BY_ID: (id: number) => `/users/${id}`,

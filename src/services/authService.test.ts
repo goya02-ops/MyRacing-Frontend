@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { API_BASE_URL } from './apiClient';
+import { API_ROUTES } from './apiRoutes';
 
 // Mockeamos fetch global. El stub se instala en cada test (beforeEach)
 // porque el afterEach hace unstubAllGlobals() y de lo contrario los
@@ -100,6 +101,56 @@ describe('authService', () => {
       await expect(forgotPassword('test@example.com')).rejects.toThrow(
         'Error al enviar el email de recuperación'
       );
+    });
+  });
+
+  describe('resetPassword', () => {
+    it('POSTea token y newPassword a la ruta declarada en API_ROUTES', async () => {
+      const responseData = { message: 'ok' };
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: vi.fn().mockResolvedValue(responseData),
+      } as unknown as Response);
+
+      const { resetPassword } = await import('./authService');
+      const result = await resetPassword({
+        token: 'token-1',
+        newPassword: 'secreta1',
+      });
+
+      expect(mockFetch).toHaveBeenCalledWith(
+        `${API_BASE_URL}${API_ROUTES.AUTH.RESET_PASSWORD}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: 'token-1', newPassword: 'secreta1' }),
+        }
+      );
+      expect(result).toEqual(responseData);
+    });
+
+    it('error HTTP con message: lanza Error con ese mensaje', async () => {
+      mockFetch.mockResolvedValue({
+        ok: false,
+        json: vi.fn().mockResolvedValue({ message: 'Token expirado' }),
+      } as unknown as Response);
+
+      const { resetPassword } = await import('./authService');
+      await expect(
+        resetPassword({ token: 'token-1', newPassword: 'secreta1' })
+      ).rejects.toThrow('Token expirado');
+    });
+
+    it('error HTTP sin message: lanza fallback por defecto', async () => {
+      mockFetch.mockResolvedValue({
+        ok: false,
+        json: vi.fn().mockResolvedValue({}),
+      } as unknown as Response);
+
+      const { resetPassword } = await import('./authService');
+      await expect(
+        resetPassword({ token: 'token-1', newPassword: 'secreta1' })
+      ).rejects.toThrow('Error al restablecer la contraseña');
     });
   });
 });

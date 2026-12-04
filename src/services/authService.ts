@@ -1,4 +1,6 @@
-import { API_BASE_URL } from './apiClient';
+import { API_BASE_URL, fetchWithAuth } from './apiClient';
+import { API_ROUTES } from './apiRoutes';
+import { errorMessageFrom } from './apiError';
 
 export async function logIn(payload: {
   emailOrUsername: string;
@@ -44,6 +46,24 @@ export async function forgotPassword(email: string) {
     throw new Error(data.message || 'Error al enviar el email de recuperación');
   }
   return data;
+}
+
+export async function resetPassword(payload: {
+  token: string;
+  newPassword: string;
+}) {
+  const response = await fetchWithAuth(API_ROUTES.AUTH.RESET_PASSWORD, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await errorMessageFrom(response, 'Error al restablecer la contraseña'),
+    );
+  }
+
+  return response.json();
 }
 
 export function getStoredUser() {

@@ -5,13 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { useCombinationForm } from './useCombinationForm';
 import { combinationFixture } from '../../../test/fixtures/combinationAdmin';
-import { fetchOne } from '../../../services/apiService';
+import { fetchSimulatorWithVersions } from '../../../services/simulatorService';
 
-vi.mock('../../../services/apiService.ts', () => ({
-  fetchOne: vi.fn(),
+vi.mock('../../../services/simulatorService.ts', () => ({
+  fetchSimulatorWithVersions: vi.fn(),
 }));
 
-const mockFetchOne = vi.mocked(fetchOne);
+const mockFetchSimulatorWithVersions = vi.mocked(fetchSimulatorWithVersions);
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({
@@ -23,7 +23,7 @@ function wrapper({ children }: { children: ReactNode }) {
 describe('useCombinationForm', () => {
   afterEach(() => {
     cleanup();
-    mockFetchOne.mockReset();
+    mockFetchSimulatorWithVersions.mockReset();
   });
 
   it('normaliza los ids de versión del objeto inicial', () => {
@@ -84,9 +84,13 @@ describe('useCombinationForm', () => {
   });
 
   it('carga las versiones del simulador elegido', async () => {
-    mockFetchOne.mockResolvedValue({
-      categories: [{ id: 11, status: 'Activa', category: { denomination: 'TC' } }],
-      circuits: [{ id: 21, status: 'Activa', circuit: { denomination: 'Oval' } }],
+    mockFetchSimulatorWithVersions.mockResolvedValue({
+      categoryVersions: [
+        { id: 11, status: 'Activa', category: { denomination: 'TC' } },
+      ],
+      circuitVersions: [
+        { id: 21, status: 'Activa', circuit: { denomination: 'Oval' } },
+      ],
     } as never);
 
     const { result } = renderHook(
@@ -100,7 +104,7 @@ describe('useCombinationForm', () => {
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(mockFetchOne).toHaveBeenCalled();
+    expect(mockFetchSimulatorWithVersions).toHaveBeenCalledWith(2);
     expect(result.current.categoryVersions).toHaveLength(1);
     expect(result.current.circuitVersions).toHaveLength(1);
   });
