@@ -8,13 +8,12 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import Divider from '@mui/material/Divider';
 import { StatusChip } from '../../../components/ui/StatusChip';
-import {
-  Table,
-  TableHead,
-  TableRow,
-  TableHeaderCell,
-  TableBody,
-} from '../../../components/tremor/TremorComponents';
+import MuiTable from '@mui/material/Table';
+import MuiTableBody from '@mui/material/TableBody';
+import MuiTableCell from '@mui/material/TableCell';
+import MuiTableContainer from '@mui/material/TableContainer';
+import MuiTableHead from '@mui/material/TableHead';
+import MuiTableRow from '@mui/material/TableRow';
 import { useScrollToElement } from '../../../hooks/useScrollToElement.ts';
 import { CircuitRow } from '../components/CircuitRow.tsx';
 import Spinner from '../../../components/Spinner.tsx';
@@ -100,20 +99,18 @@ export default function CircuitAdmin() {
           No hay circuitos para mostrar
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableHeaderCell>Denominación</TableHeaderCell>
-                <TableHeaderCell>Abreviatura</TableHeaderCell>
-                <TableHeaderCell>Descripción</TableHeaderCell>
-                <TableHeaderCell className="text-right">
-                  Acciones
-                </TableHeaderCell>
-              </TableRow>
-            </TableHead>
+        <MuiTableContainer>
+          <MuiTable>
+            <MuiTableHead>
+              <MuiTableRow>
+                <MuiTableCell>Denominación</MuiTableCell>
+                <MuiTableCell>Abreviatura</MuiTableCell>
+                <MuiTableCell>Descripción</MuiTableCell>
+                <MuiTableCell align="right">Acciones</MuiTableCell>
+              </MuiTableRow>
+            </MuiTableHead>
 
-            <TableBody>
+            <MuiTableBody>
               {list.map((circuit) => (
                 <CircuitRow
                   key={circuit.id}
@@ -124,9 +121,9 @@ export default function CircuitAdmin() {
                   handleCancel={handleCancel}
                 />
               ))}
-            </TableBody>
-          </Table>
-        </div>
+            </MuiTableBody>
+          </MuiTable>
+        </MuiTableContainer>
       )}
     </Card>
   );

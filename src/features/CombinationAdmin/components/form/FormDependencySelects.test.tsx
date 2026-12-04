@@ -87,8 +87,14 @@ describe('FormDependencySelects (BE #66: simulators desde el contexto)', () => {
   it('las versiones quedan deshabilitadas sin simulador seleccionado', () => {
     renderSelects();
 
-    expect(screen.getByLabelText('2. Categoría')).toBeDisabled();
-    expect(screen.getByLabelText('3. Circuito')).toBeDisabled();
+    expect(screen.getByLabelText('2. Categoría')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.getByLabelText('3. Circuito')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   it('las versiones se habilitan con simulador y notifican el cambio', async () => {
@@ -121,6 +127,9 @@ describe('FormDependencySelects (BE #66: simulators desde el contexto)', () => {
   it('el simulador queda deshabilitado mientras cargan las dependencias', () => {
     renderSelects({ loadingDependencies: true });
 
-    expect(screen.getByLabelText('1. Simulador')).toBeDisabled();
+    expect(screen.getByLabelText('1. Simulador')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 });

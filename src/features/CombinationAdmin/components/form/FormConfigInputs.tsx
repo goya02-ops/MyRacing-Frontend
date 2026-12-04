@@ -1,6 +1,6 @@
 import type { ChangeEvent } from 'react';
 import { Combination } from '../../../../types/entities';
-import { Input, Label } from '../../../../components/tremor/TremorComponents';
+import { AppTextField } from '../../../../components/ui/AppTextField';
 
 interface Props {
   form: Pick<
@@ -13,45 +13,39 @@ interface Props {
 export function FormConfigInputs({ form, onInputChange }: Props) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div>
-        <Label htmlFor="lapsNumber">Número de Vueltas</Label>
-        <Input
-          id="lapsNumber"
-          type="number"
-          name="lapsNumber"
-          value={form.lapsNumber}
-          onChange={onInputChange}
-          min="1"
-          required
-        />
-      </div>
+      <AppTextField
+        id="lapsNumber"
+        label="Número de Vueltas"
+        type="number"
+        name="lapsNumber"
+        value={form.lapsNumber}
+        onChange={onInputChange}
+        slotProps={{ htmlInput: { min: 1 } }}
+        required
+      />
 
-      <div>
-        <Label htmlFor="obligatoryStopsQuantity">Paradas Obligatorias</Label>
-        <Input
-          id="obligatoryStopsQuantity"
-          type="number"
-          name="obligatoryStopsQuantity"
-          value={form.obligatoryStopsQuantity}
-          onChange={onInputChange}
-          min="0"
-          required
-        />
-      </div>
+      <AppTextField
+        id="obligatoryStopsQuantity"
+        label="Paradas Obligatorias"
+        type="number"
+        name="obligatoryStopsQuantity"
+        value={form.obligatoryStopsQuantity}
+        onChange={onInputChange}
+        slotProps={{ htmlInput: { min: 0 } }}
+        required
+      />
 
-      <div>
-        <Label htmlFor="raceIntervalMinutes">Intervalo (minutos)</Label>
-        <Input
-          id="raceIntervalMinutes"
-          type="number"
-          name="raceIntervalMinutes"
-          value={form.raceIntervalMinutes}
-          onChange={onInputChange}
-          min="1"
-          placeholder="Ej: 30"
-          required
-        />
-      </div>
+      <AppTextField
+        id="raceIntervalMinutes"
+        label="Intervalo (minutos)"
+        type="number"
+        name="raceIntervalMinutes"
+        value={form.raceIntervalMinutes}
+        onChange={onInputChange}
+        slotProps={{ htmlInput: { min: 1 } }}
+        placeholder="Ej: 30"
+        required
+      />
     </div>
   );
 }

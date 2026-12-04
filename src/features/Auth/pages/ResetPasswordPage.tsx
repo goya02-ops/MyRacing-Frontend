@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import Button from "@mui/material/Button";
-import { Input } from "../../../components/tremor/TremorComponents.tsx";
+import { AppTextField } from "../../../components/ui/AppTextField.tsx";
 import { fetchWithAuth } from "../../../services/apiClient.ts";
 
 export default function ResetPasswordPage() {
@@ -106,24 +106,22 @@ export default function ResetPasswordPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && <div className="text-red-400 text-sm">{error}</div>}
 
-          <Input
+          <AppTextField
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="Nueva contraseña"
             required
             autoComplete="new-password"
-            className="bg-gray-800 border-gray-700 text-gray-100"
           />
 
-          <Input
+          <AppTextField
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Confirmar contraseña"
             required
             autoComplete="new-password"
-            className="bg-gray-800 border-gray-700 text-gray-100"
           />
 
           <Button

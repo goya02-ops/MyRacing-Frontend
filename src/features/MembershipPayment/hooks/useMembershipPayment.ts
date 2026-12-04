@@ -7,7 +7,7 @@ import {
   processPayment,
 } from '../../../services/membershipService.ts';
 import { QUERY_KEYS } from '../../../utils/queryKeys';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 
 export function useMembershipPage() {
   const { user } = useUser();

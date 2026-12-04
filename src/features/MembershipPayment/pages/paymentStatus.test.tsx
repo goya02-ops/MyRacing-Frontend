@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, cleanup, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 
 // Hook bajo control: cada test define qué estado de pago ve la página.
 const paymentState = vi.hoisted(() => ({
@@ -31,7 +31,7 @@ vi.mock('@mercadopago/sdk-react', () => ({
   },
 }));
 
-vi.mock('../../../components/tremor/toast/hook/useToast', () => ({
+vi.mock('../../../components/ui/useToast.ts', () => ({
   toast: vi.fn(),
 }));
 

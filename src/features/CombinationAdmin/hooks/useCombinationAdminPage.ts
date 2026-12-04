@@ -5,7 +5,7 @@ import { useCombinationFilters } from './useCombinationFilters.ts';
 import { useScrollToElement } from '../../../hooks/useScrollToElement.ts';
 import { isDuplicateCombination } from '../../../utils/combination/duplicate.ts';
 import { normalizeCombination } from '../../../utils/combination/normalize.ts';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 
 export function useCombinationAdminPage() {
   // Hook CRUD

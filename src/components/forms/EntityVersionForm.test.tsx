@@ -111,8 +111,14 @@ describe('EntityVersionForm (BE #60: genérico category/circuit)', () => {
 
     expect(screen.getByText('Guardando...')).toBeDisabled();
     expect(screen.getByText('Cancelar')).toBeDisabled();
-    expect(screen.getByLabelText('Categoría')).toBeDisabled();
-    expect(screen.getByLabelText('Estado')).toBeDisabled();
+    expect(screen.getByLabelText('Categoría')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.getByLabelText('Estado')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   it('el botón Cancelar llama a onCancel', () => {

@@ -7,10 +7,8 @@ import {
 import { COMBINATION_USER_TYPE_LABELS } from '../../../utils/combination/userType';
 import Button from '@mui/material/Button';
 import { StatusChip } from '../../../components/ui/StatusChip';
-import {
-  TableRow,
-  TableCell,
-} from '../../../components/tremor/TremorComponents';
+import TableCell from '@mui/material/TableCell';
+import TableRow from '@mui/material/TableRow';
 import Spinner from '../../../components/Spinner';
 import { useCombinationAdminContext } from '../../../context/CombinationAdminContext';
 

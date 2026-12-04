@@ -2,15 +2,14 @@ import { useMemo, useCallback } from 'react';
 import type { ComponentProps } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { StatusScreen, initMercadoPago } from '@mercadopago/sdk-react';
+import Alert from '@mui/material/Alert';
+import AlertTitle from '@mui/material/AlertTitle';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
-import {
-  Callout,
-} from '../../../components/tremor/TremorComponents.tsx';
 import Spinner from '../../../components/Spinner.tsx';
 import { RiAlertFill } from '@remixicon/react';
 import { usePaymentStatus } from '../hooks/usePaymentStatus.ts';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 
 const MP_PUBLIC_KEY = import.meta.env.VITE_MP_PUBLIC_KEY;
 if (MP_PUBLIC_KEY) {
@@ -71,13 +70,14 @@ export default function PaymentStatusPage() {
 
         {!isChecking && isError && (
           <div className="p-8">
-            <Callout
-              title="Error al verificar el pago"
-              icon={RiAlertFill}
-              variant="error"
+            <Alert
+              severity="error"
+              variant="outlined"
+              icon={<RiAlertFill size={20} />}
             >
+              <AlertTitle>Error al verificar el pago</AlertTitle>
               {error ?? 'No se pudo verificar el estado del pago.'}
-            </Callout>
+            </Alert>
           </div>
         )}
 

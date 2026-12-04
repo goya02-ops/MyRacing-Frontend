@@ -11,14 +11,12 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import Divider from '@mui/material/Divider';
 import { StatusChip } from '../../../components/ui/StatusChip';
-import {
-  Table,
-  TableHead,
-  TableRow,
-  TableHeaderCell,
-  TableBody,
-  TableCell,
-} from '../../../components/tremor/TremorComponents';
+import MuiTable from '@mui/material/Table';
+import MuiTableBody from '@mui/material/TableBody';
+import MuiTableCell from '@mui/material/TableCell';
+import MuiTableContainer from '@mui/material/TableContainer';
+import MuiTableHead from '@mui/material/TableHead';
+import MuiTableRow from '@mui/material/TableRow';
 import CombinationFilterPanel from '../components/CombinationFilterPanel.tsx';
 import Spinner from '../../../components/Spinner.tsx';
 
@@ -146,41 +144,35 @@ export default function CombinationAdmin() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableHeaderCell>Simulador</TableHeaderCell>
-                    <TableHeaderCell>Categoría</TableHeaderCell>
-                    <TableHeaderCell>Circuito</TableHeaderCell>
-                    <TableHeaderCell>Desde</TableHeaderCell>
-                    <TableHeaderCell>Hasta</TableHeaderCell>
-                    <TableHeaderCell className="text-center">
-                      Config.
-                    </TableHeaderCell>
-                    <TableHeaderCell className="text-center">
-                      Usuario
-                    </TableHeaderCell>
-                    <TableHeaderCell className="text-right">
-                      Acciones
-                    </TableHeaderCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
+            <MuiTableContainer>
+              <MuiTable>
+                <MuiTableHead>
+                  <MuiTableRow>
+                    <MuiTableCell>Simulador</MuiTableCell>
+                    <MuiTableCell>Categoría</MuiTableCell>
+                    <MuiTableCell>Circuito</MuiTableCell>
+                    <MuiTableCell>Desde</MuiTableCell>
+                    <MuiTableCell>Hasta</MuiTableCell>
+                    <MuiTableCell align="center">Config.</MuiTableCell>
+                    <MuiTableCell align="center">Usuario</MuiTableCell>
+                    <MuiTableCell align="right">Acciones</MuiTableCell>
+                  </MuiTableRow>
+                </MuiTableHead>
+                <MuiTableBody>
                   <Suspense
                     fallback={
-                      <TableRow>
-                        <TableCell colSpan={8} className="text-center p-4">
+                      <MuiTableRow>
+                        <MuiTableCell colSpan={8} align="center" className="p-4">
                           <Spinner>Cargando combinaciones...</Spinner>
-                        </TableCell>
-                      </TableRow>
+                        </MuiTableCell>
+                      </MuiTableRow>
                     }
                   >
                     <CombinationList />
                   </Suspense>
-                </TableBody>
-              </Table>
-            </div>
+                </MuiTableBody>
+              </MuiTable>
+            </MuiTableContainer>
           )}
         </Card>
       </div>

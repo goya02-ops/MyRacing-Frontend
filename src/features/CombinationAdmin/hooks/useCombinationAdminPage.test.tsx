@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, cleanup } from '@testing-library/react';
 
 import { useCombinationAdminPage } from './useCombinationAdminPage';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 import { Combination } from '../../../types/entities';
 
 // `vi.hoisted` permite compartir el spy de guardado con la fábrica de mock,
@@ -32,7 +32,7 @@ vi.mock('./useCombinationAdmin', () => ({
   }),
 }));
 
-vi.mock('../../../components/tremor/toast/hook/useToast', () => ({
+vi.mock('../../../components/ui/useToast.ts', () => ({
   toast: vi.fn(),
 }));
 

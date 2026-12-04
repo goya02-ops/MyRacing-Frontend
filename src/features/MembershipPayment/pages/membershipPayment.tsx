@@ -1,13 +1,12 @@
 import { initMercadoPago, Payment } from '@mercadopago/sdk-react';
 import { useCallback, useMemo } from 'react';
 import type { ComponentProps } from 'react';
+import Alert from '@mui/material/Alert';
+import AlertTitle from '@mui/material/AlertTitle';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import Divider from '@mui/material/Divider';
 import { StatusChip } from '../../../components/ui/StatusChip.tsx';
-import {
-  Callout,
-} from '../../../components/tremor/TremorComponents.tsx';
 import Spinner from '../../../components/Spinner.tsx';
 import { useMembershipPage } from '../hooks/useMembershipPayment.ts';
 import {
@@ -17,7 +16,7 @@ import {
 } from '@remixicon/react';
 import { useNavigate } from 'react-router-dom';
 import type { PaymentFormData } from '../../../services/membershipService.ts';
-import { toast } from '../../../components/tremor/toast/hook/useToast';
+import { toast } from '../../../components/ui/useToast.ts';
 
 type PaymentBrickOnSubmit = ComponentProps<typeof Payment>['onSubmit'];
 type PaymentBrickOnError = NonNullable<
@@ -113,15 +112,16 @@ export default function MembershipPage() {
   const renderContent = () => {
     if (!MP_PUBLIC_KEY) {
       return (
-        <Callout
-          title="Error de Configuración"
-          icon={RiAlertFill}
-          variant="error"
-          className="mt-4"
+        <Alert
+          severity="error"
+          variant="outlined"
+          icon={<RiAlertFill size={20} />}
+          sx={{ mt: 2 }}
         >
+          <AlertTitle>Error de Configuración</AlertTitle>
           La integración con Mercado Pago no está configurada (falta PUBLIC
           KEY).
-        </Callout>
+        </Alert>
       );
     }
 
@@ -135,40 +135,46 @@ export default function MembershipPage() {
 
     if (isError || !membership) {
       return (
-        <Callout
-          title="Error"
-          icon={RiAlertFill}
-          variant="error"
-          className="mt-4"
+        <Alert
+          severity="error"
+          variant="outlined"
+          icon={<RiAlertFill size={20} />}
+          sx={{ mt: 2 }}
         >
+          <AlertTitle>Error</AlertTitle>
           No se pudo cargar el precio de la membresía. Por favor, intente más
           tarde.
-        </Callout>
+        </Alert>
       );
     }
 
     if (isPremium) {
       return (
-        <Callout
-          title="¡Ya sos Premium!"
-          icon={RiCheckboxCircleFill}
-          variant="success"
-          className="mt-4 text-center"
+        <Alert
+          severity="success"
+          variant="outlined"
+          icon={<RiCheckboxCircleFill size={20} />}
+          sx={{ mt: 2 }}
         >
+          <AlertTitle>¡Ya sos Premium!</AlertTitle>
           Tu cuenta ya goza de todos los beneficios. No necesitas realizar
           ningún pago.
-        </Callout>
+        </Alert>
       );
     }
 
     if (isAdmin) {
       return (
-        <Callout
-          title="¡El administrador no tiene que pagar membresía!"
-          icon={RiCheckboxCircleFill}
-          variant="warning"
-          className="mt-4 text-center"
-        />
+        <Alert
+          severity="warning"
+          variant="outlined"
+          icon={<RiCheckboxCircleFill size={20} />}
+          sx={{ mt: 2 }}
+        >
+          <AlertTitle>
+            ¡El administrador no tiene que pagar membresía!
+          </AlertTitle>
+        </Alert>
       );
     }
 

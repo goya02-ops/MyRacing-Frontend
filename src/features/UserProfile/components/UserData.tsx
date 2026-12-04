@@ -1,7 +1,7 @@
 import React from 'react';
 import { User } from '../../../types/entities.ts';
 import Button from '@mui/material/Button';
-import { Input } from '../../../components/tremor/TremorComponents.tsx';
+import { AppTextField } from '../../../components/ui/AppTextField.tsx';
 
 interface UserDataFormProps {
   readonly user: User;
@@ -16,8 +16,12 @@ interface UserDataFormProps {
   readonly handleStartEdit: () => void;
 }
 
-const INPUT_CLASS =
-  'bg-white/[0.06] dark:bg-white/[0.06] border-white/15 dark:border-white/15 text-white font-poppins text-sm placeholder:text-[#DAD2C8]/50 focus:border-[#F6BB20] focus:ring-[#F6BB20]/30 disabled:opacity-90 disabled:text-white';
+const PROFILE_INPUT_SX = {
+  '& .MuiOutlinedInput-input': {
+    fontFamily: 'Poppins, sans-serif',
+    WebkitTextFillColor: '#FFFFFF',
+  },
+};
 
 export const UserDataForm: React.FC<UserDataFormProps> = ({
   user,
@@ -61,12 +65,12 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
           >
             Usuario (Login)
           </label>
-          <Input
+          <AppTextField
             id="profile-username"
             type="text"
             value={user.userName}
             disabled
-            inputClassName={INPUT_CLASS}
+            sx={PROFILE_INPUT_SX}
           />
         </div>
 
@@ -77,15 +81,17 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
           >
             Nombre Completo *
           </label>
-          <Input
+          <AppTextField
             id="profile-realname"
             type="text"
             name="realName"
             value={isEditing ? formData.realName : user.realName}
-            onChange={handleChange}
+            onChange={(e) =>
+              handleChange(e as React.ChangeEvent<HTMLInputElement>)
+            }
             disabled={!isEditing || saving}
             required
-            inputClassName={INPUT_CLASS}
+            sx={PROFILE_INPUT_SX}
           />
         </div>
 
@@ -96,15 +102,17 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
           >
             Email *
           </label>
-          <Input
+          <AppTextField
             id="profile-email"
             type="email"
             name="email"
             value={isEditing ? formData.email : user.email}
-            onChange={handleChange}
+            onChange={(e) =>
+              handleChange(e as React.ChangeEvent<HTMLInputElement>)
+            }
             disabled={!isEditing || saving}
             required
-            inputClassName={INPUT_CLASS}
+            sx={PROFILE_INPUT_SX}
           />
         </div>
 

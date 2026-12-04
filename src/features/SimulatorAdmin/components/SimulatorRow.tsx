@@ -2,10 +2,8 @@ import { lazy, Suspense } from 'react';
 import { Simulator } from '../../../types/entities';
 import Button from '@mui/material/Button';
 import { StatusChip } from '../../../components/ui/StatusChip';
-import {
-  TableRow,
-  TableCell,
-} from '../../../components/tremor/TremorComponents';
+import TableCell from '@mui/material/TableCell';
+import TableRow from '@mui/material/TableRow';
 import { useSimulatorAdminContext } from '../../../context/SimulatorAdminContext.tsx';
 
 const VersionManager = lazy(() => import('../../../features/VersionManager'));

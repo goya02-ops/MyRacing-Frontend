@@ -5,13 +5,12 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import Divider from '@mui/material/Divider';
 import { StatusChip } from '../../../components/ui/StatusChip';
-import {
-  Table,
-  TableHead,
-  TableRow,
-  TableHeaderCell,
-  TableBody,
-} from '../../../components/tremor/TremorComponents';
+import MuiTable from '@mui/material/Table';
+import MuiTableBody from '@mui/material/TableBody';
+import MuiTableCell from '@mui/material/TableCell';
+import MuiTableContainer from '@mui/material/TableContainer';
+import MuiTableHead from '@mui/material/TableHead';
+import MuiTableRow from '@mui/material/TableRow';
 import { useScrollToElement } from '../../../hooks/useScrollToElement';
 import { CategoryRow } from '../components/CategoryRow';
 
@@ -89,19 +88,17 @@ export default function CategoryAdmin() {
           No hay categorías para mostrar
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableHeaderCell>Denominación</TableHeaderCell>
-                <TableHeaderCell>Abreviatura</TableHeaderCell>
-                <TableHeaderCell>Descripción</TableHeaderCell>
-                <TableHeaderCell className="text-right">
-                  Acciones
-                </TableHeaderCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
+        <MuiTableContainer>
+          <MuiTable>
+            <MuiTableHead>
+              <MuiTableRow>
+                <MuiTableCell>Denominación</MuiTableCell>
+                <MuiTableCell>Abreviatura</MuiTableCell>
+                <MuiTableCell>Descripción</MuiTableCell>
+                <MuiTableCell align="right">Acciones</MuiTableCell>
+              </MuiTableRow>
+            </MuiTableHead>
+            <MuiTableBody>
               {list.map((category) => (
                 <CategoryRow
                   key={category.id}
@@ -113,9 +110,9 @@ export default function CategoryAdmin() {
                   handleSave={handleSave}
                 />
               ))}
-            </TableBody>
-          </Table>
-        </div>
+            </MuiTableBody>
+          </MuiTable>
+        </MuiTableContainer>
       )}
     </Card>
   );
