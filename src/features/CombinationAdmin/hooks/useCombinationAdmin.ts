@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useEntityQuery } from '../../../hooks/useEntityQuery.ts';
+import { useEntityInfiniteQuery } from '../../../hooks/useEntityInfiniteQuery.ts';
 import { useEntityMutation } from '../../../hooks/useEntityMutation.ts';
 import { Combination } from '../../../types/entities.ts';
 import { toast } from '../../../components/ui/useToast.ts';
@@ -9,13 +9,24 @@ interface CombinationWithId extends Combination {
 }
 
 export function useCombinationAdmin() {
-  const { list: rawList, isLoading: loadingCombinations } = useEntityQuery(Combination as any);
-  
-  const { saveEntity: mutateSave, isSaving } = useEntityMutation(Combination as any);
+  const {
+    list: rawList,
+    total,
+    isLoading: loadingCombinations,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useEntityInfiniteQuery(Combination);
+
+  const { saveEntity: mutateSave, isSaving } = useEntityMutation(Combination);
 
   const [editing, setEditing] = useState<CombinationWithId | null>(null);
 
   const list = rawList as CombinationWithId[];
+
+  const loadMore = useCallback(() => {
+    void fetchNextPage();
+  }, [fetchNextPage]);
 
   const handleSave = useCallback(async (combination: CombinationWithId) => {
     try {
@@ -42,13 +53,16 @@ export function useCombinationAdmin() {
   const handleEdit = useCallback((combination: CombinationWithId) => {
     setEditing({ ...combination });
   }, []);
- 
 
   return {
     list,
+    total,
     editing,
     setEditing,
-    loading: loadingCombinations || isSaving, 
+    loading: loadingCombinations || isSaving,
+    hasNextPage,
+    isFetchingNextPage,
+    loadMore,
     handleSave,
     handleCancel,
     handleNew,

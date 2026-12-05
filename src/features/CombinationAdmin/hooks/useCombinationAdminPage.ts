@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Combination } from '../../../types/entities.ts';
+import { fetchAllEntityPages } from '../../../services/apiService.ts';
 import { useCombinationAdmin } from './useCombinationAdmin.ts';
 import { useCombinationFilters } from './useCombinationFilters.ts';
 import { useScrollToElement } from '../../../hooks/useScrollToElement.ts';
@@ -12,7 +13,11 @@ export function useCombinationAdminPage() {
   const crud = useCombinationAdmin();
   const {
     list,
+    total,
     loading: loadingCombinations,
+    hasNextPage,
+    isFetchingNextPage,
+    loadMore,
     handleSave: genericHandleSave,
     handleCancel: genericHandleCancel,
     handleNew: genericHandleNew,
@@ -34,7 +39,17 @@ export function useCombinationAdminPage() {
   const handleSave = useCallback(
     async (combination: Combination) => {
       const normalized = normalizeCombination(combination);
-      if (isDuplicateCombination(list, normalized)) {
+
+      // La lista visible está paginada; el chequeo de duplicados necesita el
+      // conjunto completo. Si falla la verificación, cae a lo ya cargado.
+      let candidates = list;
+      try {
+        candidates = await fetchAllEntityPages(Combination);
+      } catch (error) {
+        console.error('No se pudo verificar duplicados:', error);
+      }
+
+      if (isDuplicateCombination(candidates, normalized)) {
         toast({
           variant: 'warning',
           title: 'Combinación duplicada',
@@ -69,8 +84,12 @@ export function useCombinationAdminPage() {
   return {
     list,
     filteredList,
+    total,
     editing: crud.editing,
     loading: loadingCombinations,
+    hasNextPage,
+    isFetchingNextPage,
+    loadMore,
     isCreating,
     filtersVisible,
     setFiltersVisible,

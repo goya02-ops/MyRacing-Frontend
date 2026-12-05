@@ -6,7 +6,14 @@ import { useUserAdminData } from '../hooks/useUserAdminData';
 import Spinner from '../../../components/Spinner';
 
 export default function UserAdmin() {
-  const { list, loading } = useUserAdminData(); 
+  const {
+    list,
+    loading,
+    total,
+    hasNextPage,
+    isFetchingNextPage,
+    loadMore,
+  } = useUserAdminData();
 
   if (loading) {
     return (
@@ -20,7 +27,10 @@ export default function UserAdmin() {
     <Card variant="glass" className="text-gray-200 p-0">
       <div className="flex justify-between items-center p-6">
         <h2 className="text-xl font-semibold">Usuarios Registrados</h2>
-        <StatusChip statusVariant="neutral" label={`Total: ${list.length}`} />
+        <StatusChip
+          statusVariant="neutral"
+          label={`Mostrando: ${list.length} · Total: ${total}`}
+        />
       </div>
       <div className="px-6">
         {/* Encabezado de la tabla */}
@@ -74,6 +84,18 @@ export default function UserAdmin() {
           )}
         </div>
       </div>
+
+      {hasNextPage && (
+        <div className="flex justify-center p-6">
+          <Button
+            variant="outlined"
+            onClick={loadMore}
+            disabled={isFetchingNextPage}
+          >
+            {isFetchingNextPage ? 'Cargando...' : 'Cargar más'}
+          </Button>
+        </div>
+      )}
     </Card>
   );
 }
