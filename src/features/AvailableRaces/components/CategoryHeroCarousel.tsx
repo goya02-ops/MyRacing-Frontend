@@ -4,8 +4,7 @@ import type { Combination } from '../../../types/entities.ts';
 import type { CategoryGroup } from '../utils/categoryGroups.ts';
 import {
   CIRCUIT_FALLBACK_GRADIENTS,
-  resolveCategoryCircuitImage,
-  resolveCombinationCircuitImage,
+  resolveCategoryImage,
 } from '../utils/circuitImages.ts';
 import { Combination3DSlider } from './Combination3DSlider.tsx';
 
@@ -18,14 +17,9 @@ type Props = {
 
 function resolveActiveCategoryImageUrl(
   activeGroup: CategoryGroup | null,
-  safeIndex: number,
 ): string | null {
   if (!activeGroup) return null;
-  const firstCombination = activeGroup.combinations[0] ?? null;
-  if (firstCombination) {
-    return resolveCombinationCircuitImage(firstCombination, safeIndex);
-  }
-  return resolveCategoryCircuitImage(activeGroup, safeIndex);
+  return resolveCategoryImage(activeGroup);
 }
 
 /**
@@ -101,7 +95,7 @@ export function CategoryHeroCarousel({
   }, [groups, safeIndex]);
 
   const progressRatio = groups.length > 0 ? (safeIndex + 1) / groups.length : 0;
-  const activeImageUrl = resolveActiveCategoryImageUrl(activeGroup, safeIndex);
+  const activeImageUrl = resolveActiveCategoryImageUrl(activeGroup);
   const activeGradient =
     CIRCUIT_FALLBACK_GRADIENTS[
       (activeGroup?.id ?? safeIndex) % CIRCUIT_FALLBACK_GRADIENTS.length
@@ -242,10 +236,7 @@ export function CategoryHeroCarousel({
               <div className="lg:col-span-6 lg:col-start-7 flex flex-col justify-end lg:items-end gap-5 min-w-0">
                 <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory hero-scroll max-w-full lg:justify-end">
                   {upcomingCategories.map(({ group, index }) => {
-                    const firstCombination = group.combinations[0] ?? null;
-                    const cardImageUrl = firstCombination
-                      ? resolveCombinationCircuitImage(firstCombination, index)
-                      : resolveCategoryCircuitImage(group, index);
+                    const cardImageUrl = resolveActiveCategoryImageUrl(group);
                     const cardGradient =
                       CIRCUIT_FALLBACK_GRADIENTS[
                         (group.id ?? index) % CIRCUIT_FALLBACK_GRADIENTS.length

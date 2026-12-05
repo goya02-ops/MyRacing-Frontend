@@ -95,17 +95,11 @@ describe('CategoryHeroCarousel', () => {
       />,
     );
 
-    // Avanzar combinación dentro de Categoria Test a 2 / 2: el fondo de la categoría no cambia
-    const initialBgSrc = screen
-      .getByRole('img', { name: 'Categoria Test' })
-      .getAttribute('src');
+    // Avanzar combinación dentro de Categoria Test a 2 / 2: sigue en la misma categoría
     await userEvent.click(
       screen.getByRole('button', { name: 'Siguiente combinación' }),
     );
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
-    expect(
-      screen.getByRole('img', { name: 'Categoria Test' }),
-    ).toHaveAttribute('src', initialBgSrc);
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Siguiente categoría' }),
@@ -114,15 +108,15 @@ describe('CategoryHeroCarousel', () => {
       screen.getByRole('heading', { name: 'Fórmula 3' }),
     ).toBeInTheDocument();
     expect(screen.getByText('02')).toBeInTheDocument();
-    expect(
-      screen.getByRole('img', { name: 'Fórmula 3' }),
-    ).toHaveAttribute('src', expect.stringContaining('monza'));
 
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(
       screen.getByRole('heading', { name: 'Turismo Carretera' }),
     ).toBeInTheDocument();
     expect(screen.getByText('03')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Turismo Carretera' }),
+    ).toHaveAttribute('src', expect.stringContaining('carretera'));
 
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
     expect(
@@ -181,8 +175,8 @@ describe('CategoryHeroCarousel', () => {
     ).toBeInTheDocument();
   });
 
-  it('la tarjetita en cola muestra la misma foto de circuito que el fondo grande al entrar a esa categoría', async () => {
-    const groupsWithFallbackIds: CategoryGroup[] = [
+  it('la tarjetita en cola muestra la misma foto de categoría que el fondo grande al entrar a esa categoría', async () => {
+    const groupsWithCategoryPhoto: CategoryGroup[] = [
       {
         key: 'category-1',
         id: 1,
@@ -196,15 +190,14 @@ describe('CategoryHeroCarousel', () => {
         ],
       },
       {
-        key: 'category-3',
-        id: 3, // impar -> antes resolvía spa por category.id
-        denomination: 'Fórmula 3',
-        abbreviation: 'F3',
+        key: 'category-4',
+        id: 4,
+        denomination: 'Turismo Carretera',
+        abbreviation: 'TC',
         description: '',
         simulators: ['iRacing'],
         circuits: ['Circuito Sin Match'],
         combinations: [
-          // circuit.id = 202 * 100 (par) -> debe coincidir entre tarjetita y fondo grande
           makeAvailableCombination(202, 'Circuito Sin Match', 'common', 'iRacing'),
         ],
       },
@@ -212,13 +205,13 @@ describe('CategoryHeroCarousel', () => {
 
     render(
       <CategoryHeroCarousel
-        groups={groupsWithFallbackIds}
+        groups={groupsWithCategoryPhoto}
         onSelectCombination={vi.fn()}
       />,
     );
 
     const queuedCardButton = screen.getByRole('button', {
-      name: 'Ver categoría Fórmula 3',
+      name: 'Ver categoría Turismo Carretera',
     });
     const queuedCardSrc = queuedCardButton
       .querySelector('img')
@@ -227,7 +220,7 @@ describe('CategoryHeroCarousel', () => {
     await userEvent.click(queuedCardButton);
 
     const activeBgSrc = screen
-      .getByRole('img', { name: 'Fórmula 3' })
+      .getByRole('img', { name: 'Turismo Carretera' })
       .getAttribute('src');
 
     expect(queuedCardSrc).toBeTruthy();

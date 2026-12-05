@@ -12,6 +12,12 @@ type Props = {
   errorClassName?: string;
 };
 
+const AUTH_FIELD_SX = {
+  '& .MuiOutlinedInput-input::placeholder': {
+    fontSize: '0.85rem',
+  },
+};
+
 export function LoginForm({
   form,
   loading,
@@ -33,6 +39,7 @@ export function LoginForm({
         onChange={onChange}
         autoComplete="username"
         placeholder="Email o username"
+        sx={AUTH_FIELD_SX}
       />
 
       <AppTextField
@@ -43,6 +50,7 @@ export function LoginForm({
         onChange={onChange}
         autoComplete="current-password"
         placeholder="Contraseña"
+        sx={AUTH_FIELD_SX}
       />
 
       <Button

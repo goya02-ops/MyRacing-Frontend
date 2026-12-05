@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import Card from '@mui/material/Card';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
+import { RiArrowLeftSLine, RiArrowRightSLine } from '@remixicon/react';
 import { Race } from '../../../types/entities.ts';
 import { useUser } from '../../../context/UserContext.tsx';
 import { RaceListItem } from './RaceListItem.tsx';
 import Spinner from '../../../components/Spinner.tsx';
 
 type Props = {
-  nextRaces: Race[];
-  pastRaces: Race[];
-  isLoadingRaces: boolean;
+  readonly nextRaces: Race[];
+  readonly pastRaces: Race[];
+  readonly isLoadingRaces: boolean;
 };
 
 export default function RaceList({
@@ -20,6 +20,7 @@ export default function RaceList({
 }: Readonly<Props>) {
   const { user } = useUser();
   const [activeTab, setActiveTab] = useState<'upcoming' | 'past'>('upcoming');
+  const [slideIndex, setSlideIndex] = useState(0);
 
   const tabs = [
     { key: 'upcoming' as const, label: 'Próximas', data: nextRaces },
@@ -27,60 +28,113 @@ export default function RaceList({
   ];
 
   const currentTab = tabs.find((t) => t.key === activeTab) ?? tabs[0];
+  const totalRaces = currentTab.data.length;
+  const safeIndex =
+    totalRaces > 0 ? Math.min(slideIndex, totalRaces - 1) : 0;
+  const currentRace = totalRaces > 0 ? currentTab.data[safeIndex] : null;
+
+  const goPrev = () => {
+    if (totalRaces <= 1) return;
+    setSlideIndex((prev) => (prev - 1 + totalRaces) % totalRaces);
+  };
+
+  const goNext = () => {
+    if (totalRaces <= 1) return;
+    setSlideIndex((prev) => (prev + 1) % totalRaces);
+  };
+
+  const handleTabChange = (_e: unknown, nextValue: 'upcoming' | 'past') => {
+    setActiveTab(nextValue);
+    setSlideIndex(0);
+  };
 
   return (
-    <Card variant="glass" sx={{ p: 0, overflow: 'hidden' }}>
-      <div className="p-6">
-        <h3 className="text-lg font-semibold text-gray-50">Carreras</h3>
-        <p className="text-sm text-gray-400">
-          Consultá las próximas y las que ya finalizaron
+    <section className="rounded-2xl border border-white/10 bg-[#0B0D12]/85 backdrop-blur-md overflow-hidden shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
+      <div className="px-6 pt-5 pb-4">
+        <h3 className="font-heading text-xl font-bold uppercase tracking-wide text-white">
+          Calendario de carreras
+        </h3>
+        <p className="mt-0.5 font-poppins text-sm text-[#DAD2C8]/70">
+          Consultá las próximas largadas y las que ya finalizaron
         </p>
       </div>
 
-      <Tabs
-        value={activeTab}
-        onChange={(_e, nextValue: 'upcoming' | 'past') =>
-          setActiveTab(nextValue)
-        }
-        sx={{ px: 3, bgcolor: '#111827' }}
-      >
-        {tabs.map((tab) => (
-          <Tab
-            key={tab.key}
-            value={tab.key}
-            label={
-              <div className="flex items-center space-x-2">
-                <span>{tab.label}</span>
-                <span className="hidden rounded-md bg-[#090E1A] px-2 py-0.5 text-xs font-semibold tabular-nums ring-1 ring-inset ring-gray-700 sm:inline-block">
-                  {isLoadingRaces ? 0 : tab.data.length}
-                </span>
-              </div>
-            }
-          />
-        ))}
-      </Tabs>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-white/10 pr-4 sm:pr-6">
+        <Tabs
+          value={activeTab}
+          onChange={handleTabChange}
+          sx={{
+            px: 3,
+            '& .MuiTabs-indicator': { backgroundColor: '#F6BB20' },
+            '& .MuiTab-root': {
+              color: '#DAD2C8',
+              fontFamily: 'Poppins, sans-serif',
+              textTransform: 'none',
+              fontWeight: 500,
+            },
+            '& .MuiTab-root.Mui-selected': {
+              color: '#F6BB20',
+              fontWeight: 600,
+            },
+          }}
+        >
+          {tabs.map((tab) => (
+            <Tab
+              key={tab.key}
+              value={tab.key}
+              label={
+                <div className="flex items-center gap-2">
+                  <span>{tab.label}</span>
+                  <span className="rounded-md bg-white/5 px-2 py-0.5 text-xs font-semibold tabular-nums ring-1 ring-inset ring-white/15">
+                    {isLoadingRaces ? 0 : tab.data.length}
+                  </span>
+                </div>
+              }
+            />
+          ))}
+        </Tabs>
 
-      <ul
-        role="list"
-        className="rounded-b-md bg-gray-950 max-h-96 overflow-y-auto custom-scroll"
-      >
-        {isLoadingRaces ? (
-          <div className="flex justify-center items-center h-48">
-            <Spinner>Cargando carreras...</Spinner>
-          </div>
-        ) : (
-          <div className="space-y-4 px-6 pb-6 pt-6">
-            {currentTab.data.length === 0 && (
-              <p className="text-sm text-gray-400">
-                No hay carreras {currentTab.label.toLowerCase()}.
-              </p>
-            )}
-            {currentTab.data.map((race) => (
-              <RaceListItem key={race.id} race={race} user={user} />
-            ))}
+        {!isLoadingRaces && totalRaces > 1 && (
+          <div className="flex items-center gap-2 pl-4 sm:pl-0 py-2 sm:py-0">
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Carrera anterior"
+              className="w-8 h-8 rounded-full border border-white/25 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20]"
+            >
+              <RiArrowLeftSLine size={18} aria-hidden="true" />
+            </button>
+            <span className="font-heading text-sm font-bold text-[#DAD2C8] tabular-nums min-w-[3.25rem] text-center">
+              {String(safeIndex + 1).padStart(2, '0')} /{' '}
+              {String(totalRaces).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Siguiente carrera"
+              className="w-8 h-8 rounded-full border border-white/25 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20]"
+            >
+              <RiArrowRightSLine size={18} aria-hidden="true" />
+            </button>
           </div>
         )}
-      </ul>
-    </Card>
+      </div>
+
+      {isLoadingRaces ? (
+        <div className="flex justify-center items-center h-28">
+          <Spinner>Cargando carreras...</Spinner>
+        </div>
+      ) : !currentRace ? (
+        <div className="px-6 py-8 text-center">
+          <p className="font-poppins text-sm text-[#DAD2C8]/70">
+            No hay carreras {currentTab.label.toLowerCase()}.
+          </p>
+        </div>
+      ) : (
+        <ul role="list">
+          <RaceListItem key={currentRace.id} race={currentRace} user={user} />
+        </ul>
+      )}
+    </section>
   );
 }

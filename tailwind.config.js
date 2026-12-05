@@ -13,6 +13,7 @@ export default {
         sans: ['Geist Sans', ...defaultTheme.fontFamily.sans],
         heading: ['Oswald', 'sans-serif'],
         poppins: ['Poppins', 'sans-serif'],
+        montserrat: ['Montserrat', 'sans-serif'],
         merriweather: ['Merriweather', 'serif'],
 
 

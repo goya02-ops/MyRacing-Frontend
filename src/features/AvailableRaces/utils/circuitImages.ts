@@ -12,6 +12,11 @@ const circuitImageModules = import.meta.glob<string>(
   { eager: true, import: 'default' },
 );
 
+const categoryImageModules = import.meta.glob<string>(
+  '../../../assets/categories/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  { eager: true, import: 'default' },
+);
+
 /**
  * Fondos degradados atmosféricos usados cuando aún no hay fotos locales en
  * `src/assets/circuits/`.
@@ -155,4 +160,29 @@ export function resolveCategoryCircuitImage(
   index: number,
 ): string | null {
   return resolveCategoryCircuitImageFromMap(group, index, circuitImageModules);
+}
+
+/**
+ * Busca una imagen específica para una categoría por abreviación o nombre.
+ * No aplica fallback de rotación para permitir caer luego en la foto del circuito.
+ */
+export function resolveCategoryImageFromMap(
+  category: Pick<CategoryGroup, 'denomination' | 'abbreviation'>,
+  imageMap: Record<string, string>,
+): string | null {
+  const entries = buildAssetEntries(imageMap);
+  if (entries.length === 0) {
+    return null;
+  }
+  return findNamedCircuitImage(category, entries);
+}
+
+/**
+ * Devuelve la imagen específica de la categoría desde `src/assets/categories/`
+ * o `null` si no hay coincidencia.
+ */
+export function resolveCategoryImage(
+  category: Pick<CategoryGroup, 'denomination' | 'abbreviation'>,
+): string | null {
+  return resolveCategoryImageFromMap(category, categoryImageModules);
 }
