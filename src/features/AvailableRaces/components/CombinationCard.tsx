@@ -76,7 +76,7 @@ export function CombinationCard({ combination, nextRace }: Readonly<Props>) {
           </span>
         </div>
 
-        <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-[#F6BB20] mb-1">
+        <h2 className="font-poppins text-base sm:text-lg font-semibold uppercase tracking-wider text-[#F6BB20] mb-1">
           Próxima carrera
         </h2>
         <p className="font-poppins text-sm text-[#DAD2C8] mb-5 flex items-center gap-2">
@@ -90,7 +90,7 @@ export function CombinationCard({ combination, nextRace }: Readonly<Props>) {
 
         <div className="grid grid-cols-2 gap-3 border-t border-white/10 pt-5 mb-6">
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-            <div className="flex items-center gap-1.5 text-[#DAD2C8]/70 font-poppins text-[11px] uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-[#DAD2C8]/70 font-poppins text-xs font-semibold">
               <RiFlag2Line size={14} aria-hidden="true" />
               <span>Distancia</span>
             </div>
@@ -100,7 +100,7 @@ export function CombinationCard({ combination, nextRace }: Readonly<Props>) {
           </div>
 
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-            <div className="flex items-center gap-1.5 text-[#DAD2C8]/70 font-poppins text-[11px] uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-[#DAD2C8]/70 font-poppins text-xs font-semibold">
               <RiSteering2Line size={14} aria-hidden="true" />
               <span>Boxes</span>
             </div>

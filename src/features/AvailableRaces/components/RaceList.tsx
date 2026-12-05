@@ -51,7 +51,7 @@ export default function RaceList({
   return (
     <section className="rounded-2xl border border-white/10 bg-[#0B0D12]/85 backdrop-blur-md overflow-hidden shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
       <div className="px-6 pt-5 pb-4">
-        <h3 className="font-heading text-xl font-bold uppercase tracking-wide text-white">
+        <h3 className="font-poppins text-base sm:text-lg font-semibold uppercase tracking-wider text-white">
           Calendario de carreras
         </h3>
         <p className="mt-0.5 font-poppins text-sm text-[#DAD2C8]/70">

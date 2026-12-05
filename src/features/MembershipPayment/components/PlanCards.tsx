@@ -166,7 +166,7 @@ export function PlanCards({
         <section className="rounded-2xl border border-white/15 bg-[#090B10]/82 backdrop-blur-md p-6 sm:p-8 flex flex-col justify-between shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_36px_rgba(0,0,0,0.45)]">
           <div>
             <div className="flex items-center justify-between gap-2 mb-5">
-              <h2 className="font-heading text-xl font-bold uppercase tracking-wider text-white">
+              <h2 className="font-poppins text-lg font-semibold uppercase tracking-wide text-white">
                 GRATIS
               </h2>
               {isCommonPlan && (
@@ -198,7 +198,7 @@ export function PlanCards({
         <section className="rounded-2xl border border-[#F6BB20]/55 bg-[#0B0D14]/88 backdrop-blur-md p-6 sm:p-8 flex flex-col justify-between shadow-[inset_0_1px_0_rgba(246,187,32,0.28),0_14px_40px_rgba(246,187,32,0.14)]">
           <div>
             <div className="flex items-center justify-between gap-2 mb-5">
-              <h2 className="font-heading text-xl font-bold uppercase tracking-wider text-[#F6BB20]">
+              <h2 className="font-poppins text-lg font-semibold uppercase tracking-wide text-[#F6BB20]">
                 PREMIUM
               </h2>
               <span
