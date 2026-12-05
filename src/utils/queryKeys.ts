@@ -41,6 +41,16 @@ export const createEntityKey = <T>(cls: Constructor<T>) =>
   [ENTITY_KEY, cls.name] as const;
 
 /**
+ * Key de un listado paginado. Cuelga de `createEntityKey` para que la
+ * invalidación de mutaciones (`{ queryKey: createEntityKey(cls) }`) alcance
+ * también a las páginas infinitas.
+ */
+export const createEntityInfiniteKey = <T>(
+  cls: Constructor<T>,
+  pageSize: number,
+) => [...createEntityKey(cls), 'infinite', pageSize] as const;
+
+/**
  * Genera una queryKey para pagos con ID dinámico
  */
 export const createPaymentStatusKey = (paymentId: string) => 

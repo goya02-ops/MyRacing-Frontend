@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fetchWithAuth } from './apiClient';
 import {
   fetchEntities,
+  fetchEntityPage,
+  fetchAllEntityPages,
   fetchOne,
   saveEntity,
   deleteEntity,
@@ -182,6 +184,108 @@ describe('apiService', () => {
       await expect(deleteEntity(Category, 1)).rejects.toThrow(
         'Error eliminando entidad'
       );
+    });
+  });
+
+  describe('fetchEntityPage', () => {
+    it('envía limit/offset y devuelve el envelope paginado', async () => {
+      const page = {
+        data: [{ id: 1 }] as Category[],
+        total: 3,
+        limit: 20,
+        offset: 0,
+      };
+      mockFetchWithAuth.mockResolvedValue(mockResponse(true, page));
+
+      await expect(
+        fetchEntityPage(Category, { limit: 20, offset: 0 })
+      ).resolves.toEqual(page);
+      expect(mockFetchWithAuth).toHaveBeenCalledWith(
+        '/categories?limit=20&offset=0'
+      );
+    });
+
+    it('error HTTP: lanza el mensaje del servidor', async () => {
+      mockFetchWithAuth.mockResolvedValue(
+        mockResponse(false, { message: 'Listado caído' })
+      );
+
+      await expect(
+        fetchEntityPage(Category, { limit: 20, offset: 0 })
+      ).rejects.toThrow('Listado caído');
+    });
+  });
+
+  describe('fetchAllEntityPages', () => {
+    it('recorre páginas hasta cubrir el total y concatena los datos', async () => {
+      mockFetchWithAuth
+        .mockResolvedValueOnce(
+          mockResponse(true, {
+            data: [{ id: 1 }],
+            total: 3,
+            limit: 2,
+            offset: 0,
+          })
+        )
+        .mockResolvedValueOnce(
+          mockResponse(true, {
+            data: [{ id: 2 }],
+            total: 3,
+            limit: 2,
+            offset: 1,
+          })
+        )
+        .mockResolvedValueOnce(
+          mockResponse(true, {
+            data: [{ id: 3 }],
+            total: 3,
+            limit: 2,
+            offset: 2,
+          })
+        );
+
+      await expect(fetchAllEntityPages(Category, 2)).resolves.toEqual([
+        { id: 1 },
+        { id: 2 },
+        { id: 3 },
+      ]);
+      expect(mockFetchWithAuth).toHaveBeenNthCalledWith(
+        1,
+        '/categories?limit=2&offset=0'
+      );
+      expect(mockFetchWithAuth).toHaveBeenNthCalledWith(
+        2,
+        '/categories?limit=2&offset=1'
+      );
+      expect(mockFetchWithAuth).toHaveBeenNthCalledWith(
+        3,
+        '/categories?limit=2&offset=2'
+      );
+    });
+
+    it('corta si una página viene vacía aunque el total sea mayor', async () => {
+      mockFetchWithAuth
+        .mockResolvedValueOnce(
+          mockResponse(true, {
+            data: [{ id: 1 }],
+            total: 5,
+            limit: 2,
+            offset: 0,
+          })
+        )
+        .mockResolvedValueOnce(
+          mockResponse(true, {
+            data: [],
+            total: 5,
+            limit: 2,
+            offset: 1,
+          })
+        );
+
+      await expect(fetchAllEntityPages(Category, 2)).resolves.toEqual([
+        { id: 1 },
+      ]);
+      expect(mockFetchWithAuth).toHaveBeenCalledTimes(2);
     });
   });
 });
