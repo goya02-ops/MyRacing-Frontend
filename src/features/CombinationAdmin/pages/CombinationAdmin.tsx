@@ -30,8 +30,12 @@ export default function CombinationAdmin() {
   const {
     list,
     filteredList,
+    total,
     editing,
     loading: loadingCombinations,
+    hasNextPage,
+    isFetchingNextPage,
+    loadMore,
     isCreating,
     filtersVisible,
     setFiltersVisible,
@@ -91,7 +95,7 @@ export default function CombinationAdmin() {
               </h2>
               <StatusChip
                 statusVariant="neutral"
-                label={`Total: ${filteredList.length} / ${list.length}`}
+                label={`${filteredList.length} de ${total} (${list.length} cargadas)`}
               />
             </div>
             <div className="flex items-center gap-3">
@@ -113,6 +117,12 @@ export default function CombinationAdmin() {
           </div>
 
           {filtersVisible && <CombinationFilterPanel filters={filters} />}
+          {filtersVisible && hasNextPage && (
+            <p className="text-xs text-gray-500 mt-2">
+              Los filtros se aplican a las combinaciones cargadas. Usá "Cargar
+              más" para traer el resto.
+            </p>
+          )}
 
           <div ref={formContainerRef}>
             {isCreating && editing && (
@@ -173,6 +183,18 @@ export default function CombinationAdmin() {
                 </MuiTableBody>
               </MuiTable>
             </MuiTableContainer>
+          )}
+
+          {hasNextPage && (
+            <div className="flex justify-center p-6">
+              <Button
+                variant="outlined"
+                onClick={loadMore}
+                disabled={isFetchingNextPage}
+              >
+                {isFetchingNextPage ? 'Cargando...' : 'Cargar más'}
+              </Button>
+            </div>
           )}
         </Card>
       </div>

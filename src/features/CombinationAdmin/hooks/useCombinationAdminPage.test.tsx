@@ -9,6 +9,7 @@ import { Combination } from '../../../types/entities';
 // que Vitest eleva por encima de las declaraciones del archivo.
 const mocks = vi.hoisted(() => ({
   genericHandleSave: vi.fn(),
+  fetchAllEntityPages: vi.fn(),
   list: [
     {
       id: 1,
@@ -23,13 +24,21 @@ const mocks = vi.hoisted(() => ({
 vi.mock('./useCombinationAdmin', () => ({
   useCombinationAdmin: () => ({
     list: mocks.list,
+    total: mocks.list.length,
     editing: null,
     loading: false,
+    hasNextPage: false,
+    isFetchingNextPage: false,
+    loadMore: vi.fn(),
     handleSave: mocks.genericHandleSave,
     handleCancel: vi.fn(),
     handleNew: vi.fn(),
     handleEdit: vi.fn(),
   }),
+}));
+
+vi.mock('../../../services/apiService', () => ({
+  fetchAllEntityPages: mocks.fetchAllEntityPages,
 }));
 
 vi.mock('../../../components/ui/useToast.ts', () => ({
@@ -41,6 +50,8 @@ const mockToast = vi.mocked(toast);
 describe('useCombinationAdminPage.handleSave (contrato: toast en lugar de alert)', () => {
   beforeEach(() => {
     mocks.genericHandleSave.mockReset();
+    mocks.fetchAllEntityPages.mockReset();
+    mocks.fetchAllEntityPages.mockResolvedValue(mocks.list);
     mockToast.mockReset();
   });
 
@@ -68,6 +79,35 @@ describe('useCombinationAdminPage.handleSave (contrato: toast en lugar de alert)
       title: 'Combinación duplicada',
       description: 'Esta combinación ya existe con las mismas fechas.',
     });
+    expect(mocks.genericHandleSave).not.toHaveBeenCalled();
+  });
+
+  it('detecta duplicados que están fuera de la página cargada', async () => {
+    const unloaded = {
+      id: 99,
+      dateFrom: '2026-02-01',
+      dateTo: '2026-02-28',
+      categoryVersion: { id: 10 },
+      circuitVersion: { id: 20 },
+    };
+    mocks.fetchAllEntityPages.mockResolvedValue([...mocks.list, unloaded]);
+
+    const duplicated = {
+      dateFrom: '2026-02-01',
+      dateTo: '2026-02-28',
+      categoryVersion: { id: 10 },
+      circuitVersion: { id: 20 },
+    } as unknown as Combination;
+
+    const { result } = renderHook(() => useCombinationAdminPage());
+
+    await act(async () => {
+      await result.current.handleSave(duplicated);
+    });
+
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: 'warning' })
+    );
     expect(mocks.genericHandleSave).not.toHaveBeenCalled();
   });
 });
