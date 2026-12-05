@@ -182,4 +182,25 @@ describe('resolveCategoryCircuitImageFromMap', () => {
       resolveCombinationCircuitImageFromMap(monzaComb, 0, imageMap),
     ).toBe('/assets/monza.jpg');
   });
+
+  it('resuelve foto específica por categoría (ej. carretera para Turismo Carretera) sin fallback', async () => {
+    const { resolveCategoryImageFromMap } = await import('./circuitImages');
+    const categoryMap = {
+      '../../../assets/categories/carretera.webp': '/assets/carretera.webp',
+    };
+
+    expect(
+      resolveCategoryImageFromMap(
+        { denomination: 'Turismo Carretera', abbreviation: 'TC' },
+        categoryMap,
+      ),
+    ).toBe('/assets/carretera.webp');
+
+    expect(
+      resolveCategoryImageFromMap(
+        { denomination: 'GT3', abbreviation: 'GT3' },
+        categoryMap,
+      ),
+    ).toBeNull();
+  });
 });

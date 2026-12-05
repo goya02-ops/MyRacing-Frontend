@@ -30,7 +30,7 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
     ...(user
       ? [
           { path: '/my-profile', label: 'Mi Perfil' },
-          { path: '/membership-payment', label: 'Pagar membresía' },
+          { path: '/membership-payment', label: 'Mi Plan' },
         ]
       : []),
     ...(user?.type === 'admin'

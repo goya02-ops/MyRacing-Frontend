@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, cleanup, act } from '@testing-library/react';
+import {
+  render,
+  screen,
+  waitFor,
+  cleanup,
+  act,
+  fireEvent,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import { toast } from '../../../components/ui/useToast.ts';
@@ -79,5 +86,68 @@ describe('MembershipPage Brick (contrato: fallo visible, no silencioso)', () => 
         description: 'Brick caído',
       });
     });
+  });
+
+  it('al hacer click en Volver a planes desde el paso 2 vuelve a la vista de planes', async () => {
+    fireEvent.click(screen.getByRole('button', { name: /volver a planes/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /planes/i })
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText('$1500')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /mejorar plan/i })
+    ).toBeInTheDocument();
+  });
+});
+
+describe('MembershipPage vista de planes', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+    pageState.preferenceId = 'pref-1';
+    pageState.isPremium = false;
+    pageState.isAdmin = false;
+  });
+
+  it('muestra los planes Gratis y Premium y dispara handleCreatePreference al mejorar', async () => {
+    pageState.preferenceId = null;
+    pageState.handleCreatePreference.mockReset();
+    vi.stubEnv('VITE_MP_PUBLIC_KEY', 'test-key');
+
+    const { default: MembershipPage } = await import('./membershipPayment');
+    render(
+      <MemoryRouter>
+        <MembershipPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('GRATIS')).toBeInTheDocument();
+    expect(screen.getByText('PREMIUM')).toBeInTheDocument();
+    expect(screen.getByText('$1500')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /mejorar plan/i }));
+    expect(pageState.handleCreatePreference).toHaveBeenCalledTimes(1);
+  });
+
+  it('si el usuario ya es Premium muestra su badge y oculta MEJORAR PLAN', async () => {
+    pageState.preferenceId = null;
+    pageState.isPremium = true;
+    vi.stubEnv('VITE_MP_PUBLIC_KEY', 'test-key');
+
+    const { default: MembershipPage } = await import('./membershipPayment');
+    render(
+      <MemoryRouter>
+        <MembershipPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Tu plan · Premium')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /mejorar plan/i })
+    ).not.toBeInTheDocument();
   });
 });

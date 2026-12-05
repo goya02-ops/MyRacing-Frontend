@@ -109,7 +109,7 @@ test(
     // (no es premium). NO se navega a payment-status en este caso.
     await page.goto('/membership-payment');
     await expect(
-      page.getByRole('button', { name: /pagar y convertirme en premium/i }),
+      page.getByRole('button', { name: /mejorar plan/i }),
     ).toBeVisible({ timeout: 60000 });
   },
 );

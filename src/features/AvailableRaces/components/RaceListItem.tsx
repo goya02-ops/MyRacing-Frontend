@@ -1,73 +1,97 @@
-import { RiCalendarEventFill, RiTimeLine, RiUserFill } from '@remixicon/react';
+import { RiCalendarEventLine, RiTimeLine, RiUserLine } from '@remixicon/react';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import Divider from '@mui/material/Divider';
 import { Race, User } from '../../../types/entities.ts';
 import { useRaceInscription } from '../hooks/useRaceInscription';
 
 type Props = {
-  race: Race;
-  user: User | null;
+  readonly race: Race;
+  readonly user: User | null;
 };
 
-export function RaceListItem({ race, user }: Props) {
+function formatDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString('es-AR', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function RaceListItem({ race, user }: Readonly<Props>) {
   const now = new Date();
   const isPast = new Date(race.raceDateTime) < now;
 
   // Incondicional (Rules of Hooks): el hook tolera user/race nulos.
   const { loading, success, handleInscription } = useRaceInscription(user, race);
 
-  return (
-    <Card variant="glass" component="li" key={race.id} className="p-6">
-        <div className="mt-2 flex flex-col gap-3">
-          <div className="flex items-center space-x-1.5">
-            <RiTimeLine className="size-5 text-gray-500" />
-            <p className="text-sm text-gray-300">
-              Cierre inscripción:{' '}
-              {new Date(race.registrationDeadline).toLocaleString()}
-            </p>
-          </div>
+  let actionLabel = 'Inscribirse';
+  if (loading) {
+    actionLabel = 'Inscribiendo...';
+  } else if (success) {
+    actionLabel = 'Inscripto ✅';
+  }
 
-          <div className="flex items-center space-x-1.5">
-            <RiCalendarEventFill className="size-5 text-gray-500" />
-            <p className="text-sm text-gray-300">
-              Carrera: {new Date(race.raceDateTime).toLocaleString()}
-            </p>
-          </div>
+  return (
+    <li className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-white/[0.02] transition-colors">
+      <div className="space-y-1.5 font-poppins">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-white">
+            <RiCalendarEventLine
+              size={16}
+              className="text-[#F6BB20] shrink-0"
+              aria-hidden="true"
+            />
+            <span>{formatDateTime(race.raceDateTime)}</span>
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#DAD2C8]/70">
+          <span className="inline-flex items-center gap-1.5">
+            <RiTimeLine size={14} aria-hidden="true" />
+            <span>Cierre: {formatDateTime(race.registrationDeadline)}</span>
+          </span>
 
           {!isPast && (
-            <div className="flex items-center space-x-1.5">
-              <RiUserFill className="size-5 text-gray-500" />
-              <p className="text-sm text-gray-400">
-                {race.registeredCount ?? 0} inscriptos
-              </p>
-            </div>
+            <span className="inline-flex items-center gap-1.5">
+              <RiUserLine size={14} aria-hidden="true" />
+              <span>{race.registeredCount ?? 0} inscriptos</span>
+            </span>
           )}
         </div>
+      </div>
 
-        <Divider />
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-500">ID: {race.id}</p>
-          {isPast ? (
-            <Button variant="outlined">Ver historial</Button>
-          ) : !user ? (
-            <Button variant="contained" disabled>
-              Iniciar sesión para inscribirse
-            </Button>
-          ) : (
-            <Button
-              variant="contained"
-              onClick={() => handleInscription()}
-              disabled={loading || success}
-            >
-              {loading
-                ? 'Inscribiendo...'
-                : success
-                ? 'Inscripto ✅'
-                : 'Inscribirse'}
-            </Button>
-          )}
-        </div>
-    </Card>
+      <div className="shrink-0">
+        {isPast ? (
+          <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 font-poppins text-xs font-medium text-[#DAD2C8]/65">
+            Finalizada
+          </span>
+        ) : !user ? (
+          <Button variant="outlined" size="small" disabled>
+            Iniciar sesión para inscribirse
+          </Button>
+        ) : (
+          <Button
+            variant="outlined"
+            size="small"
+            loading={loading}
+            onClick={() => handleInscription()}
+            disabled={loading || success}
+            sx={{
+              borderColor: 'rgba(246, 187, 32, 0.45)',
+              color: '#F6BB20',
+              '&:hover': {
+                borderColor: '#F6BB20',
+                backgroundColor: 'rgba(246, 187, 32, 0.08)',
+              },
+            }}
+          >
+            {actionLabel}
+          </Button>
+        )}
+      </div>
+    </li>
   );
 }

@@ -23,18 +23,16 @@ export async function openWalletAndCheckMethods(page: Page): Promise<void> {
   try {
     await page.goto('/membership-payment');
     await expect(
-      page.getByRole('heading', { name: /membresía premium/i }),
+      page.getByRole('heading', { name: /planes/i }),
     ).toBeVisible({ timeout: 30000 });
-    await page
-      .getByRole('button', { name: /pagar y convertirme en premium/i })
-      .click();
+    await page.getByRole('button', { name: /mejorar plan/i }).click();
     await expect(page.locator('#wallet_container')).toBeVisible({
       timeout: UI_TIMEOUT,
     });
   } catch (error) {
     throw new Error(
       `Wallet paso 1/2: se esperaba /membership-payment con heading ` +
-        `"Membresía Premium" + botón app "Pagar y convertirme en Premium" ` +
+        `"planes" + botón app "MEJORAR PLAN" ` +
         `que monte #wallet_container visible en ${UI_TIMEOUT}ms. ` +
         `Causa: ${(error as Error).message.split('\n')[0]}`,
     );

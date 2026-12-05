@@ -15,6 +15,12 @@ type Props = {
   onSubmit: (e: React.FormEvent) => void;
 };
 
+const AUTH_FIELD_SX = {
+  '& .MuiOutlinedInput-input::placeholder': {
+    fontSize: '0.85rem',
+  },
+};
+
 export function SignInForm({
   form,
   loading,
@@ -33,6 +39,7 @@ export function SignInForm({
           value={form.userName}
           onChange={onChange}
           placeholder="Username"
+          sx={AUTH_FIELD_SX}
         />
       </div>
 
@@ -42,6 +49,7 @@ export function SignInForm({
           value={form.realName}
           onChange={onChange}
           placeholder="Nombre real"
+          sx={AUTH_FIELD_SX}
         />
       </div>
 
@@ -52,6 +60,7 @@ export function SignInForm({
           value={form.email}
           onChange={onChange}
           placeholder="Email"
+          sx={AUTH_FIELD_SX}
         />
       </div>
 
@@ -62,6 +71,7 @@ export function SignInForm({
           value={form.password}
           onChange={onChange}
           placeholder="Contraseña"
+          sx={AUTH_FIELD_SX}
         />
       </div>
 
@@ -72,6 +82,7 @@ export function SignInForm({
           value={form.confirmPassword}
           onChange={onChange}
           placeholder="Confirmar contraseña"
+          sx={AUTH_FIELD_SX}
         />
       </div>
 
