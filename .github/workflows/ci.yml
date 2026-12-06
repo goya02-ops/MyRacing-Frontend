@@ -84,6 +84,11 @@ jobs:
       URL_FRONTEND: http://localhost:5173
       URL_BACKEND: http://localhost:3000
       URL_WEBHOOK_MP: https://myracing-backend-preview.up.railway.app/api/payment/wh-mp
+      # Admin semilla: el backend lo crea al arrancar y Playwright lo usa para
+      # loguearse (el registro público ya no crea admins). Password por secret
+      # (Sonar S7636).
+      SEED_ADMIN_EMAIL: admin@test.com
+      SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
     steps:
       - name: Start MySQL (ephemeral, CI only)
         # Secrets por env (Sonar S7636: nunca expandir secrets en run).
@@ -125,11 +130,11 @@ jobs:
         with:
           repository: goya02-ops/MyRacing-Backend
           # SHA inmutable del backend: una rama es una ref móvil y este job
-          # corre con secrets. Hoy apunta a backend/main porque el seed del E2E
-          # crea su admin por registro público, que develop ya no permite.
+          # corre con secrets. Apunta a backend/develop porque el E2E usa el
+          # admin semilla que el backend crea al arrancar (SEED_ADMIN_*).
           # Actualizarlo a mano (a backend/develop) cuando el frontend dependa
           # de cambios nuevos del backend, verificando que el E2E siga verde.
-          ref: e99fbb7bd1957f14dfc309ff7d50e5d1858a7930
+          ref: e8dbc69cae33c59a312927348a976547fe9afd32
           path: backend
 
       - name: Install backend deps
