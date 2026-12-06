@@ -85,11 +85,18 @@ jobs:
       URL_BACKEND: http://localhost:3000
       URL_WEBHOOK_MP: https://myracing-backend-preview.up.railway.app/api/payment/wh-mp
       # Admin semilla: el backend lo crea al arrancar y Playwright lo usa para
-      # loguearse (el registro público ya no crea admins). Password por secret
-      # (Sonar S7636).
+      # loguearse (el registro público ya no crea admins). La password se
+      # genera en el primer step y se exporta vía GITHUB_ENV.
       SEED_ADMIN_EMAIL: admin@test.com
-      SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
     steps:
+      - name: Generate seed admin password (ephemeral)
+        # La DB del E2E es efímera: alcanza con una password aleatoria por corrida,
+        # enmascarada en los logs; sin secret que mantener ni literal en el repo.
+        run: |
+          SEED_ADMIN_PASSWORD="$(openssl rand -hex 16)"
+          echo "::add-mask::$SEED_ADMIN_PASSWORD"
+          echo "SEED_ADMIN_PASSWORD=$SEED_ADMIN_PASSWORD" >> "$GITHUB_ENV"
+
       - name: Start MySQL (ephemeral, CI only)
         # Secrets por env (Sonar S7636: nunca expandir secrets en run).
         run: |
