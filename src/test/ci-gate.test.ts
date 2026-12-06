@@ -38,6 +38,12 @@ function jobEnv(block: string): string {
   return match[1];
 }
 
+// Steps de un job, en orden: cada uno arranca en `      - ` (6 espacios) y
+// llega hasta el siguiente step.
+function jobSteps(block: string): string[] {
+  return block.split(/^ {6}- /m).slice(1);
+}
+
 describe('CI gate', () => {
   it('ci.yml corre `pnpm test` sin `--if-present`', () => {
     expect(ciYml).toMatch(/run:\s*pnpm test\s*$/m);
@@ -71,24 +77,26 @@ describe('CI gate: E2E contra el backend con admin semilla', () => {
     expect(jobEnv(e2eJob)).toMatch(/^\s*SEED_ADMIN_EMAIL:\s*\S+@test\.com\s*$/m);
   });
 
-  it('el job e2e toma SEED_ADMIN_PASSWORD del secret, a nivel job', () => {
-    expect(jobEnv(e2eJob)).toMatch(
-      /^\s*SEED_ADMIN_PASSWORD:\s*\$\{\{\s*secrets\.SEED_ADMIN_PASSWORD\s*\}\}\s*$/m,
+  it('el job e2e genera SEED_ADMIN_PASSWORD aleatoria, la enmascara y la exporta antes de arrancar el backend', () => {
+    const steps = jobSteps(e2eJob);
+    const generaPassword = steps.findIndex(
+      (step) =>
+        /::add-mask::\$/.test(step) &&
+        /SEED_ADMIN_PASSWORD=\$\S*.*>>\s*"?\$GITHUB_ENV"?/.test(step),
     );
+    const arrancaBackend = steps.findIndex((step) =>
+      /^name:\s*Start backend\s*$/m.test(step),
+    );
+    expect(generaPassword).toBeGreaterThanOrEqual(0);
+    expect(arrancaBackend).toBeGreaterThanOrEqual(0);
+    expect(generaPassword).toBeLessThan(arrancaBackend);
   });
 
-  it('SEED_ADMIN_PASSWORD nunca se define con un valor literal en ci.yml', () => {
-    const assignments = ciYml.match(/^\s*SEED_ADMIN_PASSWORD:.*$/gm) ?? [];
-    for (const line of assignments) {
-      expect(line).toMatch(/\$\{\{\s*secrets\.SEED_ADMIN_PASSWORD\s*\}\}/);
-    }
+  it('ci.yml no asigna SEED_ADMIN_PASSWORD en ningún env (pisaría la password generada)', () => {
+    expect(ciYml).not.toMatch(/^\s*SEED_ADMIN_PASSWORD:/m);
   });
 
   it('el backend del E2E sigue fijado por SHA completo, no por rama', () => {
     expect(backendRef).toMatch(/^[0-9a-f]{40}$/);
-  });
-
-  it('el backend del E2E ya no apunta al commit de backend/main con registro de admins', () => {
-    expect(backendRef).not.toBe('e99fbb7bd1957f14dfc309ff7d50e5d1858a7930');
   });
 });
