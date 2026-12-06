@@ -1,22 +1,27 @@
-// src/features/CircuitAdmin/pages/CircuitAdmin.tsx
-
 import { lazy, Suspense } from 'react';
-import { Circuit } from '../../../types/entities';
-import { useEntityCRUD } from '../../../hooks/useEntityCRUD.ts';
-
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import Divider from '@mui/material/Divider';
-import { StatusChip } from '../../../components/ui/StatusChip';
 import MuiTable from '@mui/material/Table';
 import MuiTableBody from '@mui/material/TableBody';
 import MuiTableCell from '@mui/material/TableCell';
 import MuiTableContainer from '@mui/material/TableContainer';
 import MuiTableHead from '@mui/material/TableHead';
 import MuiTableRow from '@mui/material/TableRow';
+import { RiAddLine } from '@remixicon/react';
+import { Circuit } from '../../../types/entities';
+import { useEntityCRUD } from '../../../hooks/useEntityCRUD.ts';
 import { useScrollToElement } from '../../../hooks/useScrollToElement.ts';
+import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell';
+import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
+import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
+import { AdminEmptyState } from '../../AdminDashboard/components/AdminEmptyState';
+import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
+import { AdminPagination } from '../../AdminDashboard/components/AdminPagination';
+import { useAdminPagination } from '../../AdminDashboard/hooks/useAdminPagination';
+import {
+  ADMIN_TABLE_CONTAINER_CLASS,
+  ADMIN_TABLE_HEAD_CELL_CLASS,
+} from '../../AdminDashboard/components/adminTableStyles';
 import { CircuitRow } from '../components/CircuitRow.tsx';
-import Spinner from '../../../components/Spinner.tsx';
 
 const EntityForm = lazy(() => import('../../../components/forms/EntityForm'));
 
@@ -33,85 +38,92 @@ export default function CircuitAdmin() {
   } = useEntityCRUD(Circuit);
 
   const formContainerRef = useScrollToElement<HTMLDivElement>(editing);
+  const {
+    page,
+    setPage,
+    totalPages,
+    paginatedItems,
+    startIndex,
+    endIndex,
+    totalItems,
+  } = useAdminPagination(list);
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <Spinner>Cargando circuitos...</Spinner>
-      </div>
-    );
+    return <AdminLoadingState message="Cargando circuitos..." />;
   }
 
   return (
-    <Card variant="glass" className="p-6 text-gray-200">
-      <div
-        className="
-        flex flex-col sm:flex-row    
-        justify-between 
-        items-start sm:items-center  
-        mb-6                         
-        gap-4 sm:gap-0               
-      "
-      >
-        <div className="flex items-center gap-4">
-          <h2 className="text-xl font-semibold">Circuito</h2>
-          <StatusChip statusVariant="neutral" label={`Total: ${list.length}`} />
-        </div>
-        <Button
-          variant="contained"
-          onClick={handleNewCircuit}
-          className="w-full sm:w-auto"
-        >
-          + Nuevo Circuito
-        </Button>
-      </div>
+    <AdminPanelShell className="space-y-6">
+      <AdminSectionHeader
+        title="Circuitos"
+        count={list.length}
+        countLabel="registrados"
+        action={
+          <Button
+            variant="contained"
+            startIcon={<RiAddLine size={16} />}
+            onClick={handleNewCircuit}
+          >
+            Nuevo Circuito
+          </Button>
+        }
+      />
 
       <div ref={formContainerRef}>
         {(isCreating || editing) && (
-          <div className="mb-6">
-            <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
-              <h3 className="text-lg font-semibold mb-4 text-orange-400">
-                {isCreating
-                  ? 'Crear Nuevo Circuito'
-                  : `Editar Circuito: ${editing?.denomination}`}
-              </h3>
-              <Suspense
-                fallback={
-                  <div className="text-center p-4">Cargando formulario...</div>
-                }
-              >
-                <EntityForm
-                  key={editing?.id ?? 'new'}
-                  kind="circuit"
-                  initial={editing!}
-                  onSave={handleSave}
-                  onCancel={handleCancel}
-                />
-              </Suspense>
-            </div>
-            <Divider className="my-6" />
-          </div>
+          <AdminFormBox
+            title={
+              isCreating
+                ? 'Crear Nuevo Circuito'
+                : `Editar Circuito: ${editing?.denomination}`
+            }
+          >
+            <Suspense
+              fallback={
+                <div className="p-4 text-center text-sm text-[#DAD2C8]/60">
+                  Cargando formulario...
+                </div>
+              }
+            >
+              <EntityForm
+                key={editing?.id ?? 'new'}
+                kind="circuit"
+                initial={editing!}
+                onSave={handleSave}
+                onCancel={handleCancel}
+              />
+            </Suspense>
+          </AdminFormBox>
         )}
       </div>
 
       {list.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
-          No hay circuitos para mostrar
-        </div>
+        <AdminEmptyState message="No hay circuitos para mostrar" />
       ) : (
-        <MuiTableContainer>
+        <MuiTableContainer className={ADMIN_TABLE_CONTAINER_CLASS}>
           <MuiTable>
             <MuiTableHead>
               <MuiTableRow>
-                <MuiTableCell>Denominación</MuiTableCell>
-                <MuiTableCell>Abreviatura</MuiTableCell>
-                <MuiTableCell>Descripción</MuiTableCell>
-                <MuiTableCell align="right">Acciones</MuiTableCell>
+                <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                  Denominación
+                </MuiTableCell>
+                <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                  Abreviatura
+                </MuiTableCell>
+                <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                  Descripción
+                </MuiTableCell>
+                <MuiTableCell
+                  align="right"
+                  className={ADMIN_TABLE_HEAD_CELL_CLASS}
+                >
+                  Acciones
+                </MuiTableCell>
               </MuiTableRow>
             </MuiTableHead>
 
             <MuiTableBody>
-              {list.map((circuit) => (
+              {paginatedItems.map((circuit) => (
                 <CircuitRow
                   key={circuit.id}
                   circuit={circuit}
@@ -125,6 +137,15 @@ export default function CircuitAdmin() {
           </MuiTable>
         </MuiTableContainer>
       )}
-    </Card>
+
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        startIndex={startIndex}
+        endIndex={endIndex}
+        onPageChange={setPage}
+      />
+    </AdminPanelShell>
   );
 }

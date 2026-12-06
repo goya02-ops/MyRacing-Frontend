@@ -1,25 +1,27 @@
 import Button from '@mui/material/Button';
-import { StatusChip } from '../../../components/ui/StatusChip';
+import { RiAddLine } from '@remixicon/react';
+import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
 
 interface AdminHeaderProps {
-  listLength: number;
-  onNew: () => void;
+  readonly listLength: number;
+  readonly onNew: () => void;
 }
 
-export function AdminHeader({ listLength, onNew }: AdminHeaderProps) {
+export function AdminHeader({ listLength, onNew }: Readonly<AdminHeaderProps>) {
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
-      <div className="flex items-center gap-4">
-        <h2 className="text-xl font-semibold">Simuladores</h2>
-        <StatusChip statusVariant="neutral" label={`Total: ${listLength}`} />
-      </div>
-      <Button
-        variant="contained"
-        onClick={onNew}
-        className="w-full sm:w-auto"
-      >
-        + Nuevo Simulador
-      </Button>
-    </div>
+    <AdminSectionHeader
+      title="Simuladores"
+      count={listLength}
+      countLabel="registrados"
+      action={
+        <Button
+          variant="contained"
+          startIcon={<RiAddLine size={16} />}
+          onClick={onNew}
+        >
+          Nuevo Simulador
+        </Button>
+      }
+    />
   );
 }

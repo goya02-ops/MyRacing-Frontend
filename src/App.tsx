@@ -69,6 +69,10 @@ function AppContent() {
     location.pathname === '/my-profile' ||
     location.pathname === '/membership-payment';
 
+  const isAdminRoute =
+    location.pathname === '/admin-dashboard' ||
+    location.pathname === '/user-admin';
+
   useEffect(() => {
     setAuthFailureHandler(() => {
       navigate('/login');
@@ -76,8 +80,12 @@ function AppContent() {
   }, [navigate]);
 
   return (
-    <div className="bg-[#050608] min-h-screen relative isolate">
-      <DecorativeBackground />
+    <div
+      className={`${
+        isAdminRoute ? 'bg-black' : 'bg-[#050608]'
+      } min-h-screen relative isolate`}
+    >
+      {!isAdminRoute && <DecorativeBackground />}
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar overlay={isFullBleed} />
 

@@ -1,9 +1,11 @@
-import { lazy, Suspense } from 'react'; 
-import { useMembershipAdmin } from '../hooks/useMembershipAdmin';
+import { lazy, Suspense } from 'react';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import Divider from '@mui/material/Divider';
-
+import { RiAddLine, RiHistoryLine } from '@remixicon/react';
+import { useMembershipAdmin } from '../hooks/useMembershipAdmin';
+import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell';
+import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
+import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
+import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
 
 const MembershipForm = lazy(() => import('../components/MembershipForm'));
 const MembershipHistory = lazy(() => import('../components/MembershipHistory'));
@@ -22,53 +24,51 @@ export default function MembershipAdmin() {
   } = useMembershipAdmin();
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center py-20 text-gray-400">
-        Cargando membresías...
-      </div>
-    );
+    return <AdminLoadingState message="Cargando membresías..." />;
   }
 
   return (
-    <Card variant="glass" className="p-6 text-gray-200">
-     
-      {/* 3.1 BOTONES DE CONTROL */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-        <h2 className="text-xl font-semibold">Administrar Membresías</h2>
-        <div className="flex gap-2">
-          
-          {/* Botón para ver historial */}
-          <Button
-            onClick={handleToggleHistory}
-            variant={showHistory ? 'contained' : 'text'}
-          >
-            {showHistory ? 'Ocultar Historial' : 'Ver Historial'}
-          </Button>
-          
-          {/* Botón para abrir/cerrar el formulario */}
-          <Button
-            onClick={handleToggleForm}
-            variant={editing ? 'outlined' : 'contained'}
-          >
-            {editing ? 'Cancelar Nuevo Valor' : '+ Nuevo Valor'}
-          </Button>
-       
-        </div>
-      </div>
+    <AdminPanelShell className="space-y-6">
+      <AdminSectionHeader
+        title="Membresías"
+        count={memberships.length}
+        countLabel="registros"
+        action={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              size="small"
+              startIcon={<RiHistoryLine size={16} />}
+              onClick={handleToggleHistory}
+              variant={showHistory ? 'contained' : 'outlined'}
+            >
+              {showHistory ? 'Ocultar Historial' : 'Ver Historial'}
+            </Button>
 
-      {/* 3.2 VALOR ACTUAL */}
-      <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
-        <span className="text-sm font-medium text-[#DAD2C8]">Valor Actual</span>
+            <Button
+              startIcon={!editing ? <RiAddLine size={16} /> : undefined}
+              onClick={handleToggleForm}
+              variant={editing ? 'outlined' : 'contained'}
+            >
+              {editing ? 'Cancelar Nuevo Valor' : 'Nuevo Valor'}
+            </Button>
+          </div>
+        }
+      />
+
+      <AdminFormBox>
+        <p className="font-poppins text-[11px] font-semibold uppercase tracking-[0.14em] text-[#DAD2C8]/60">
+          Valor Actual de Membresía
+        </p>
         {!currentMembership ? (
-          <p className="text-gray-400 mt-2">
+          <p className="mt-2 font-poppins text-sm text-[#DAD2C8]/65">
             Aún no se cargó ninguna membresía
           </p>
         ) : (
-          <>
-            <p className="text-3xl font-semibold text-orange-400 mt-1">
+          <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <p className="font-poppins text-3xl font-semibold tracking-tight text-[#F6BB20]">
               ${currentMembership.price}
             </p>
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="font-poppins text-xs text-[#DAD2C8]/60">
               Vigente desde:{' '}
               {new Date(currentMembership.dateFrom).toLocaleString('es-AR', {
                 day: '2-digit',
@@ -79,44 +79,48 @@ export default function MembershipAdmin() {
               })}{' '}
               hs
             </p>
-          </>
+          </div>
         )}
-      </div>
+      </AdminFormBox>
 
-      {/* 3.3 HISTORIAL DE VALORES (Carga dinámica) */}
-      {showHistory && (
-        <Suspense
-          fallback={
-            <div className="text-center p-4">Cargando historial...</div>
-          }
-        >
-          <Divider className="my-6" />
-          <h3 className="text-lg font-semibold mb-4">Historial de Valores</h3>
-          <MembershipHistory memberships={memberships} />
-        </Suspense>
-      )}
-
-      {/* 3.4 FORMULARIO DE NUEVO VALOR (Carga dinámica) */}
       {editing && (
         <Suspense
           fallback={
-            <div className="text-center p-4">Cargando formulario...</div>
+            <div className="p-4 text-center text-sm text-[#DAD2C8]/60">
+              Cargando formulario...
+            </div>
           }
         >
-          <Divider className="my-6" />
-          <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
-            <h3 className="text-lg font-semibold mb-4 text-orange-400">
-              Establecer Nuevo Valor
-            </h3>
+          <AdminFormBox
+            title="Establecer Nuevo Valor"
+            className="border-[#F6BB20]/30"
+          >
             <MembershipForm
               key={editing?.id ?? 'new'}
               initial={editing}
               onCancel={handleCancel}
               onSave={handleSave}
             />
+          </AdminFormBox>
+        </Suspense>
+      )}
+
+      {showHistory && (
+        <Suspense
+          fallback={
+            <div className="p-4 text-center text-sm text-[#DAD2C8]/60">
+              Cargando historial...
+            </div>
+          }
+        >
+          <div className="space-y-3 border-t border-white/[0.08] pt-5">
+            <h3 className="font-poppins text-base font-semibold text-white">
+              Historial de Valores
+            </h3>
+            <MembershipHistory memberships={memberships} />
           </div>
         </Suspense>
       )}
-    </Card>
+    </AdminPanelShell>
   );
 }

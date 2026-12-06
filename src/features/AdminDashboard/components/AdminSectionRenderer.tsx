@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import type { AdminSection } from '../hooks/useAdminSection';
+import { AdminLoadingState } from './AdminLoadingState';
 
 const CategoryAdmin = lazy(
   () => import('../../CategoryAdmin/pages/CategoryAdmin')
@@ -21,53 +22,44 @@ const UserRacesAdmin = lazy(
   () => import('../../UserRacesAdmin/pages/UserRacesAdmin')
 );
 
-type Props = {
-  section: AdminSection;
+interface AdminSectionRendererProps {
+  readonly section: AdminSection;
+}
+
+const SECTION_COMPONENTS: Record<AdminSection, () => ReactNode> = {
+  categories: () => <CategoryAdmin />,
+  circuits: () => <CircuitAdmin />,
+  combinations: () => <CombinationAdmin />,
+  memberships: () => <MembershipAdmin />,
+  simulators: () => <SimulatorAdmin />,
+  users: () => <UserAdmin />,
+  races: () => <UserRacesAdmin />,
 };
 
-export default function AdminSectionRenderer({ section }: Props) {
-  const getComponent = () => {
-    switch (section) {
-      case 'categories':
-        return <CategoryAdmin />;
-      case 'circuits':
-        return <CircuitAdmin />;
-      case 'combinations':
-        return <CombinationAdmin />;
-      case 'memberships':
-        return <MembershipAdmin />;
-      case 'simulators':
-        return <SimulatorAdmin />;
-      case 'users':
-        return <UserAdmin />;
-      case 'races':
-        return <UserRacesAdmin />;
-      default:
-        return <div>Sección no encontrada</div>;
-    }
-  };
+const SECTION_NAMES: Record<AdminSection, string> = {
+  categories: 'Categorías',
+  circuits: 'Circuitos',
+  combinations: 'Combinaciones',
+  memberships: 'Membresías',
+  simulators: 'Simuladores',
+  users: 'Usuarios',
+  races: 'Carreras por Usuario',
+};
 
-  const sectionNames: Record<AdminSection, string> = {
-    categories: 'Categorías',
-    circuits: 'Circuitos',
-    combinations: 'Combinaciones',
-    memberships: 'Membresías',
-    simulators: 'Simuladores',
-    users: 'Usuarios',
-    races: 'Carreras por Usuario',
-  };
+export default function AdminSectionRenderer({
+  section,
+}: Readonly<AdminSectionRendererProps>) {
+  const renderSection = SECTION_COMPONENTS[section];
 
   return (
     <Suspense
       fallback={
-        <div className="flex justify-center items-center py-20">
-          <p className="text-gray-400">
-            Cargando sección de {sectionNames[section]}...
-          </p>
-        </div>
+        <AdminLoadingState
+          message={`Cargando sección de ${SECTION_NAMES[section]}...`}
+        />
       }
     >
-      {getComponent()}
+      {renderSection ? renderSection() : <div>Sección no encontrada</div>}
     </Suspense>
   );
 }

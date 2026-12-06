@@ -1,28 +1,30 @@
 import Button from '@mui/material/Button';
+import { RiAddLine } from '@remixicon/react';
 
 interface VersionHeaderProps {
-  title: string;
-  simulatorName: string;
-  onNewVersion: () => void;
+  readonly title: string;
+  readonly simulatorName: string;
+  readonly onNewVersion: () => void;
 }
 
 export function VersionHeader({
   title,
   simulatorName,
   onNewVersion,
-}: VersionHeaderProps) {
+}: Readonly<VersionHeaderProps>) {
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4 sm:gap-0">
-      <h3 className="text-lg font-semibold">
+    <div className="flex flex-col gap-3 border-b border-white/[0.08] pb-3 sm:flex-row sm:items-center sm:justify-between">
+      <h3 className="font-poppins text-base font-semibold text-white">
         Versiones de {title} para{' '}
-        <span className="text-orange-400">{simulatorName}</span>
+        <span className="text-[#F6BB20]">{simulatorName}</span>
       </h3>
       <Button
+        size="small"
         variant="contained"
+        startIcon={<RiAddLine size={15} />}
         onClick={onNewVersion}
-        className="w-full sm:w-auto"
       >
-        + Nueva Versión
+        Nueva Versión
       </Button>
     </div>
   );

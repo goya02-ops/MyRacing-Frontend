@@ -2,17 +2,19 @@ import { AppSelect } from '../../../components/ui/AppSelect';
 import { AppTextField } from '../../../components/ui/AppTextField';
 import { useCombinationAdminContext } from '../../../context/CombinationAdminContext.tsx';
 import { COMBINATION_USER_TYPE_OPTIONS } from '../../../utils/combination/userType.ts';
-
+import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
 import type {
   CombinationFilterLogic,
   UserTypeFilter,
 } from '../hooks/useCombinationFilters';
 
 interface FilterPanelProps {
-  filters: CombinationFilterLogic;
+  readonly filters: CombinationFilterLogic;
 }
 
-export default function CombinationFilterPanel({ filters }: FilterPanelProps) {
+export default function CombinationFilterPanel({
+  filters,
+}: Readonly<FilterPanelProps>) {
   const { simulators, categories, circuits } = useCombinationAdminContext();
 
   const {
@@ -31,7 +33,7 @@ export default function CombinationFilterPanel({ filters }: FilterPanelProps) {
   } = filters;
 
   return (
-    <div className="mb-6 space-y-4 rounded-lg border border-gray-700 bg-gray-900/50 p-4">
+    <AdminFormBox className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <AppSelect
           label="Simulador"
@@ -100,6 +102,6 @@ export default function CombinationFilterPanel({ filters }: FilterPanelProps) {
           slotProps={{ inputLabel: { shrink: true } }}
         />
       </div>
-    </div>
+    </AdminFormBox>
   );
 }

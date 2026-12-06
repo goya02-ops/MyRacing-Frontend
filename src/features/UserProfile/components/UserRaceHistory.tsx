@@ -102,7 +102,7 @@ export const UserRaceHistory: React.FC<UserRaceHistoryProps> = ({
     <section
       aria-label="Historial de carreras"
       onKeyDown={handleKeyDown}
-      className="rounded-2xl border border-white/15 bg-black/45 backdrop-blur-md p-6 sm:p-7 shadow-2xl flex flex-col justify-between"
+      className="rounded-2xl border border-white/15 bg-[#080A0F]/85 backdrop-blur-md p-6 sm:p-7 shadow-2xl flex flex-col justify-between"
     >
       <div>
         <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white leading-[0.95]">

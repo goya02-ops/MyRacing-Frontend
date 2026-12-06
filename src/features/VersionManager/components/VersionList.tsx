@@ -1,5 +1,4 @@
 import Button from '@mui/material/Button';
-import { StatusChip } from '../../../components/ui/StatusChip';
 import MuiTable from '@mui/material/Table';
 import MuiTableBody from '@mui/material/TableBody';
 import MuiTableCell from '@mui/material/TableCell';
@@ -7,14 +6,22 @@ import MuiTableContainer from '@mui/material/TableContainer';
 import MuiTableHead from '@mui/material/TableHead';
 import MuiTableRow from '@mui/material/TableRow';
 import { CategoryVersion, CircuitVersion } from '../../../types/entities';
+import { StatusChip } from '../../../components/ui/StatusChip';
+import { AdminEmptyState } from '../../AdminDashboard/components/AdminEmptyState';
+import {
+  ADMIN_TABLE_BODY_ROW_CLASS,
+  ADMIN_TABLE_CELL_CLASS,
+  ADMIN_TABLE_CONTAINER_CLASS,
+  ADMIN_TABLE_HEAD_CELL_CLASS,
+} from '../../AdminDashboard/components/adminTableStyles';
 
 interface VersionListProps {
-  isCategory: boolean;
-  versions: (CategoryVersion | CircuitVersion)[];
-  editingVersion: CategoryVersion | CircuitVersion | null;
-  isCreatingVersion: boolean;
-  handleEditVersion: (version: CategoryVersion | CircuitVersion) => void;
-  handleCancelVersion: () => void;
+  readonly isCategory: boolean;
+  readonly versions: (CategoryVersion | CircuitVersion)[];
+  readonly editingVersion: CategoryVersion | CircuitVersion | null;
+  readonly isCreatingVersion: boolean;
+  readonly handleEditVersion: (version: CategoryVersion | CircuitVersion) => void;
+  readonly handleCancelVersion: () => void;
 }
 
 export function VersionList({
@@ -24,53 +31,77 @@ export function VersionList({
   isCreatingVersion,
   handleEditVersion,
   handleCancelVersion,
-}: VersionListProps) {
+}: Readonly<VersionListProps>) {
+  if (versions.length === 0) {
+    return (
+      <AdminEmptyState message="No hay versiones registradas para este simulador" />
+    );
+  }
+
   return (
-    <MuiTableContainer>
-      <MuiTable>
+    <MuiTableContainer className={ADMIN_TABLE_CONTAINER_CLASS}>
+      <MuiTable size="small">
         <MuiTableHead>
           <MuiTableRow>
-            <MuiTableCell>Denominación</MuiTableCell>
-            <MuiTableCell>Estado</MuiTableCell>
-            <MuiTableCell align="right">Acciones</MuiTableCell>
+            <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+              Denominación
+            </MuiTableCell>
+            <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+              Estado
+            </MuiTableCell>
+            <MuiTableCell
+              align="right"
+              className={ADMIN_TABLE_HEAD_CELL_CLASS}
+            >
+              Acciones
+            </MuiTableCell>
           </MuiTableRow>
         </MuiTableHead>
         <MuiTableBody>
-          {versions.map((v: any) => (
-            <MuiTableRow key={v.id}>
-              <MuiTableCell className="font-medium">
-                {(isCategory
-                  ? v.category?.denomination
-                  : v.circuit?.denomination) || 'N/A'}
-              </MuiTableCell>
-              <MuiTableCell>
-                <StatusChip
-                  statusVariant={v.status === 'Activo' ? 'success' : 'error'}
-                  label={v.status}
-                />
-              </MuiTableCell>
-              <MuiTableCell align="right">
-                <Button
-                  variant={
-                    editingVersion?.id === v.id && !isCreatingVersion
-                      ? 'contained'
-                      : 'text'
-                  }
-                  onClick={() =>
-                    editingVersion?.id === v.id && !isCreatingVersion
-                      ? handleCancelVersion()
-                      : handleEditVersion(v)
-                  }
-                >
-                  {editingVersion?.id === v.id && !isCreatingVersion
-                    ? 'Cancelar'
-                    : 'Editar'}
-                </Button>
-              </MuiTableCell>
-            </MuiTableRow>
-          ))}
+          {versions.map((v) => {
+            const denomination = isCategory
+              ? (v as CategoryVersion).category?.denomination
+              : (v as CircuitVersion).circuit?.denomination;
+            const isEditingThis =
+              editingVersion?.id === v.id && !isCreatingVersion;
+
+            return (
+              <MuiTableRow key={v.id} className={ADMIN_TABLE_BODY_ROW_CLASS}>
+                <TableCellContent>{denomination || 'N/A'}</TableCellContent>
+                <MuiTableCell className={ADMIN_TABLE_CELL_CLASS}>
+                  <StatusChip
+                    statusVariant={v.status === 'Activo' ? 'success' : 'error'}
+                    label={v.status}
+                  />
+                </MuiTableCell>
+                <MuiTableCell align="right" className={ADMIN_TABLE_CELL_CLASS}>
+                  <Button
+                    size="small"
+                    variant={isEditingThis ? 'contained' : 'text'}
+                    onClick={() =>
+                      isEditingThis
+                        ? handleCancelVersion()
+                        : handleEditVersion(v)
+                    }
+                  >
+                    {isEditingThis ? 'Cancelar' : 'Editar'}
+                  </Button>
+                </MuiTableCell>
+              </MuiTableRow>
+            );
+          })}
         </MuiTableBody>
       </MuiTable>
     </MuiTableContainer>
+  );
+}
+
+function TableCellContent({
+  children,
+}: Readonly<{ children: string }>) {
+  return (
+    <MuiTableCell className={`${ADMIN_TABLE_CELL_CLASS} !font-medium !text-white`}>
+      {children}
+    </MuiTableCell>
   );
 }

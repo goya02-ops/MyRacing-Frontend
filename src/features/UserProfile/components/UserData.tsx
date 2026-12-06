@@ -39,7 +39,7 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
       : 'border-white/20 bg-white/10 text-[#DAD2C8]';
 
   return (
-    <section className="rounded-2xl border border-white/15 bg-black/45 backdrop-blur-md p-6 sm:p-7 shadow-2xl">
+    <section className="rounded-2xl border border-white/15 bg-[#080A0F]/85 backdrop-blur-md p-6 sm:p-7 shadow-2xl">
       <div className="flex items-start justify-between gap-3 mb-5">
         <h1 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white leading-none">
           Datos Personales

@@ -2,7 +2,12 @@ import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
-import { RiCheckLine, RiCloseLine } from '@remixicon/react';
+import {
+  RiCheckLine,
+  RiCloseLine,
+  RiFlag2Line,
+  RiVipCrownLine,
+} from '@remixicon/react';
 import type { Membership } from '../../../types/entities.ts';
 
 interface PlanFeature {
@@ -40,26 +45,26 @@ function FeatureList({
   accentColor,
 }: Readonly<{ features: readonly PlanFeature[]; accentColor: string }>) {
   return (
-    <ul className="space-y-3 font-poppins text-sm">
+    <ul className="space-y-2.5 font-poppins text-[13px]">
       {features.map((item) => (
         <li key={item.label} className="flex items-start gap-2.5">
           {item.included ? (
             <RiCheckLine
-              size={18}
+              size={16}
               className="shrink-0 mt-0.5"
               style={{ color: accentColor }}
               aria-hidden="true"
             />
           ) : (
             <RiCloseLine
-              size={18}
-              className="shrink-0 mt-0.5 text-white/30"
+              size={16}
+              className="shrink-0 mt-0.5 text-white/25"
               aria-hidden="true"
             />
           )}
           <span
             className={
-              item.included ? 'text-[#DAD2C8]' : 'text-white/35 line-through'
+              item.included ? 'text-[#DAD2C8]' : 'text-white/30 line-through'
             }
           >
             {item.label}
@@ -84,21 +89,21 @@ export function PlanCards({
 
   const renderPremiumPrice = () => {
     if (isLoading) {
-      return <Skeleton variant="text" width={140} height={52} />;
+      return <Skeleton variant="text" width={110} height={44} />;
     }
     if (isError || !membership) {
       return (
-        <span className="font-poppins text-xl font-semibold text-red-400">
+        <span className="font-poppins text-lg font-semibold text-red-400">
           No disponible
         </span>
       );
     }
     return (
-      <div className="flex items-baseline gap-2">
-        <span className="font-montserrat text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+      <div className="flex items-baseline gap-1.5">
+        <span className="font-poppins text-3xl sm:text-4xl font-bold text-white tracking-tight tabular-nums">
           ${membership.price}
         </span>
-        <span className="font-poppins text-sm text-[#DAD2C8]/70">
+        <span className="font-poppins text-xs text-[#DAD2C8]/60">
           / pago único
         </span>
       </div>
@@ -128,16 +133,12 @@ export function PlanCards({
         disabled={isCreatingPreference || isLoading || isError || !hasPublicKey}
         onClick={onUpgrade}
         sx={{
-          py: 1.35,
-          fontWeight: 700,
-          letterSpacing: '0.04em',
+          py: 1.05,
+          fontWeight: 600,
           backgroundColor: '#F6BB20',
           color: '#050608',
-          transition: 'transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease',
           '&:hover': {
             backgroundColor: '#F8CB4C',
-            transform: 'translateY(-1px)',
-            boxShadow: '0 8px 24px rgba(246, 187, 32, 0.28)',
           },
         }}
       >
@@ -147,76 +148,82 @@ export function PlanCards({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
-      <div className="relative flex justify-center select-none pointer-events-none">
-        <h1
-          className="font-montserrat font-black lowercase text-[#F6BB20] tracking-[-0.04em] leading-[0.82] text-[clamp(4.75rem,20vw,10.5rem)]"
-          style={{
-            WebkitMaskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,1) 50%, rgba(0,0,0,0.18) 100%)',
-            maskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,1) 50%, rgba(0,0,0,0.18) 100%)',
-          }}
-        >
-          planes
-        </h1>
-      </div>
-
-      <div className="relative z-10 -mt-5 sm:-mt-9 md:-mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-        <section className="rounded-2xl border border-white/15 bg-[#090B10]/82 backdrop-blur-md p-6 sm:p-8 flex flex-col justify-between shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_36px_rgba(0,0,0,0.45)]">
+    <div className="w-full max-w-[40rem]">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+        <section className="rounded-2xl border border-white/10 bg-[#0B0D12] p-6 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2 mb-5">
-              <h2 className="font-poppins text-lg font-semibold uppercase tracking-wide text-white">
-                GRATIS
-              </h2>
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#DAD2C8]">
+                  <RiFlag2Line size={16} aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="font-poppins text-base font-semibold text-white leading-tight">
+                    Gratis
+                  </h2>
+                  <p className="font-poppins text-[11px] text-[#DAD2C8]/60">
+                    Para carreras comunes
+                  </p>
+                </div>
+              </div>
               {isCommonPlan && (
-                <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-poppins text-[11px] font-medium text-[#DAD2C8]">
+                <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-poppins text-[11px] font-medium text-[#DAD2C8]">
                   Tu plan · Común
                 </span>
               )}
             </div>
 
-            <div className="flex items-baseline gap-2 mb-6">
-              <span className="font-montserrat text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+            <div className="flex items-baseline gap-1.5 mb-5 min-h-[2.75rem]">
+              <span className="font-poppins text-3xl sm:text-4xl font-bold text-white tracking-tight tabular-nums">
                 $0
               </span>
-              <span className="font-poppins text-sm text-[#DAD2C8]/70">
+              <span className="font-poppins text-xs text-[#DAD2C8]/60">
                 / para siempre
               </span>
             </div>
 
-            <div className="border-t border-white/10 pt-5 mb-8">
+            <div className="border-t border-white/10 pt-4 mb-6">
               <FeatureList features={FREE_FEATURES} accentColor="#DAD2C8" />
             </div>
           </div>
 
-          <Button variant="outlined" fullWidth disabled>
+          <Button variant="outlined" fullWidth disabled sx={{ py: 1.05 }}>
             {isCommonPlan ? 'Plan actual' : 'Incluido en Premium'}
           </Button>
         </section>
 
-        <section className="rounded-2xl border border-[#F6BB20]/55 bg-[#0B0D14]/88 backdrop-blur-md p-6 sm:p-8 flex flex-col justify-between shadow-[inset_0_1px_0_rgba(246,187,32,0.28),0_14px_40px_rgba(246,187,32,0.14)]">
+        <section className="rounded-2xl border border-[#F6BB20]/60 bg-[#0B0D12] p-6 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2 mb-5">
-              <h2 className="font-poppins text-lg font-semibold uppercase tracking-wide text-[#F6BB20]">
-                PREMIUM
-              </h2>
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#F6BB20]/30 bg-[#F6BB20]/10 text-[#F6BB20]">
+                  <RiVipCrownLine size={16} aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="font-poppins text-base font-semibold text-[#F6BB20] leading-tight">
+                    Premium
+                  </h2>
+                  <p className="font-poppins text-[11px] text-[#DAD2C8]/60">
+                    Acceso total a torneos
+                  </p>
+                </div>
+              </div>
               <span
                 className={
                   isPremium
-                    ? 'rounded-full border border-[#F6BB20]/50 bg-[#F6BB20]/15 px-3 py-1 font-poppins text-[11px] font-semibold text-[#F6BB20]'
-                    : 'rounded-full bg-[#F6BB20] px-3 py-1 font-poppins text-[11px] font-semibold text-[#050608]'
+                    ? 'rounded-full border border-[#F6BB20]/50 bg-[#F6BB20]/15 px-2.5 py-0.5 font-poppins text-[11px] font-semibold text-[#F6BB20]'
+                    : 'rounded-full bg-[#F6BB20] px-2.5 py-0.5 font-poppins text-[11px] font-semibold text-[#050608]'
                 }
               >
                 {isPremium ? 'Tu plan · Premium' : 'Recomendado'}
               </span>
             </div>
 
-            <div className="mb-6 min-h-[3.25rem] flex items-center">
+            <div className="mb-5 min-h-[2.75rem] flex items-center">
               {renderPremiumPrice()}
             </div>
 
-            <div className="border-t border-white/10 pt-5 mb-8">
+            <div className="border-t border-white/10 pt-4 mb-6">
               <FeatureList features={PREMIUM_FEATURES} accentColor="#F6BB20" />
             </div>
           </div>
@@ -240,7 +247,7 @@ export function PlanCards({
         </Alert>
       )}
 
-      <p className="mt-6 text-center font-poppins text-xs text-[#DAD2C8]/85 drop-shadow-sm">
+      <p className="mt-6 text-center font-poppins text-xs text-[#DAD2C8]/55">
         {isAdmin
           ? 'Las cuentas administradoras no requieren membresía.'
           : 'Pago único procesado de forma segura por Mercado Pago · Activación inmediata'}
