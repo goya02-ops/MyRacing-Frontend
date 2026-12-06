@@ -37,8 +37,12 @@ export default function CombinationAdmin() {
   const {
     list,
     filteredList,
+    total,
     editing,
     loading: loadingCombinations,
+    hasNextPage,
+    isFetchingNextPage,
+    loadMore,
     isCreating,
     filtersVisible,
     setFiltersVisible,
@@ -183,7 +187,7 @@ export default function CombinationAdmin() {
       <AdminPanelShell className="space-y-6">
         <AdminSectionHeader
           title="Combinaciones"
-          subtitle={`Mostrando ${filteredList.length} de ${list.length} combinaciones registradas`}
+          subtitle={`Mostrando ${filteredList.length} de ${total} (${list.length} cargadas)`}
           action={
             <div className="flex flex-wrap items-center gap-2.5">
               <Button
@@ -204,8 +208,28 @@ export default function CombinationAdmin() {
             </div>
           }
         />
+                onClick={() => setFiltersVisible((prev) => !prev)}
+              >
+                {filtersVisible ? 'Ocultar Filtros' : 'Mostrar Filtros'}
+              </Button>
+              <Button
+                variant="contained"
+                startIcon={<RiAddLine size={16} />}
+                onClick={handleNewCombination}
+              >
+                Nueva Combinación
+              </Button>
+            </div>
+          }
+        />
 
         {filtersVisible && <CombinationFilterPanel filters={filters} />}
+        {filtersVisible && hasNextPage && (
+          <p className="font-poppins text-xs text-[#DAD2C8]/55">
+            Los filtros se aplican a las combinaciones cargadas. Usá &quot;Cargar
+            más&quot; para traer el resto.
+          </p>
+        )}
 
         <div ref={formContainerRef}>
           {isCreating && editing && (
@@ -224,6 +248,19 @@ export default function CombinationAdmin() {
         </div>
 
         {renderTableContent()}
+
+        {hasNextPage && (
+          <div className="flex justify-center pt-2">
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={loadMore}
+              disabled={isFetchingNextPage}
+            >
+              {isFetchingNextPage ? 'Cargando...' : 'Cargar más'}
+            </Button>
+          </div>
+        )}
       </AdminPanelShell>
     </CombinationAdminProvider>
   );

@@ -21,7 +21,14 @@ import {
 } from '../../AdminDashboard/components/adminTableStyles';
 
 export default function UserAdmin() {
-  const { list, loading } = useUserAdminData();
+  const {
+    list,
+    loading,
+    total,
+    hasNextPage,
+    isFetchingNextPage,
+    loadMore,
+  } = useUserAdminData();
   const {
     page,
     setPage,
@@ -31,7 +38,6 @@ export default function UserAdmin() {
     endIndex,
     totalItems,
   } = useAdminPagination(list);
-
   if (loading) {
     return <AdminLoadingState message="Cargando usuarios..." />;
   }
@@ -40,8 +46,7 @@ export default function UserAdmin() {
     <AdminPanelShell className="space-y-6">
       <AdminSectionHeader
         title="Usuarios Registrados"
-        count={list.length}
-        countLabel="usuarios"
+        subtitle={`Mostrando ${list.length} · Total: ${total}`}
       />
 
       {list.length === 0 ? (
@@ -108,6 +113,19 @@ export default function UserAdmin() {
         endIndex={endIndex}
         onPageChange={setPage}
       />
+
+      {hasNextPage && (
+        <div className="flex justify-center pt-2">
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={loadMore}
+            disabled={isFetchingNextPage}
+          >
+            {isFetchingNextPage ? 'Cargando...' : 'Cargar más'}
+          </Button>
+        </div>
+      )}
     </AdminPanelShell>
   );
 }
