@@ -83,7 +83,15 @@ async function mockRacesForCombination(page: Page) {
 
 async function mockRegister(page: Page, status: number) {
   await page.route('**/race-users**', (route) => {
-    if (route.request().method() !== 'POST') {
+    const req = route.request();
+    if (req.method() === 'GET' && req.url().includes('/my-races')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: [] }),
+      });
+    }
+    if (req.method() !== 'POST') {
       return route.fallback();
     }
     return route.fulfill({
@@ -127,7 +135,7 @@ test.describe('inscripción a carrera', () => {
     expect(request.postDataJSON()).toEqual({ userId: 1, raceId: race.id });
 
     await expect(
-      page.getByRole('button', { name: 'Inscripto ✅' }).first(),
+      page.getByRole('button', { name: /^inscripto$/i }).first(),
     ).toBeVisible();
 
     // onSuccess invalida la query de carreras -> se vuelve a pedir la lista.

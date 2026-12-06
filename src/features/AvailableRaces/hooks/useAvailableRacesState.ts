@@ -73,7 +73,7 @@ export function useAvailableRacesState() {
   const { data: myRaceUsers = [] } = useQuery({
     queryKey: [QUERY_KEYS.MY_RACES, user?.id],
     queryFn: fetchMyRaceUsers,
-    enabled: Boolean(user?.id),
+    enabled: Boolean(user?.id && selectedCombination?.id),
     staleTime: 60 * 1000,
   });
 
