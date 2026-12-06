@@ -1,7 +1,9 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 
-// Seed del E2E de pago: prepara el mundo antes de probar (admin,
-// membresía, usuarios, sesión) contra el backend REAL que levanta el CI.
+// Seed del E2E de pago: prepara el mundo antes de probar (membresía,
+// usuarios, sesión) contra el backend REAL que levanta el CI.
+// El admin no se registra: el registro público no crea admins, así que se
+// usa el admin semilla que el backend crea al arrancar (SEED_ADMIN_*).
 // Login-first: el backend limita registros (5 req/15min/IP), así que se
 // intenta login PRIMERO y solo si da 401/404 se registra. Emails fijos:
 // los re-runs resuelven todo con login (0 registros). Requiere DB
@@ -12,7 +14,6 @@ export const API_BASE =
 export const TEST_PASSWORD = 'E2e_Test_1234';
 export const MEMBERSHIP_PRICE = 1500;
 
-export const ADMIN_EMAIL = 'fe12_admin@test.com';
 export const APROBADO_EMAIL = 'fe12_aprobado@test.com';
 export const RECHAZADO_EMAIL = 'fe12_rechazado@test.com';
 
@@ -29,9 +30,10 @@ export function sleep(ms: number): Promise<void> {
 export async function tryLogin(
   ctx: APIRequestContext,
   email: string,
+  password: string,
 ): Promise<Session | null> {
   const login = await ctx.post(`${API_BASE}/auth/login`, {
-    data: { emailOrUsername: email, password: TEST_PASSWORD },
+    data: { emailOrUsername: email, password },
   });
   if (login.ok()) {
     const body = await login.json();
@@ -59,7 +61,7 @@ export async function ensureSeedUser(
   ctx: APIRequestContext,
   data: Record<string, string>,
 ): Promise<Session> {
-  const existing = await tryLogin(ctx, data.email);
+  const existing = await tryLogin(ctx, data.email, data.password);
   if (existing) return existing;
   const reg = await ctx.post(`${API_BASE}/auth/register`, { data });
   if (reg.ok()) {
@@ -71,9 +73,8 @@ export async function ensureSeedUser(
     };
   }
   if (reg.status() === 400) {
-    // Carrera entre workers (admin compartido) o usuario ya creado:
-    // existe → login.
-    const retry = await tryLogin(ctx, data.email);
+    // Usuario ya creado (p. ej. por otro worker): existe → login.
+    const retry = await tryLogin(ctx, data.email, data.password);
     if (retry) return retry;
     throw new Error(
       `Seed: register dio 400 pero login posterior no encontró a ${data.email}`,
@@ -82,7 +83,7 @@ export async function ensureSeedUser(
   if (reg.status() === 429) {
     await sleep(60_000);
     try {
-      const retry = await tryLogin(ctx, data.email);
+      const retry = await tryLogin(ctx, data.email, data.password);
       if (retry) return retry;
     } catch (error) {
       throw new Error(
@@ -98,6 +99,27 @@ export async function ensureSeedUser(
   throw new Error(
     `Seed: register falló (${reg.status()}) para ${data.email}: ${await reg.text()}`,
   );
+}
+
+export async function loginSeedAdmin(
+  ctx: APIRequestContext,
+): Promise<Session> {
+  const email = process.env.SEED_ADMIN_EMAIL;
+  const password = process.env.SEED_ADMIN_PASSWORD;
+  if (!email || !password) {
+    throw new Error(
+      'Seed: faltan SEED_ADMIN_EMAIL y/o SEED_ADMIN_PASSWORD (credenciales del ' +
+        'admin semilla que crea el backend al arrancar).',
+    );
+  }
+  const admin = await tryLogin(ctx, email, password);
+  if (!admin) {
+    throw new Error(
+      `Seed: el admin semilla ${email} no pudo loguearse (401/404). Verificar ` +
+        'que el backend arrancó con los mismos SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD.',
+    );
+  }
+  return admin;
 }
 
 export async function ensureMembership(
