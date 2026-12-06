@@ -26,7 +26,7 @@ const membershipBgModules = import.meta.glob<string>(
   '../../../assets/membership/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
   { eager: true, import: 'default' }
 );
-const MEMBERSHIP_BG_URL = Object.values(membershipBgModules)[0] ?? null;
+const MEMBERSHIP_SIDE_IMAGE_URL = Object.values(membershipBgModules)[0] ?? null;
 
 export default function MembershipPage() {
   const navigate = useNavigate();
@@ -122,43 +122,60 @@ export default function MembershipPage() {
     !dismissedCheckout;
 
   return (
-    <div className="relative min-h-screen w-full flex items-center overflow-hidden">
-      {MEMBERSHIP_BG_URL && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0"
-        >
-          <img
-            src={MEMBERSHIP_BG_URL}
-            alt=""
-            className="h-full w-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/15 to-[#050608]/90" />
-        </div>
-      )}
-
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-24 pb-28 sm:pb-24">
+    <div className="min-h-screen w-full flex items-center bg-[#050608] overflow-hidden">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-24 pb-16">
         {showCheckout ? (
-          <CheckoutStep
-            price={membership?.price}
-            initialization={initialization}
-            customization={customization}
-            onSubmit={onSubmit}
-            onError={onError}
-            onReady={onReady}
-            onBack={() => setDismissedCheckout(true)}
-          />
+          <div className="mx-auto max-w-xl">
+            <CheckoutStep
+              price={membership?.price}
+              initialization={initialization}
+              customization={customization}
+              onSubmit={onSubmit}
+              onError={onError}
+              onReady={onReady}
+              onBack={() => setDismissedCheckout(true)}
+            />
+          </div>
         ) : (
-          <PlanCards
-            membership={membership}
-            isLoading={isLoading}
-            isError={isError}
-            isPremium={isPremium}
-            isAdmin={isAdmin}
-            hasPublicKey={Boolean(MP_PUBLIC_KEY)}
-            isCreatingPreference={isCreatingPreference}
-            onUpgrade={handleUpgrade}
-          />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-6 flex flex-col items-center lg:items-start">
+              <h1 className="font-poppins text-3xl sm:text-4xl lg:text-[42px] font-semibold leading-tight tracking-tight text-white text-center lg:text-left mb-4">
+                Elegí entre nuestros planes
+              </h1>
+
+              {MEMBERSHIP_SIDE_IMAGE_URL && (
+                <div
+                  aria-hidden="true"
+                  className="hidden lg:flex w-full items-center justify-center pointer-events-none select-none mt-4"
+                >
+                  <img
+                    src={MEMBERSHIP_SIDE_IMAGE_URL}
+                    alt=""
+                    className="w-[115%] max-w-none -ml-6 object-contain"
+                    style={{
+                      WebkitMaskImage:
+                        'radial-gradient(ellipse 80% 78% at 50% 52%, #000 60%, transparent 100%)',
+                      maskImage:
+                        'radial-gradient(ellipse 80% 78% at 50% 52%, #000 60%, transparent 100%)',
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="lg:col-span-6 flex justify-center lg:justify-end">
+              <PlanCards
+                membership={membership}
+                isLoading={isLoading}
+                isError={isError}
+                isPremium={isPremium}
+                isAdmin={isAdmin}
+                hasPublicKey={Boolean(MP_PUBLIC_KEY)}
+                isCreatingPreference={isCreatingPreference}
+                onUpgrade={handleUpgrade}
+              />
+            </div>
+          </div>
         )}
       </div>
     </div>

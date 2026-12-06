@@ -1,19 +1,17 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useScrollToElement } from '../../../hooks/useScrollToElement';
 import { Simulator } from '../../../types/entities';
-import Card from '@mui/material/Card';
-
 import { useEntityCRUD } from '../../../hooks/useEntityCRUD.ts';
-import { AdminHeader } from '../components/AdminHeader';
-import { SimulatorFormRenderer } from '../components/SimulatorFormRenderer';
-import { SimulatorList } from '../components/SimulatorList';
-
-import Spinner from '../../../components/Spinner.tsx';
 import {
   SimulatorAdminProvider,
   type ActiveManager,
   type ActiveManagerType,
 } from '../../../context/SimulatorAdminContext.tsx';
+import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell';
+import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
+import { AdminHeader } from '../components/AdminHeader';
+import { SimulatorFormRenderer } from '../components/SimulatorFormRenderer';
+import { SimulatorList } from '../components/SimulatorList';
 
 export default function SimulatorAdmin() {
   const [activeManager, setActiveManager] = useState<ActiveManager>({
@@ -77,12 +75,12 @@ export default function SimulatorAdmin() {
   );
 
   if (loadingSimulators) {
-    return <Spinner>Cargando simuladores...</Spinner>;
+    return <AdminLoadingState message="Cargando simuladores..." />;
   }
 
   return (
     <SimulatorAdminProvider value={contextValue}>
-      <Card variant="glass" className="p-6 text-gray-200">
+      <AdminPanelShell className="space-y-6">
         <AdminHeader
           listLength={simulators.length}
           onNew={handleNewSimulator}
@@ -96,7 +94,7 @@ export default function SimulatorAdmin() {
           isSaving={isSaving}
         />
         <SimulatorList />
-      </Card>
+      </AdminPanelShell>
     </SimulatorAdminProvider>
   );
 }

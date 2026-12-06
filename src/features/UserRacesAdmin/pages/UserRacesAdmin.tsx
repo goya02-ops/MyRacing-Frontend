@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import Card from '@mui/material/Card';
 import { useUserRacesPage } from '../hooks/useUserRacesPage';
+import { UserRacesFilterProvider } from '../../../context/UserRacesFilterContext.tsx';
+import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell';
+import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
+import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
 import UserListPanel from '../components/UserListPanel';
 import { RaceResultsPanel } from '../components/RaceResultPanel.tsx';
-import { UserRacesFilterProvider } from '../../../context/UserRacesFilterContext.tsx';
-import Spinner from '../../../components/Spinner.tsx';
 
 export default function UserRacesAdmin() {
   const {
@@ -35,14 +36,18 @@ export default function UserRacesAdmin() {
   );
 
   if (loadingUsers) {
-    return <Spinner>Cargando usuarios...</Spinner>;
+    return <AdminLoadingState message="Cargando usuarios..." />;
   }
 
   return (
-    <Card variant="glass" className="p-6 text-gray-200">
-      <h2 className="text-xl font-semibold mb-6">Carreras por Usuario</h2>
+    <AdminPanelShell className="space-y-6">
+      <AdminSectionHeader
+        title="Carreras por Usuario"
+        count={users.length}
+        countLabel="pilotos"
+      />
 
-      <div className="flex flex-col md:flex-row gap-6">
+      <div className="flex flex-col gap-6 md:flex-row">
         <UserListPanel
           users={users}
           selectedUserId={selectedUserId}
@@ -60,6 +65,6 @@ export default function UserRacesAdmin() {
           />
         </UserRacesFilterProvider>
       </div>
-    </Card>
+    </AdminPanelShell>
   );
 }

@@ -1,12 +1,37 @@
+import MuiTable from '@mui/material/Table';
+import MuiTableBody from '@mui/material/TableBody';
+import MuiTableCell from '@mui/material/TableCell';
+import MuiTableContainer from '@mui/material/TableContainer';
+import MuiTableHead from '@mui/material/TableHead';
+import MuiTableRow from '@mui/material/TableRow';
 import type { Membership } from '../../../types/entities';
 import { StatusChip } from '../../../components/ui/StatusChip';
+import { AdminEmptyState } from '../../AdminDashboard/components/AdminEmptyState';
+import { AdminPagination } from '../../AdminDashboard/components/AdminPagination';
+import { useAdminPagination } from '../../AdminDashboard/hooks/useAdminPagination';
+import {
+  ADMIN_TABLE_BODY_ROW_CLASS,
+  ADMIN_TABLE_CELL_CLASS,
+  ADMIN_TABLE_CONTAINER_CLASS,
+  ADMIN_TABLE_HEAD_CELL_CLASS,
+} from '../../AdminDashboard/components/adminTableStyles';
 
 interface Props {
-  memberships: Membership[];
+  readonly memberships: Membership[];
 }
 
-export default function MembershipHistory({ memberships }: Props) {
-  // Combinamos las funciones de formato
+export default function MembershipHistory({ memberships }: Readonly<Props>) {
+  const reversed = [...memberships].reverse();
+  const {
+    page,
+    setPage,
+    totalPages,
+    paginatedItems,
+    startIndex,
+    endIndex,
+    totalItems,
+  } = useAdminPagination(reversed, { reservedHeight: 530 });
+
   const formatDateTime = (value: Date | string) => {
     const date = new Date(value);
     return date.toLocaleString('es-AR', {
@@ -18,35 +43,52 @@ export default function MembershipHistory({ memberships }: Props) {
     });
   };
 
+  if (memberships.length === 0) {
+    return <AdminEmptyState message="No hay historial de valores" />;
+  }
+
   return (
-  
-    <div className="space-y-2">
-     
-      <div className="hidden md:flex text-sm font-semibold text-gray-400 pb-2 px-4 border-b border-gray-700/50">
-        <div className="w-1/2">📅 Fecha y Hora de Vigencia</div>
-        <div className="w-1/2 text-right">💰 Precio</div>
-      </div>
+    <div className="space-y-4">
+      <MuiTableContainer className={ADMIN_TABLE_CONTAINER_CLASS}>
+        <MuiTable size="small">
+          <MuiTableHead>
+            <MuiTableRow>
+              <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                Fecha y Hora de Vigencia
+              </MuiTableCell>
+              <MuiTableCell
+                align="right"
+                className={ADMIN_TABLE_HEAD_CELL_CLASS}
+              >
+                Precio
+              </MuiTableCell>
+            </MuiTableRow>
+          </MuiTableHead>
+          <MuiTableBody>
+            {paginatedItems.map((m) => (
+              <MuiTableRow key={m.id} className={ADMIN_TABLE_BODY_ROW_CLASS}>
+                <MuiTableCell
+                  className={`${ADMIN_TABLE_CELL_CLASS} !font-medium !text-white`}
+                >
+                  {formatDateTime(m.dateFrom)} hs
+                </MuiTableCell>
+                <MuiTableCell align="right" className={ADMIN_TABLE_CELL_CLASS}>
+                  <StatusChip statusVariant="neutral" label={`$${m.price}`} />
+                </MuiTableCell>
+              </MuiTableRow>
+            ))}
+          </MuiTableBody>
+        </MuiTable>
+      </MuiTableContainer>
 
-     
-      <div className="space-y-2">
-       
-        {[...memberships].reverse().map((m) => (
-          <div
-            key={m.id}
-            className="flex flex-col md:flex-row items-start md:items-center py-4 px-4 hover:bg-gray-900/50 rounded-lg border-b border-gray-700/50"
-          >
-           
-            <div className="w-full md:w-1/2 mb-2 md:mb-0 font-medium">
-              {formatDateTime(m.dateFrom)} hs
-            </div>
-
-           
-            <div className="w-full md:w-1/2 flex justify-start md:justify-end">
-              <StatusChip statusVariant="neutral" label={`$${m.price}`} />
-            </div>
-          </div>
-        ))}
-      </div>
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        startIndex={startIndex}
+        endIndex={endIndex}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

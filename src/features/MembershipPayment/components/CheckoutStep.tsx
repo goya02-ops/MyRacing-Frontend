@@ -1,7 +1,6 @@
 import { Payment } from '@mercadopago/sdk-react';
 import type { ComponentProps } from 'react';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
 import Divider from '@mui/material/Divider';
 import { RiArrowLeftLine } from '@remixicon/react';
 
@@ -45,11 +44,11 @@ export function CheckoutStep({
         )}
       </div>
 
-      <Card variant="glass" className="p-6 text-gray-200 font-poppins">
-        <h1 className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-tight text-white mb-1">
+      <div className="rounded-2xl border border-white/10 bg-[#0B0D12] p-6 text-gray-200 font-poppins">
+        <h1 className="font-poppins text-xl sm:text-2xl font-semibold text-white mb-1">
           Completá tu pago
         </h1>
-        <p className="text-sm text-[#DAD2C8]/80 mb-4">
+        <p className="text-sm text-[#DAD2C8]/70 mb-4">
           Elegí tu medio de pago para activar tu acceso Premium al instante.
         </p>
 
@@ -64,7 +63,7 @@ export function CheckoutStep({
             onReady={onReady}
           />
         </div>
-      </Card>
+      </div>
     </div>
   );
 }

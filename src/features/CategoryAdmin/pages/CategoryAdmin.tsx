@@ -1,17 +1,26 @@
 import { lazy, Suspense } from 'react';
-import { Category } from '../../../types/entities';
-import { useEntityCRUD } from '../../../hooks/useEntityCRUD';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import Divider from '@mui/material/Divider';
-import { StatusChip } from '../../../components/ui/StatusChip';
 import MuiTable from '@mui/material/Table';
 import MuiTableBody from '@mui/material/TableBody';
 import MuiTableCell from '@mui/material/TableCell';
 import MuiTableContainer from '@mui/material/TableContainer';
 import MuiTableHead from '@mui/material/TableHead';
 import MuiTableRow from '@mui/material/TableRow';
+import { RiAddLine } from '@remixicon/react';
+import { Category } from '../../../types/entities';
+import { useEntityCRUD } from '../../../hooks/useEntityCRUD';
 import { useScrollToElement } from '../../../hooks/useScrollToElement';
+import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell';
+import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
+import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
+import { AdminEmptyState } from '../../AdminDashboard/components/AdminEmptyState';
+import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
+import { AdminPagination } from '../../AdminDashboard/components/AdminPagination';
+import { useAdminPagination } from '../../AdminDashboard/hooks/useAdminPagination';
+import {
+  ADMIN_TABLE_CONTAINER_CLASS,
+  ADMIN_TABLE_HEAD_CELL_CLASS,
+} from '../../AdminDashboard/components/adminTableStyles';
 import { CategoryRow } from '../components/CategoryRow';
 
 const EntityForm = lazy(() => import('../../../components/forms/EntityForm'));
@@ -29,77 +38,85 @@ export default function CategoryAdmin() {
   } = useEntityCRUD(Category);
 
   const formContainerRef = useScrollToElement<HTMLDivElement>(editing);
+  const {
+    page,
+    setPage,
+    totalPages,
+    paginatedItems,
+    startIndex,
+    endIndex,
+    totalItems,
+  } = useAdminPagination(list);
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <p className="text-gray-400">Cargando categorías...</p>
-      </div>
-    );
+    return <AdminLoadingState message="Cargando categorías..." />;
   }
 
   return (
-    <Card variant="glass" className="p-6 text-gray-200">
-    
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
-        <div className="flex items-center gap-4">
-          <h2 className="text-xl font-semibold">Categorías</h2>
-          <StatusChip statusVariant="neutral" label={`Total: ${list.length}`} />
-        </div>
-        <Button
-          variant="contained"
-          onClick={handleNewCategory}
-          className="w-full sm:w-auto"
-        >
-          + Nueva Categoría
-        </Button>
-      </div>
+    <AdminPanelShell className="space-y-6">
+      <AdminSectionHeader
+        title="Categorías"
+        count={list.length}
+        countLabel="registradas"
+        action={
+          <Button
+            variant="contained"
+            startIcon={<RiAddLine size={16} />}
+            onClick={handleNewCategory}
+          >
+            Nueva Categoría
+          </Button>
+        }
+      />
 
-      {/* FORMULARIO DE CREACIÓN */}
       <div ref={formContainerRef}>
         {isCreating && editing && (
-          <div className="mb-6">
-            <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
-              <h3 className="text-lg font-semibold mb-4 text-orange-400">
-                Crear Nueva Categoría
-              </h3>
-              <Suspense
-                fallback={
-                  <div className="text-center p-4">Cargando formulario...</div>
-                }
-              >
-                <EntityForm
-                  key={editing?.id ?? 'new'}
-                  kind="category"
-                  initial={editing}
-                  onCancel={handleCancel}
-                  onSave={handleSave}
-                />
-              </Suspense>
-            </div>
-            <Divider className="my-6" />
-          </div>
+          <AdminFormBox title="Crear Nueva Categoría">
+            <Suspense
+              fallback={
+                <div className="p-4 text-center text-sm text-[#DAD2C8]/60">
+                  Cargando formulario...
+                </div>
+              }
+            >
+              <EntityForm
+                key={editing?.id ?? 'new'}
+                kind="category"
+                initial={editing}
+                onCancel={handleCancel}
+                onSave={handleSave}
+              />
+            </Suspense>
+          </AdminFormBox>
         )}
       </div>
 
-      {/* TABLA DE LISTADO */}
       {list.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
-          No hay categorías para mostrar
-        </div>
+        <AdminEmptyState message="No hay categorías para mostrar" />
       ) : (
-        <MuiTableContainer>
+        <MuiTableContainer className={ADMIN_TABLE_CONTAINER_CLASS}>
           <MuiTable>
             <MuiTableHead>
               <MuiTableRow>
-                <MuiTableCell>Denominación</MuiTableCell>
-                <MuiTableCell>Abreviatura</MuiTableCell>
-                <MuiTableCell>Descripción</MuiTableCell>
-                <MuiTableCell align="right">Acciones</MuiTableCell>
+                <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                  Denominación
+                </MuiTableCell>
+                <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                  Abreviatura
+                </MuiTableCell>
+                <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                  Descripción
+                </MuiTableCell>
+                <MuiTableCell
+                  align="right"
+                  className={ADMIN_TABLE_HEAD_CELL_CLASS}
+                >
+                  Acciones
+                </MuiTableCell>
               </MuiTableRow>
             </MuiTableHead>
             <MuiTableBody>
-              {list.map((category) => (
+              {paginatedItems.map((category) => (
                 <CategoryRow
                   key={category.id}
                   category={category}
@@ -114,6 +131,15 @@ export default function CategoryAdmin() {
           </MuiTable>
         </MuiTableContainer>
       )}
-    </Card>
+
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        startIndex={startIndex}
+        endIndex={endIndex}
+        onPageChange={setPage}
+      />
+    </AdminPanelShell>
   );
 }

@@ -125,8 +125,8 @@ describe('MembershipPage vista de planes', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('GRATIS')).toBeInTheDocument();
-    expect(screen.getByText('PREMIUM')).toBeInTheDocument();
+    expect(screen.getByText('Gratis')).toBeInTheDocument();
+    expect(screen.getByText('Premium')).toBeInTheDocument();
     expect(screen.getByText('$1500')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /mejorar plan/i }));

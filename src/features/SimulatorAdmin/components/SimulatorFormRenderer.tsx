@@ -1,17 +1,16 @@
 import { lazy, Suspense } from 'react';
-import Divider from '@mui/material/Divider';
 import { Simulator } from '../../../types/entities';
+import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
 
 const SimulatorForm = lazy(() => import('./SimulatorForm'));
 
-
 interface FormRendererProps {
-  formRef: React.RefObject<HTMLDivElement | null>;
-  editingSimulator: Simulator | null;
-  isCreatingSimulator: boolean;
-  onSave: (sim: Simulator) => void;
-  onCancel: () => void;
-  isSaving?: boolean; 
+  readonly formRef: React.RefObject<HTMLDivElement | null>;
+  readonly editingSimulator: Simulator | null;
+  readonly isCreatingSimulator: boolean;
+  readonly onSave: (sim: Simulator) => void;
+  readonly onCancel: () => void;
+  readonly isSaving?: boolean;
 }
 
 export function SimulatorFormRenderer({
@@ -21,32 +20,34 @@ export function SimulatorFormRenderer({
   onSave,
   onCancel,
   isSaving,
-}: FormRendererProps) {
+}: Readonly<FormRendererProps>) {
   if (!editingSimulator) return null;
 
   return (
     <div ref={formRef as React.RefObject<HTMLDivElement>}>
-      <div className="mb-6">
-        <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
-          <h3 className="text-lg font-semibold mb-4 text-orange-400">
-            {isCreatingSimulator
-              ? 'Crear Nuevo'
-              : `Editar Simulador: ${editingSimulator?.name}`}
-          </h3>
-          <Suspense
-            fallback={<div className="text-center p-4">Cargando...</div>}
-          >
-            <SimulatorForm
-              key={editingSimulator.id ?? 'new'}
-              initial={editingSimulator}
-              onCancel={onCancel}
-              onSave={onSave}
-              isSaving={isSaving}
-            />
-          </Suspense>
-        </div>
-        <Divider className="my-6" />
-      </div>
+      <AdminFormBox
+        title={
+          isCreatingSimulator
+            ? 'Crear Nuevo'
+            : `Editar Simulador: ${editingSimulator?.name}`
+        }
+      >
+        <Suspense
+          fallback={
+            <div className="p-4 text-center text-sm text-[#DAD2C8]/60">
+              Cargando...
+            </div>
+          }
+        >
+          <SimulatorForm
+            key={editingSimulator.id ?? 'new'}
+            initial={editingSimulator}
+            onCancel={onCancel}
+            onSave={onSave}
+            isSaving={isSaving}
+          />
+        </Suspense>
+      </AdminFormBox>
     </div>
   );
 }
