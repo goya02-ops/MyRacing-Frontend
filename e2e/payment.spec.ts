@@ -5,15 +5,13 @@ import {
   type APIRequestContext,
 } from '@playwright/test';
 import {
-  ADMIN_EMAIL,
   APROBADO_EMAIL,
   RECHAZADO_EMAIL,
-  TEST_PASSWORD,
   ensureMembership,
-  ensureSeedUser,
   getMyType,
   getSeedCommonUser,
   loginAs,
+  loginSeedAdmin,
 } from './payment/seed';
 import {
   createCardToken,
@@ -33,13 +31,7 @@ let adminToken = '';
 
 test.beforeAll(async () => {
   api = await baseRequest.newContext();
-  const admin = await ensureSeedUser(api, {
-    userName: 'fe12_admin',
-    realName: 'FE12 Admin',
-    email: ADMIN_EMAIL,
-    password: TEST_PASSWORD,
-    type: 'admin',
-  });
+  const admin = await loginSeedAdmin(api);
   adminToken = admin.accessToken;
   await ensureMembership(api, adminToken);
 });
