@@ -208,20 +208,6 @@ export default function CombinationAdmin() {
             </div>
           }
         />
-                onClick={() => setFiltersVisible((prev) => !prev)}
-              >
-                {filtersVisible ? 'Ocultar Filtros' : 'Mostrar Filtros'}
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<RiAddLine size={16} />}
-                onClick={handleNewCombination}
-              >
-                Nueva Combinación
-              </Button>
-            </div>
-          }
-        />
 
         {filtersVisible && <CombinationFilterPanel filters={filters} />}
         {filtersVisible && hasNextPage && (
