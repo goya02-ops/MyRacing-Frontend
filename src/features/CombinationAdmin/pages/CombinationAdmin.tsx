@@ -1,24 +1,31 @@
 import { lazy, Suspense, useMemo } from 'react';
-
-import { useCombinationDependencies } from '../hooks/useCombinationDependencies.ts';
-import { useCombinationAdminPage } from '../hooks/useCombinationAdminPage.ts';
-import {
-  CombinationAdminProvider,
-  type CombinationAdminContextType,
-} from '../../../context/CombinationAdminContext.tsx';
-
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import Divider from '@mui/material/Divider';
-import { StatusChip } from '../../../components/ui/StatusChip';
 import MuiTable from '@mui/material/Table';
 import MuiTableBody from '@mui/material/TableBody';
 import MuiTableCell from '@mui/material/TableCell';
 import MuiTableContainer from '@mui/material/TableContainer';
 import MuiTableHead from '@mui/material/TableHead';
 import MuiTableRow from '@mui/material/TableRow';
-import CombinationFilterPanel from '../components/CombinationFilterPanel.tsx';
+import { RiAddLine, RiFilter3Line, RiShuffleLine } from '@remixicon/react';
+import { useCombinationDependencies } from '../hooks/useCombinationDependencies.ts';
+import { useCombinationAdminPage } from '../hooks/useCombinationAdminPage.ts';
+import {
+  CombinationAdminProvider,
+  type CombinationAdminContextType,
+} from '../../../context/CombinationAdminContext.tsx';
 import Spinner from '../../../components/Spinner.tsx';
+import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell';
+import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
+import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
+import { AdminEmptyState } from '../../AdminDashboard/components/AdminEmptyState';
+import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
+import { AdminPagination } from '../../AdminDashboard/components/AdminPagination';
+import { useAdminPagination } from '../../AdminDashboard/hooks/useAdminPagination';
+import {
+  ADMIN_TABLE_CONTAINER_CLASS,
+  ADMIN_TABLE_HEAD_CELL_CLASS,
+} from '../../AdminDashboard/components/adminTableStyles';
+import CombinationFilterPanel from '../components/CombinationFilterPanel.tsx';
 
 const CombinationList = lazy(() => import('../components/CombinationList.tsx'));
 const CombinationForm = lazy(() => import('../components/CombinationForm.tsx'));
@@ -46,6 +53,16 @@ export default function CombinationAdmin() {
     handleEditCombination,
     handleCancel,
   } = useCombinationAdminPage();
+
+  const {
+    page,
+    setPage,
+    totalPages,
+    paginatedItems,
+    startIndex,
+    endIndex,
+    totalItems,
+  } = useAdminPagination(filteredList, { rowHeight: 68, reservedHeight: 510 });
 
   const contextValue = useMemo<CombinationAdminContextType>(
     () => ({
@@ -77,127 +94,160 @@ export default function CombinationAdmin() {
   );
 
   if (loadingCombinations || loadingDependencies) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <Spinner>Cargando dependencias...</Spinner>
-      </div>
-    );
+    return <AdminLoadingState message="Cargando dependencias..." />;
   }
+
+  const renderTableContent = () => {
+    if (list.length === 0) {
+      return (
+        <AdminEmptyState
+          icon={<RiShuffleLine size={28} />}
+          message="No hay combinaciones registradas"
+        />
+      );
+    }
+    if (filteredList.length === 0) {
+      return (
+        <AdminEmptyState
+          icon={<RiFilter3Line size={28} />}
+          message="No hay combinaciones que coincidan con los filtros"
+        />
+      );
+    }
+    return (
+      <>
+        <MuiTableContainer className={ADMIN_TABLE_CONTAINER_CLASS}>
+        <MuiTable>
+          <MuiTableHead>
+            <MuiTableRow>
+              <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                Simulador
+              </MuiTableCell>
+              <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                Categoría
+              </MuiTableCell>
+              <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                Circuito
+              </MuiTableCell>
+              <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                Desde
+              </MuiTableCell>
+              <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                Hasta
+              </MuiTableCell>
+              <MuiTableCell
+                align="center"
+                className={ADMIN_TABLE_HEAD_CELL_CLASS}
+              >
+                Config.
+              </MuiTableCell>
+              <MuiTableCell
+                align="center"
+                className={ADMIN_TABLE_HEAD_CELL_CLASS}
+              >
+                Usuario
+              </MuiTableCell>
+              <MuiTableCell
+                align="right"
+                className={ADMIN_TABLE_HEAD_CELL_CLASS}
+              >
+                Acciones
+              </MuiTableCell>
+            </MuiTableRow>
+          </MuiTableHead>
+          <MuiTableBody>
+            <Suspense
+              fallback={
+                <MuiTableRow>
+                  <MuiTableCell colSpan={8} align="center" className="p-4">
+                    <Spinner>Cargando combinaciones...</Spinner>
+                  </MuiTableCell>
+                </MuiTableRow>
+              }
+            >
+              <CombinationList items={paginatedItems} />
+            </Suspense>
+          </MuiTableBody>
+        </MuiTable>
+      </MuiTableContainer>
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        startIndex={startIndex}
+        endIndex={endIndex}
+        onPageChange={setPage}
+      />
+    </>
+    );
+  };
 
   return (
     <CombinationAdminProvider value={contextValue}>
-      <div className="space-y-6">
-        <Card variant="glass" className="p-6 text-gray-200">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0">
-            <div className="flex items-center gap-4">
-              <h2 className="text-xl font-semibold">
-                Administrar Combinaciones
-              </h2>
-              <StatusChip
-                statusVariant="neutral"
-                label={`${filteredList.length} de ${total} (${list.length} cargadas)`}
-              />
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
+      <AdminPanelShell className="space-y-6">
+        <AdminSectionHeader
+          title="Combinaciones"
+          subtitle={`Mostrando ${filteredList.length} de ${total} (${list.length} cargadas)`}
+          action={
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button
+                variant={filtersVisible ? 'contained' : 'outlined'}
+                size="small"
+                startIcon={<RiFilter3Line size={16} />}
                 onClick={() => setFiltersVisible((prev) => !prev)}
-                className={`... (clases del botón de filtro) ...`}
               >
                 {filtersVisible ? 'Ocultar Filtros' : 'Mostrar Filtros'}
-              </button>
+              </Button>
               <Button
                 variant="contained"
+                startIcon={<RiAddLine size={16} />}
                 onClick={handleNewCombination}
-                className="w-full sm:w-auto"
               >
-                + Nueva Combinación
+                Nueva Combinación
               </Button>
             </div>
-          </div>
+          }
+        />
 
-          {filtersVisible && <CombinationFilterPanel filters={filters} />}
-          {filtersVisible && hasNextPage && (
-            <p className="text-xs text-gray-500 mt-2">
-              Los filtros se aplican a las combinaciones cargadas. Usá "Cargar
-              más" para traer el resto.
-            </p>
-          )}
+        {filtersVisible && <CombinationFilterPanel filters={filters} />}
+        {filtersVisible && hasNextPage && (
+          <p className="font-poppins text-xs text-[#DAD2C8]/55">
+            Los filtros se aplican a las combinaciones cargadas. Usá &quot;Cargar
+            más&quot; para traer el resto.
+          </p>
+        )}
 
-          <div ref={formContainerRef}>
-            {isCreating && editing && (
-              <div className="mb-6">
-                <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
-                  <h3 className="text-lg font-semibold mb-4 text-orange-400">
-                    Crear Nueva Combinación
-                  </h3>
-                  <Suspense
-                    fallback={
-                      <div className="text-center p-4">
-                        Cargando formulario...
-                      </div>
-                    }
-                  >
-                    <CombinationForm />
-                  </Suspense>
-                </div>
-                <Divider className="my-6" />
-              </div>
-            )}
-          </div>
-
-          {list.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-6xl mb-4">🎮</div>
-              <p className="text-xl text-gray-600 dark:text-gray-400">
-                No hay combinaciones registradas
-              </p>
-            </div>
-          ) : (
-            <MuiTableContainer>
-              <MuiTable>
-                <MuiTableHead>
-                  <MuiTableRow>
-                    <MuiTableCell>Simulador</MuiTableCell>
-                    <MuiTableCell>Categoría</MuiTableCell>
-                    <MuiTableCell>Circuito</MuiTableCell>
-                    <MuiTableCell>Desde</MuiTableCell>
-                    <MuiTableCell>Hasta</MuiTableCell>
-                    <MuiTableCell align="center">Config.</MuiTableCell>
-                    <MuiTableCell align="center">Usuario</MuiTableCell>
-                    <MuiTableCell align="right">Acciones</MuiTableCell>
-                  </MuiTableRow>
-                </MuiTableHead>
-                <MuiTableBody>
-                  <Suspense
-                    fallback={
-                      <MuiTableRow>
-                        <MuiTableCell colSpan={8} align="center" className="p-4">
-                          <Spinner>Cargando combinaciones...</Spinner>
-                        </MuiTableCell>
-                      </MuiTableRow>
-                    }
-                  >
-                    <CombinationList />
-                  </Suspense>
-                </MuiTableBody>
-              </MuiTable>
-            </MuiTableContainer>
-          )}
-
-          {hasNextPage && (
-            <div className="flex justify-center p-6">
-              <Button
-                variant="outlined"
-                onClick={loadMore}
-                disabled={isFetchingNextPage}
+        <div ref={formContainerRef}>
+          {isCreating && editing && (
+            <AdminFormBox title="Crear Nueva Combinación">
+              <Suspense
+                fallback={
+                  <div className="p-4 text-center text-sm text-[#DAD2C8]/60">
+                    Cargando formulario...
+                  </div>
+                }
               >
-                {isFetchingNextPage ? 'Cargando...' : 'Cargar más'}
-              </Button>
-            </div>
+                <CombinationForm />
+              </Suspense>
+            </AdminFormBox>
           )}
-        </Card>
-      </div>
+        </div>
+
+        {renderTableContent()}
+
+        {hasNextPage && (
+          <div className="flex justify-center pt-2">
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={loadMore}
+              disabled={isFetchingNextPage}
+            >
+              {isFetchingNextPage ? 'Cargando...' : 'Cargar más'}
+            </Button>
+          </div>
+        )}
+      </AdminPanelShell>
     </CombinationAdminProvider>
   );
 }

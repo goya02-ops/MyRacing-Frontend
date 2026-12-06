@@ -1,28 +1,27 @@
 import { lazy, Suspense } from 'react';
-import Divider from '@mui/material/Divider';
 import {
   Category,
   Circuit,
   CategoryVersion,
   CircuitVersion,
 } from '../../../types/entities';
-
 import type { EntityVersionValues } from '../../../components/forms/EntityVersionForm';
+import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
 
 const EntityVersionForm = lazy(
   () => import('../../../components/forms/EntityVersionForm')
 );
 
 interface VersionFormRendererProps {
-  editingVersion: CategoryVersion | CircuitVersion | null;
-  isCreatingVersion: boolean;
-  isCategory: boolean;
-  categories: Category[];
-  circuits: Circuit[];
-  onSaveCategoryVersion: (v: CategoryVersion) => void;
-  onSaveCircuitVersion: (v: CircuitVersion) => void;
-  handleCancelVersion: () => void;
-  isSaving?: boolean;
+  readonly editingVersion: CategoryVersion | CircuitVersion | null;
+  readonly isCreatingVersion: boolean;
+  readonly isCategory: boolean;
+  readonly categories: Category[];
+  readonly circuits: Circuit[];
+  readonly onSaveCategoryVersion: (v: CategoryVersion) => void;
+  readonly onSaveCircuitVersion: (v: CircuitVersion) => void;
+  readonly handleCancelVersion: () => void;
+  readonly isSaving?: boolean;
 }
 
 export function VersionFormRenderer({
@@ -35,7 +34,7 @@ export function VersionFormRenderer({
   onSaveCircuitVersion,
   handleCancelVersion,
   isSaving,
-}: VersionFormRendererProps) {
+}: Readonly<VersionFormRendererProps>) {
   if (!editingVersion) return null;
 
   const handleSave = (version: EntityVersionValues) => {
@@ -47,24 +46,27 @@ export function VersionFormRenderer({
   };
 
   return (
-    <div className="mb-4">
-      <Suspense fallback={<div className="text-center p-4">Cargando...</div>}>
-        <div className="bg-gray-900/50 rounded-lg p-4 border border-gray-700">
-          <h4 className="text-md font-semibold mb-3 text-orange-400">
-            {isCreatingVersion ? 'Crear' : 'Editar'} Versión
-          </h4>
-          <EntityVersionForm
-            key={editingVersion.id ?? 'new'}
-            kind={isCategory ? 'category' : 'circuit'}
-            initial={editingVersion}
-            options={isCategory ? categories : circuits}
-            onSave={handleSave}
-            onCancel={handleCancelVersion}
-            isSaving={isSaving}
-          />
+    <Suspense
+      fallback={
+        <div className="p-4 text-center text-sm text-[#DAD2C8]/60">
+          Cargando...
         </div>
-        <Divider className="my-4" />
-      </Suspense>
-    </div>
+      }
+    >
+      <AdminFormBox
+        title={`${isCreatingVersion ? 'Crear' : 'Editar'} Versión`}
+        className="border-[#F6BB20]/30"
+      >
+        <EntityVersionForm
+          key={editingVersion.id ?? 'new'}
+          kind={isCategory ? 'category' : 'circuit'}
+          initial={editingVersion}
+          options={isCategory ? categories : circuits}
+          onSave={handleSave}
+          onCancel={handleCancelVersion}
+          isSaving={isSaving}
+        />
+      </AdminFormBox>
+    </Suspense>
   );
 }

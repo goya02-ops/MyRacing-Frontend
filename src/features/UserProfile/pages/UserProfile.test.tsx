@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, screen, cleanup } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 
 import UserProfile from './UserProfile';
 import { toast } from '../../../components/ui/useToast.ts';
@@ -48,9 +50,21 @@ describe('UserProfile (BE #63: toast fuera del render)', () => {
   });
 
   it('avisa el error de carga una sola vez, aunque haya re-renders', () => {
-    const { rerender } = render(<UserProfile />);
-    rerender(<UserProfile />);
-    rerender(<UserProfile />);
+    const { rerender } = render(
+      <MemoryRouter>
+        <UserProfile />
+      </MemoryRouter>
+    );
+    rerender(
+      <MemoryRouter>
+        <UserProfile />
+      </MemoryRouter>
+    );
+    rerender(
+      <MemoryRouter>
+        <UserProfile />
+      </MemoryRouter>
+    );
 
     expect(mockToast).toHaveBeenCalledTimes(1);
     expect(mockToast).toHaveBeenCalledWith({
@@ -58,5 +72,40 @@ describe('UserProfile (BE #63: toast fuera del render)', () => {
       description: 'No se pudo cargar el perfil de usuario.',
       variant: 'error',
     });
+  });
+
+  it('alterna la tarjeta activa entre Datos Personales e Historial de Carreras', async () => {
+    const mockUser = {
+      id: 1,
+      userName: 'luchito',
+      realName: 'Luciano Marini',
+      email: 'lucho@test.com',
+      type: 'common',
+    };
+    profile.user = mockUser;
+    profile.formData = mockUser;
+
+    render(
+      <MemoryRouter>
+        <UserProfile />
+      </MemoryRouter>
+    );
+
+    const dataTab = screen.getByRole('tab', { name: /datos personales/i });
+    const historyTab = screen.getByRole('tab', {
+      name: /historial de carreras/i,
+    });
+    expect(dataTab).toHaveAttribute('aria-selected', 'true');
+    expect(historyTab).toHaveAttribute('aria-selected', 'false');
+
+    await userEvent.click(
+      screen.getByRole('button', { name: /traer historial de carreras al frente/i })
+    );
+
+    expect(historyTab).toHaveAttribute('aria-selected', 'true');
+    expect(dataTab).toHaveAttribute('aria-selected', 'false');
+
+    await userEvent.click(dataTab);
+    expect(dataTab).toHaveAttribute('aria-selected', 'true');
   });
 });

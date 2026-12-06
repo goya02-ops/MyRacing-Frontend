@@ -10,7 +10,7 @@ import { API_BASE_URL } from '../services/apiClient';
 const mockFetch = vi.fn();
 
 function Consumer() {
-  const { user, logout } = useUser();
+  const { user, logout, clearSession } = useUser();
   return (
     <div>
       <span data-testid="user">{user ? user.userName : 'anon'}</span>
@@ -21,6 +21,7 @@ function Consumer() {
       >
         Salir
       </button>
+      <button onClick={clearSession}>Limpiar sesión</button>
     </div>
   );
 }
@@ -87,5 +88,24 @@ describe('UserContext logout (BE #73)', () => {
       expect(screen.getByTestId('user')).toHaveTextContent('anon');
     });
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('clearSession limpia localStorage y estado en memoria sin POSTear a /auth/logout', async () => {
+    localStorage.setItem('accessToken', 'access-1');
+    localStorage.setItem('refreshToken', 'refresh-1');
+    localStorage.setItem('user', JSON.stringify({ userName: 'piloto' }));
+
+    renderWithProviders();
+    expect(screen.getByTestId('user')).toHaveTextContent('piloto');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar sesión' }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('user')).toHaveTextContent('anon');
+    });
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(localStorage.getItem('accessToken')).toBeNull();
+    expect(localStorage.getItem('refreshToken')).toBeNull();
+    expect(localStorage.getItem('user')).toBeNull();
   });
 });

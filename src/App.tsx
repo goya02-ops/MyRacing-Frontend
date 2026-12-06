@@ -2,6 +2,7 @@ import './index.css';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { setAuthFailureHandler } from './services/apiClient';
+import { useUser } from './context/UserContext';
 import { ProtectedRoute } from './components/ProtectedRoute.tsx';
 import { Navbar } from './components/NavBar.tsx';
 import { DecorativeBackground } from './components/DecorativeBackground.tsx';
@@ -53,6 +54,7 @@ const ROUTE_ORDER: Record<string, number> = {
 function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { clearSession } = useUser();
   const prevPathRef = useRef(location.pathname);
 
   const prevOrder = ROUTE_ORDER[prevPathRef.current] ?? 0;
@@ -69,15 +71,25 @@ function AppContent() {
     location.pathname === '/my-profile' ||
     location.pathname === '/membership-payment';
 
+  const isAdminRoute =
+    location.pathname === '/admin-dashboard' ||
+    location.pathname === '/user-admin';
+
   useEffect(() => {
     setAuthFailureHandler(() => {
-      navigate('/login');
+      clearSession();
+      navigate('/login', { replace: true });
     });
-  }, [navigate]);
+    return () => setAuthFailureHandler(null);
+  }, [clearSession, navigate]);
 
   return (
-    <div className="bg-[#050608] min-h-screen relative isolate">
-      <DecorativeBackground />
+    <div
+      className={`${
+        isAdminRoute ? 'bg-black' : 'bg-[#050608]'
+      } min-h-screen relative isolate`}
+    >
+      {!isAdminRoute && <DecorativeBackground />}
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar overlay={isFullBleed} />
 

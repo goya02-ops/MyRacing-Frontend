@@ -1,9 +1,25 @@
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
+import MuiTable from '@mui/material/Table';
+import MuiTableBody from '@mui/material/TableBody';
+import MuiTableCell from '@mui/material/TableCell';
+import MuiTableContainer from '@mui/material/TableContainer';
+import MuiTableHead from '@mui/material/TableHead';
+import MuiTableRow from '@mui/material/TableRow';
+import { RiUserLine } from '@remixicon/react';
 import { StatusChip } from '../../../components/ui/StatusChip';
-
-import { useUserAdminData } from '../hooks/useUserAdminData'; 
-import Spinner from '../../../components/Spinner';
+import { useUserAdminData } from '../hooks/useUserAdminData';
+import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell';
+import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
+import { AdminEmptyState } from '../../AdminDashboard/components/AdminEmptyState';
+import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
+import { AdminPagination } from '../../AdminDashboard/components/AdminPagination';
+import { useAdminPagination } from '../../AdminDashboard/hooks/useAdminPagination';
+import {
+  ADMIN_TABLE_BODY_ROW_CLASS,
+  ADMIN_TABLE_CELL_CLASS,
+  ADMIN_TABLE_CONTAINER_CLASS,
+  ADMIN_TABLE_HEAD_CELL_CLASS,
+} from '../../AdminDashboard/components/adminTableStyles';
 
 export default function UserAdmin() {
   const {
@@ -14,80 +30,95 @@ export default function UserAdmin() {
     isFetchingNextPage,
     loadMore,
   } = useUserAdminData();
-
+  const {
+    page,
+    setPage,
+    totalPages,
+    paginatedItems,
+    startIndex,
+    endIndex,
+    totalItems,
+  } = useAdminPagination(list);
   if (loading) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <Spinner>Cargando usuarios...</Spinner>
-      </div>
-    );
+    return <AdminLoadingState message="Cargando usuarios..." />;
   }
 
   return (
-    <Card variant="glass" className="text-gray-200 p-0">
-      <div className="flex justify-between items-center p-6">
-        <h2 className="text-xl font-semibold">Usuarios Registrados</h2>
-        <StatusChip
-          statusVariant="neutral"
-          label={`Mostrando: ${list.length} · Total: ${total}`}
-        />
-      </div>
-      <div className="px-6">
-        {/* Encabezado de la tabla */}
-        <div className="hidden md:flex text-sm font-semibold text-gray-400 border-b border-gray-700/50 pb-2">
-          <div className="w-1/4">Nombre de Usuario</div>
-          <div className="w-1/4">Nombre Real</div>
-          <div className="w-1/4">Email</div>
-          <div className="w-1/6">Tipo</div>
-          <div className="w-1/6">Acciones</div>
-        </div>
+    <AdminPanelShell className="space-y-6">
+      <AdminSectionHeader
+        title="Usuarios Registrados"
+        subtitle={`Mostrando ${list.length} · Total: ${total}`}
+      />
 
-        <div className="divide-y divide-gray-700/50">
-          {list.length === 0 ? (
-            <div className="text-center py-12 text-gray-400">
-              No hay usuarios para mostrar
-            </div>
-          ) : (
-            list.map((user) => (
-              <div
-                key={user.id}
-                className="flex flex-col md:flex-row items-start md:items-center py-4"
-              >
-                <div className="w-full md:w-1/4 mb-2 md:mb-0">
-                  <span className="font-semibold md:hidden">Usuario: </span>
-                  {user.userName}
-                </div>
-                <div className="w-full md:w-1/4 mb-2 md:mb-0">
-                  <span className="font-semibold md:hidden">Nombre: </span>
-                  {user.realName}
-                </div>
-                <div className="w-full md:w-1/4 mb-2 md:mb-0 truncate">
-                  <span className="font-semibold md:hidden">Email: </span>
-                  {user.email}
-                </div>
-                <div className="w-full md:w-1/6 mb-2 md:mb-0">
-                  <StatusChip
-                    statusVariant={
-                      user.type === 'premium' ? 'default' : 'neutral'
-                    }
-                    label={user.type.toUpperCase()}
-                  />
-                </div>
-                <div className="w-full md:w-1/6">
-                  {/* Botón de acción (Mantenemos la funcionalidad futura) */}
-                  <Button variant="outlined" disabled>
-                    Funcionalidad futura
-                  </Button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+      {list.length === 0 ? (
+        <AdminEmptyState
+          icon={<RiUserLine size={28} />}
+          message="No hay usuarios para mostrar"
+        />
+      ) : (
+        <MuiTableContainer className={ADMIN_TABLE_CONTAINER_CLASS}>
+          <MuiTable>
+            <MuiTableHead>
+              <MuiTableRow>
+                <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                  Usuario
+                </MuiTableCell>
+                <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                  Nombre Real
+                </MuiTableCell>
+                <MuiTableCell className={ADMIN_TABLE_HEAD_CELL_CLASS}>
+                  Email
+                </MuiTableCell>
+                <MuiTableCell
+                  align="right"
+                  className={ADMIN_TABLE_HEAD_CELL_CLASS}
+                >
+                  Tipo
+                </MuiTableCell>
+              </MuiTableRow>
+            </MuiTableHead>
+            <MuiTableBody>
+              {paginatedItems.map((user) => (
+                <MuiTableRow key={user.id} className={ADMIN_TABLE_BODY_ROW_CLASS}>
+                  <MuiTableCell
+                    className={`${ADMIN_TABLE_CELL_CLASS} !font-medium !text-white`}
+                  >
+                    {user.userName}
+                  </MuiTableCell>
+                  <MuiTableCell className={ADMIN_TABLE_CELL_CLASS}>
+                    {user.realName}
+                  </MuiTableCell>
+                  <MuiTableCell className={`${ADMIN_TABLE_CELL_CLASS} max-w-xs truncate`}>
+                    {user.email}
+                  </MuiTableCell>
+                  <MuiTableCell align="right" className={ADMIN_TABLE_CELL_CLASS}>
+                    <StatusChip
+                      statusVariant={
+                        user.type === 'premium' ? 'warning' : 'neutral'
+                      }
+                      label={user.type.toUpperCase()}
+                    />
+                  </MuiTableCell>
+                </MuiTableRow>
+              ))}
+            </MuiTableBody>
+          </MuiTable>
+        </MuiTableContainer>
+      )}
+
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        startIndex={startIndex}
+        endIndex={endIndex}
+        onPageChange={setPage}
+      />
 
       {hasNextPage && (
-        <div className="flex justify-center p-6">
+        <div className="flex justify-center pt-2">
           <Button
+            size="small"
             variant="outlined"
             onClick={loadMore}
             disabled={isFetchingNextPage}
@@ -96,6 +127,6 @@ export default function UserAdmin() {
           </Button>
         </div>
       )}
-    </Card>
+    </AdminPanelShell>
   );
 }

@@ -1,5 +1,4 @@
 import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
 import { VersionHeader } from './components/VersionHeader';
 import { VersionFormRenderer } from './components/VersionFormRenderer';
 import { VersionList } from './components/VersionList';
@@ -19,7 +18,7 @@ export default function VersionManager() {
   if (!activeManager.simulator) return null;
 
   return (
-    <div className="bg-gray-900/50 p-4">
+    <div className="space-y-4 rounded-lg border border-white/10 bg-black p-4 sm:p-5">
       <VersionHeader
         title={hookProps.title}
         simulatorName={activeManager.simulator.name}
@@ -63,9 +62,8 @@ export default function VersionManager() {
         />
       )}
 
-      <Divider className="my-4" />
-      <div className="flex justify-end">
-        <Button variant="outlined" onClick={handleCloseManager}>
+      <div className="flex justify-end border-t border-white/[0.08] pt-3">
+        <Button size="small" variant="outlined" onClick={handleCloseManager}>
           Cerrar
         </Button>
       </div>

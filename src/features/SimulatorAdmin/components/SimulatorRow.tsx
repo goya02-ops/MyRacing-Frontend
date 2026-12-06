@@ -1,18 +1,22 @@
 import { lazy, Suspense } from 'react';
-import { Simulator } from '../../../types/entities';
 import Button from '@mui/material/Button';
-import { StatusChip } from '../../../components/ui/StatusChip';
 import TableCell from '@mui/material/TableCell';
 import TableRow from '@mui/material/TableRow';
+import { Simulator } from '../../../types/entities';
+import { StatusChip } from '../../../components/ui/StatusChip';
 import { useSimulatorAdminContext } from '../../../context/SimulatorAdminContext.tsx';
+import {
+  ADMIN_TABLE_BODY_ROW_CLASS,
+  ADMIN_TABLE_CELL_CLASS,
+} from '../../AdminDashboard/components/adminTableStyles';
 
 const VersionManager = lazy(() => import('../../../features/VersionManager'));
 
 interface SimulatorRowProps {
-  simulator: Simulator;
+  readonly simulator: Simulator;
 }
 
-export function SimulatorRow({ simulator: s }: SimulatorRowProps) {
+export function SimulatorRow({ simulator: s }: Readonly<SimulatorRowProps>) {
   const {
     editingSimulator,
     isCreatingSimulator,
@@ -33,17 +37,20 @@ export function SimulatorRow({ simulator: s }: SimulatorRowProps) {
 
   return (
     <>
-      <TableRow>
-        <TableCell className="font-semibold">{s.name}</TableCell>
-        <TableCell>
+      <TableRow className={ADMIN_TABLE_BODY_ROW_CLASS}>
+        <TableCell className={`${ADMIN_TABLE_CELL_CLASS} !font-medium !text-white`}>
+          {s.name}
+        </TableCell>
+        <TableCell className={ADMIN_TABLE_CELL_CLASS}>
           <StatusChip
             statusVariant={s.status === 'Activo' ? 'success' : 'error'}
             label={s.status}
           />
         </TableCell>
-        <TableCell className="text-right">
-          <div className="flex justify-end gap-2 flex-wrap">
+        <TableCell align="right" className={ADMIN_TABLE_CELL_CLASS}>
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
+              size="small"
               variant={isEditingThis ? 'contained' : 'text'}
               onClick={() =>
                 isEditingThis ? handleCancelSimulator() : handleEditSimulator(s)
@@ -53,14 +60,16 @@ export function SimulatorRow({ simulator: s }: SimulatorRowProps) {
             </Button>
 
             <Button
-              variant={isActiveCategory ? 'contained' : 'text'}
+              size="small"
+              variant={isActiveCategory ? 'contained' : 'outlined'}
               onClick={() => handleToggleManager(s, 'category')}
             >
               {isActiveCategory ? 'Ocultar' : 'Ver'} Cat.
             </Button>
 
             <Button
-              variant={isActiveCircuit ? 'contained' : 'text'}
+              size="small"
+              variant={isActiveCircuit ? 'contained' : 'outlined'}
               onClick={() => handleToggleManager(s, 'circuit')}
             >
               {isActiveCircuit ? 'Ocultar' : 'Ver'} Circ.
@@ -71,10 +80,12 @@ export function SimulatorRow({ simulator: s }: SimulatorRowProps) {
 
       {isManagerOpen && (
         <TableRow key={`${s.id}-manager`}>
-          <TableCell colSpan={3} className="p-0">
+          <TableCell colSpan={3} className="!border-b !border-white/[0.08] !p-3">
             <Suspense
               fallback={
-                <div className="p-4 text-center">Cargando Manager...</div>
+                <div className="p-4 text-center text-sm text-[#DAD2C8]/60">
+                  Cargando Manager...
+                </div>
               }
             >
               <VersionManager />
