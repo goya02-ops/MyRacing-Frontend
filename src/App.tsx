@@ -2,6 +2,7 @@ import './index.css';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { setAuthFailureHandler } from './services/apiClient';
+import { useUser } from './context/UserContext';
 import { ProtectedRoute } from './components/ProtectedRoute.tsx';
 import { Navbar } from './components/NavBar.tsx';
 import { DecorativeBackground } from './components/DecorativeBackground.tsx';
@@ -53,6 +54,7 @@ const ROUTE_ORDER: Record<string, number> = {
 function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { clearSession } = useUser();
   const prevPathRef = useRef(location.pathname);
 
   const prevOrder = ROUTE_ORDER[prevPathRef.current] ?? 0;
@@ -75,9 +77,11 @@ function AppContent() {
 
   useEffect(() => {
     setAuthFailureHandler(() => {
-      navigate('/login');
+      clearSession();
+      navigate('/login', { replace: true });
     });
-  }, [navigate]);
+    return () => setAuthFailureHandler(null);
+  }, [clearSession, navigate]);
 
   return (
     <div

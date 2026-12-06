@@ -3,22 +3,25 @@ import {
   use,
   useState,
   useMemo,
+  useCallback,
   type ReactNode,
   useEffect,
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { User } from '../types/entities';
 import { logout as revokeSession } from '../services/authService';
+import { clearStoredSession } from '../services/apiClient';
 
 interface UserContextType {
   user: User | null;
   setUser: (u: User | null) => void;
   logout: () => Promise<void>;
+  clearSession: () => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
-export function UserProvider({ children }: { children: ReactNode }) {
+export function UserProvider({ children }: Readonly<{ children: ReactNode }>) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(() => {
     const stored = localStorage.getItem('user');
@@ -39,18 +42,27 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   }, [user]);
 
+  const clearSession = useCallback(() => {
+    clearStoredSession();
+    queryClient.clear();
+    setUser(null);
+  }, [queryClient]);
+
   // BE #73: revoca el grant en el backend (best-effort) antes de limpiar la
   // sesión local. Todos los caminos de logout pasan por aquí.
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await revokeSession();
     } finally {
       queryClient.clear();
       setUser(null);
     }
-  };
+  }, [queryClient]);
 
-  const value = useMemo(() => ({ user, setUser, logout }), [user]);
+  const value = useMemo(
+    () => ({ user, setUser, logout, clearSession }),
+    [user, logout, clearSession],
+  );
 
   return <UserContext value={value}>{children}</UserContext>;
 }
