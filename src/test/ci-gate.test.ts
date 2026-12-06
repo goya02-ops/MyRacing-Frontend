@@ -18,6 +18,26 @@ const packageJson = JSON.parse(
   readFileSync(join(process.cwd(), 'package.json'), 'utf-8'),
 ) as { scripts?: Record<string, string> };
 
+// Bloque de texto de un job de ci.yml: desde `  <job>:` hasta el siguiente
+// job de primer nivel (líneas con 2 espacios de indentación).
+function jobBlock(yml: string, job: string): string {
+  const lines = yml.split('\n');
+  const start = lines.findIndex((line) => line === `  ${job}:`);
+  if (start === -1) throw new Error(`ci.yml no define el job \`${job}\``);
+  const end = lines.findIndex(
+    (line, i) => i > start && /^ {2}\S/.test(line),
+  );
+  return lines.slice(start, end === -1 ? undefined : end).join('\n');
+}
+
+// `env:` a nivel job (4 espacios): lo heredan todos los steps, incluidos el
+// arranque del backend y la corrida de Playwright.
+function jobEnv(block: string): string {
+  const match = /^ {4}env:\n((?: {6}.*\n)+)/m.exec(`${block}\n`);
+  if (!match) throw new Error('el job no define `env:` a nivel job');
+  return match[1];
+}
+
 describe('CI gate', () => {
   it('ci.yml corre `pnpm test` sin `--if-present`', () => {
     expect(ciYml).toMatch(/run:\s*pnpm test\s*$/m);
@@ -37,5 +57,38 @@ describe('CI gate', () => {
   it('el script `test:e2e` ejecuta playwright real, no un placeholder `echo`', () => {
     expect(packageJson.scripts?.['test:e2e'] ?? '').toContain('playwright');
     expect(packageJson.scripts?.['test:e2e'] ?? '').not.toContain('echo');
+  });
+});
+
+describe('CI gate: E2E contra el backend con admin semilla', () => {
+  const e2eJob = jobBlock(ciYml, 'e2e');
+  const backendRef =
+    /repository:\s*goya02-ops\/MyRacing-Backend[\s\S]*?^\s*ref:\s*(\S+)/m.exec(
+      e2eJob,
+    )?.[1] ?? '';
+
+  it('el job e2e expone SEED_ADMIN_EMAIL con un email @test.com a backend y Playwright', () => {
+    expect(jobEnv(e2eJob)).toMatch(/^\s*SEED_ADMIN_EMAIL:\s*\S+@test\.com\s*$/m);
+  });
+
+  it('el job e2e toma SEED_ADMIN_PASSWORD del secret, a nivel job', () => {
+    expect(jobEnv(e2eJob)).toMatch(
+      /^\s*SEED_ADMIN_PASSWORD:\s*\$\{\{\s*secrets\.SEED_ADMIN_PASSWORD\s*\}\}\s*$/m,
+    );
+  });
+
+  it('SEED_ADMIN_PASSWORD nunca se define con un valor literal en ci.yml', () => {
+    const assignments = ciYml.match(/^\s*SEED_ADMIN_PASSWORD:.*$/gm) ?? [];
+    for (const line of assignments) {
+      expect(line).toMatch(/\$\{\{\s*secrets\.SEED_ADMIN_PASSWORD\s*\}\}/);
+    }
+  });
+
+  it('el backend del E2E sigue fijado por SHA completo, no por rama', () => {
+    expect(backendRef).toMatch(/^[0-9a-f]{40}$/);
+  });
+
+  it('el backend del E2E ya no apunta al commit de backend/main con registro de admins', () => {
+    expect(backendRef).not.toBe('e99fbb7bd1957f14dfc309ff7d50e5d1858a7930');
   });
 });
