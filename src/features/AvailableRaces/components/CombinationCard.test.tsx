@@ -87,4 +87,18 @@ describe('CombinationCard', () => {
       'MuiChip-colorWarning',
     );
   });
+
+  it('cuando isRegistered es true muestra el botón Inscripto seleccionado y deshabilitado', () => {
+    render(
+      <CombinationCard
+        combination={combination}
+        nextRace={nextRace}
+        isRegistered
+      />,
+    );
+
+    const btn = screen.getByRole('button', { name: /inscripto/i });
+    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute('aria-pressed', 'true');
+  });
 });

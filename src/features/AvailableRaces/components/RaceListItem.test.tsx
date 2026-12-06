@@ -71,4 +71,12 @@ describe('RaceListItem (BE #55)', () => {
 
     expect(screen.getByText('0 inscriptos')).toBeInTheDocument();
   });
+
+  it('cuando isRegistered es true muestra botón Inscripto seleccionado y deshabilitado', () => {
+    render(<RaceListItem race={race} user={user} isRegistered />);
+
+    const btn = screen.getByRole('button', { name: /inscripto/i });
+    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute('aria-pressed', 'true');
+  });
 });

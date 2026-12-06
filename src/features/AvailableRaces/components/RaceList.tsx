@@ -11,12 +11,14 @@ type Props = {
   readonly nextRaces: Race[];
   readonly pastRaces: Race[];
   readonly isLoadingRaces: boolean;
+  readonly registeredRaceIds?: ReadonlySet<number>;
 };
 
 export default function RaceList({
   nextRaces,
   pastRaces,
   isLoadingRaces,
+  registeredRaceIds,
 }: Readonly<Props>) {
   const { user } = useUser();
   const [activeTab, setActiveTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -132,7 +134,14 @@ export default function RaceList({
         </div>
       ) : (
         <ul role="list">
-          <RaceListItem key={currentRace.id} race={currentRace} user={user} />
+          <RaceListItem
+            key={currentRace.id}
+            race={currentRace}
+            user={user}
+            isRegistered={Boolean(
+              currentRace.id && registeredRaceIds?.has(currentRace.id),
+            )}
+          />
         </ul>
       )}
     </section>
