@@ -181,4 +181,22 @@ describe('SimulatorArcSelector', () => {
       '/assets/bg-iracing.jpg',
     );
   });
+
+  it('inicia posicionado en el simulador indicado por initialSimulatorId al volver', () => {
+    render(
+      <SimulatorArcSelector
+        groups={simulatorGroupsFixture}
+        initialSimulatorId={2}
+        onSelectSimulator={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'iRacing' })).toHaveAttribute(
+      'data-active',
+      'true',
+    );
+    expect(
+      screen.getByRole('heading', { name: 'iRacing' }),
+    ).toBeInTheDocument();
+  });
 });

@@ -1,7 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { registerUserToRace } from '../../../services/raceService.ts';
 import { User, Race } from '../../../types/entities';
-import { createRacesForCombinationKey } from '../../../utils/queryKeys';
+import {
+  createRacesForCombinationKey,
+  QUERY_KEYS,
+} from '../../../utils/queryKeys';
 import { toast } from '../../../components/ui/useToast.ts';
 import { errorStatus } from '../../../services/apiError.ts';
 
@@ -39,9 +42,14 @@ export function useRaceInscription(user: User | null, race: Race | null) {
           queryKey: createRacesForCombinationKey(race.combination.id),
         });
       }
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.MY_RACES] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.PROFILE] });
     },
 
     onError: (err) => {
+      if (errorStatus(err) === 409) {
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.MY_RACES] });
+      }
       console.error('Error al inscribirse:', err);
       toast({
         variant: 'error',

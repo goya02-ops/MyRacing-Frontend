@@ -26,6 +26,7 @@ export const QUERY_KEYS = {
   // Carreras y combinaciones
   COMBINATIONS: 'currentCombinations',
   RACES_FOR_COMBINATION: 'racesForCombination',
+  MY_RACES: 'myRaceUsers',
 
   // Admin - Simulador
   SIMULATOR_VERSIONS: 'simulatorVersions',

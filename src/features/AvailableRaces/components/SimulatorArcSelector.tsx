@@ -15,6 +15,7 @@ import {
 
 type Props = {
   groups: SimulatorGroup[];
+  initialSimulatorId?: number | null;
   onSelectSimulator: (simulator: Simulator) => void;
 };
 
@@ -54,9 +55,16 @@ function getArcCardTransform(
  */
 export function SimulatorArcSelector({
   groups,
+  initialSimulatorId,
   onSelectSimulator,
 }: Readonly<Props>) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(() => {
+    if (initialSimulatorId == null) return 0;
+    const idx = groups.findIndex(
+      (group) => group.simulator.id === initialSimulatorId,
+    );
+    return idx >= 0 ? idx : 0;
+  });
 
   const count = groups.length;
   const safeIndex = count > 0 ? Math.min(activeIndex, count - 1) : 0;

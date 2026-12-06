@@ -1,4 +1,9 @@
-import { RiCalendarEventLine, RiTimeLine, RiUserLine } from '@remixicon/react';
+import {
+  RiCalendarEventLine,
+  RiCheckLine,
+  RiTimeLine,
+  RiUserLine,
+} from '@remixicon/react';
 import Button from '@mui/material/Button';
 import { Race, User } from '../../../types/entities.ts';
 import { useRaceInscription } from '../hooks/useRaceInscription';
@@ -6,6 +11,7 @@ import { useRaceInscription } from '../hooks/useRaceInscription';
 type Props = {
   readonly race: Race;
   readonly user: User | null;
+  readonly isRegistered?: boolean;
 };
 
 function formatDateTime(value: string): string {
@@ -20,18 +26,23 @@ function formatDateTime(value: string): string {
   });
 }
 
-export function RaceListItem({ race, user }: Readonly<Props>) {
+export function RaceListItem({
+  race,
+  user,
+  isRegistered = false,
+}: Readonly<Props>) {
   const now = new Date();
   const isPast = new Date(race.raceDateTime) < now;
 
   // Incondicional (Rules of Hooks): el hook tolera user/race nulos.
   const { loading, success, handleInscription } = useRaceInscription(user, race);
+  const enrolled = isRegistered || success;
 
   let actionLabel = 'Inscribirse';
   if (loading) {
     actionLabel = 'Inscribiendo...';
-  } else if (success) {
-    actionLabel = 'Inscripto ✅';
+  } else if (enrolled) {
+    actionLabel = 'Inscripto';
   }
 
   return (
@@ -74,19 +85,37 @@ export function RaceListItem({ race, user }: Readonly<Props>) {
           </Button>
         ) : (
           <Button
-            variant="outlined"
+            variant={enrolled ? 'contained' : 'outlined'}
             size="small"
             loading={loading}
+            startIcon={
+              enrolled ? <RiCheckLine size={16} aria-hidden="true" /> : undefined
+            }
+            aria-pressed={enrolled || undefined}
             onClick={() => handleInscription()}
-            disabled={loading || success}
-            sx={{
-              borderColor: 'rgba(246, 187, 32, 0.45)',
-              color: '#F6BB20',
-              '&:hover': {
-                borderColor: '#F6BB20',
-                backgroundColor: 'rgba(246, 187, 32, 0.08)',
-              },
-            }}
+            disabled={loading || enrolled}
+            sx={
+              enrolled
+                ? {
+                    backgroundColor: 'rgba(246, 187, 32, 0.16)',
+                    color: '#F6BB20',
+                    border: '1px solid rgba(246, 187, 32, 0.6)',
+                    fontWeight: 600,
+                    '&.Mui-disabled': {
+                      backgroundColor: 'rgba(246, 187, 32, 0.16)',
+                      color: '#F6BB20',
+                      border: '1px solid rgba(246, 187, 32, 0.6)',
+                    },
+                  }
+                : {
+                    borderColor: 'rgba(246, 187, 32, 0.45)',
+                    color: '#F6BB20',
+                    '&:hover': {
+                      borderColor: '#F6BB20',
+                      backgroundColor: 'rgba(246, 187, 32, 0.08)',
+                    },
+                  }
+            }
           >
             {actionLabel}
           </Button>

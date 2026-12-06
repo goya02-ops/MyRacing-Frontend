@@ -27,6 +27,7 @@ export default function AvailableRaces() {
     loading,
     isLoadingRaces,
     selectedSimulator,
+    lastSimulatorId,
     setSelectedSimulator,
     selectedCombination,
     setSelectedCombination,
@@ -35,6 +36,7 @@ export default function AvailableRaces() {
     filteredCombinations,
     nextRaces,
     pastRaces,
+    registeredRaceIds,
     countdown,
     clearCombination,
     resetSelection,
@@ -62,6 +64,7 @@ export default function AvailableRaces() {
     return (
       <SimulatorArcSelector
         groups={simulatorGroups}
+        initialSimulatorId={lastSimulatorId}
         onSelectSimulator={setSelectedSimulator}
       />
     );
@@ -136,6 +139,9 @@ export default function AvailableRaces() {
                 <CombinationCard
                   combination={selectedCombination}
                   nextRace={nextRace}
+                  isRegistered={Boolean(
+                    nextRace?.id && registeredRaceIds.has(nextRace.id),
+                  )}
                 />
               </div>
               <div className="lg:col-span-12">
@@ -143,6 +149,7 @@ export default function AvailableRaces() {
                   nextRaces={nextRaces}
                   pastRaces={pastRaces}
                   isLoadingRaces={isLoadingRaces}
+                  registeredRaceIds={registeredRaceIds}
                 />
               </div>
             </div>

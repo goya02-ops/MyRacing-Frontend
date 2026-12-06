@@ -1,6 +1,7 @@
 import Button from '@mui/material/Button';
 import {
   RiCalendarEventLine,
+  RiCheckLine,
   RiFlag2Line,
   RiSteering2Line,
 } from '@remixicon/react';
@@ -13,6 +14,7 @@ import { useRaceInscription } from '../hooks/useRaceInscription.ts';
 type Props = {
   readonly combination: Combination;
   readonly nextRace: Race | null;
+  readonly isRegistered?: boolean;
 };
 
 function formatRaceDate(value?: string): string | null {
@@ -28,7 +30,11 @@ function formatRaceDate(value?: string): string | null {
   });
 }
 
-export function CombinationCard({ combination, nextRace }: Readonly<Props>) {
+export function CombinationCard({
+  combination,
+  nextRace,
+  isRegistered = false,
+}: Readonly<Props>) {
   const { user } = useUser();
 
   const canInscribe = !!user && !!nextRace;
@@ -37,6 +43,7 @@ export function CombinationCard({ combination, nextRace }: Readonly<Props>) {
     user,
     nextRace
   );
+  const enrolled = canInscribe && (isRegistered || success);
 
   const nextRaceLabel = formatRaceDate(nextRace?.raceDateTime);
   const validUntil = new Date(combination.dateTo).toLocaleDateString('es-AR');
@@ -46,8 +53,8 @@ export function CombinationCard({ combination, nextRace }: Readonly<Props>) {
     buttonLabel = 'Iniciar sesión para inscribirse';
   } else if (loading) {
     buttonLabel = 'Inscribiendo...';
-  } else if (success) {
-    buttonLabel = 'Inscripto ✅';
+  } else if (enrolled) {
+    buttonLabel = 'Inscripto';
   }
 
   return (
@@ -119,18 +126,38 @@ export function CombinationCard({ combination, nextRace }: Readonly<Props>) {
           variant="contained"
           fullWidth
           loading={loading}
+          startIcon={
+            enrolled ? <RiCheckLine size={18} aria-hidden="true" /> : undefined
+          }
+          aria-pressed={enrolled || undefined}
           onClick={() => canInscribe && handleInscription()}
-          disabled={loading || success || !canInscribe}
-          sx={{
-            py: 1.35,
-            fontWeight: 700,
-            letterSpacing: '0.03em',
-            backgroundColor: '#F6BB20',
-            color: '#050608',
-            '&:hover': {
-              backgroundColor: '#F8CB4C',
-            },
-          }}
+          disabled={loading || enrolled || !canInscribe}
+          sx={
+            enrolled
+              ? {
+                  py: 1.35,
+                  fontWeight: 700,
+                  letterSpacing: '0.03em',
+                  backgroundColor: 'rgba(246, 187, 32, 0.16)',
+                  color: '#F6BB20',
+                  border: '1px solid rgba(246, 187, 32, 0.65)',
+                  '&.Mui-disabled': {
+                    backgroundColor: 'rgba(246, 187, 32, 0.16)',
+                    color: '#F6BB20',
+                    border: '1px solid rgba(246, 187, 32, 0.65)',
+                  },
+                }
+              : {
+                  py: 1.35,
+                  fontWeight: 700,
+                  letterSpacing: '0.03em',
+                  backgroundColor: '#F6BB20',
+                  color: '#050608',
+                  '&:hover': {
+                    backgroundColor: '#F8CB4C',
+                  },
+                }
+          }
         >
           {buttonLabel}
         </Button>
