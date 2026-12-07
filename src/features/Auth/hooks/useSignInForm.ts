@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { signIn } from '../../../services/authService';
+import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT_MESSAGE } from '../passwordRules';
 
 type SignInFormValues = {
   userName: string;
@@ -38,8 +39,8 @@ export function useSignIn({
     if (form.password !== form.confirmPassword) {
       return 'Las contraseñas no coinciden';
     }
-    if (form.password.length < 6) {
-      return 'La contraseña debe tener al menos 6 caracteres';
+    if (form.password.length < MIN_PASSWORD_LENGTH) {
+      return PASSWORD_TOO_SHORT_MESSAGE;
     }
     return null;
   };

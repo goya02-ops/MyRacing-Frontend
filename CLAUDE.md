@@ -20,4 +20,8 @@ cambia, actualizar `AGENTS.md`, no duplicarlo acá.
   primero; nunca pushear directo a `develop` ni `main`.
 - Los subagentes de OpenCode (`.opencode/agents/{tester,programador,juez}.md`)
   describen los roles del pipeline TDD; aplican igual con Claude.
-- Producto y usuarios: `PRODUCT.md`. Skills vendoreadas: `.agents/skills/`.
+- Producto y usuarios: `PRODUCT.md`. Skills vendoreadas: `.agents/skills/`
+  (las usa OpenCode); `.claude/skills` es un symlink a esa carpeta para que
+  Claude Code las liste e invoque sin duplicarlas. Agregar skills siempre en
+  `.agents/skills/`. En Windows el symlink requiere `core.symlinks=true` y
+  modo desarrollador.

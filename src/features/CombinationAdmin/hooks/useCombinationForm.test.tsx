@@ -4,8 +4,12 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { useCombinationForm } from './useCombinationForm';
-import { combinationFixture } from '../../../test/fixtures/combinationAdmin';
+import {
+  combinationFixture,
+  simulatorFixture,
+} from '../../../test/fixtures/combinationAdmin';
 import { fetchSimulatorWithVersions } from '../../../services/simulatorService';
+import type { SimulatorWithVersions } from '../../../services/simulatorService';
 
 vi.mock('../../../services/simulatorService.ts', () => ({
   fetchSimulatorWithVersions: vi.fn(),
@@ -84,14 +88,24 @@ describe('useCombinationForm', () => {
   });
 
   it('carga las versiones del simulador elegido', async () => {
-    mockFetchSimulatorWithVersions.mockResolvedValue({
+    const versions: SimulatorWithVersions = {
       categoryVersions: [
-        { id: 11, status: 'Activa', category: { denomination: 'TC' } },
+        {
+          id: 11,
+          status: 'Activa',
+          category: { denomination: 'TC', abbreviation: 'TC', description: '' },
+        },
       ],
       circuitVersions: [
-        { id: 21, status: 'Activa', circuit: { denomination: 'Oval' } },
+        {
+          id: 21,
+          status: 'Activa',
+          simulator: simulatorFixture(2, 'iRacing'),
+          circuit: { denomination: 'Oval', abbreviation: 'OVL', description: '' },
+        },
       ],
-    } as never);
+    };
+    mockFetchSimulatorWithVersions.mockResolvedValue(versions);
 
     const { result } = renderHook(
       () => useCombinationForm({ initial: combinationFixture() }),

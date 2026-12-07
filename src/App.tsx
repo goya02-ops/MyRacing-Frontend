@@ -1,7 +1,7 @@
 import './index.css';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
-import { setAuthFailureHandler } from './services/apiClient';
+import { setAuthFailureHandler } from './services/authService';
 import { useUser } from './context/UserContext';
 import { ProtectedRoute } from './components/ProtectedRoute.tsx';
 import { Navbar } from './components/NavBar.tsx';

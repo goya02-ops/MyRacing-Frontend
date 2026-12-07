@@ -16,11 +16,7 @@ export async function fetchSimulatorWithVersions(
   const simulator = await fetchOne(Simulator, query);
 
   return {
-    categoryVersions: Array.isArray(simulator.categories)
-      ? simulator.categories
-      : [],
-    circuitVersions: Array.isArray(simulator.circuits)
-      ? simulator.circuits
-      : [],
+    categoryVersions: simulator.categories ?? [],
+    circuitVersions: simulator.circuits ?? [],
   };
 }
