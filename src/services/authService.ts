@@ -6,7 +6,7 @@ export async function logIn(payload: {
   emailOrUsername: string;
   password: string;
 }) {
-  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+  const response = await fetch(`${API_BASE_URL}${API_ROUTES.AUTH.LOGIN}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -23,7 +23,7 @@ export async function signIn(payload: {
   email: string;
   password: string;
 }) {
-  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+  const response = await fetch(`${API_BASE_URL}${API_ROUTES.AUTH.REGISTER}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...payload, type: 'common' }),
@@ -35,7 +35,7 @@ export async function signIn(payload: {
 }
 
 export async function forgotPassword(email: string) {
-  const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+  const response = await fetch(`${API_BASE_URL}${API_ROUTES.AUTH.FORGOT_PASSWORD}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email }),
@@ -84,7 +84,7 @@ export async function logout() {
   const refreshToken = localStorage.getItem('refreshToken');
   if (refreshToken) {
     try {
-      await fetch(`${API_BASE_URL}/auth/logout`, {
+      await fetch(`${API_BASE_URL}${API_ROUTES.AUTH.LOGOUT}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),

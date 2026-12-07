@@ -18,8 +18,66 @@ describe('authService', () => {
     localStorage.clear();
   });
 
+  describe('logIn', () => {
+    it('POSTea las credenciales a la ruta de login declarada en API_ROUTES', async () => {
+      const responseData = { accessToken: 'a', refreshToken: 'r' };
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: vi.fn().mockResolvedValue(responseData),
+      } as unknown as Response);
+
+      const { logIn } = await import('./authService');
+      const result = await logIn({
+        emailOrUsername: 'piloto',
+        password: 'secreta12',
+      });
+
+      expect(mockFetch).toHaveBeenCalledWith(
+        `${API_BASE_URL}${API_ROUTES.AUTH.LOGIN}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            emailOrUsername: 'piloto',
+            password: 'secreta12',
+          }),
+        },
+      );
+      expect(result).toEqual(responseData);
+    });
+  });
+
+  describe('signIn', () => {
+    it('POSTea el alta como usuario común a la ruta de registro declarada en API_ROUTES', async () => {
+      const responseData = { message: 'ok' };
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: vi.fn().mockResolvedValue(responseData),
+      } as unknown as Response);
+      const payload = {
+        userName: 'piloto',
+        realName: 'Piloto Uno',
+        email: 'piloto@test.com',
+        password: 'secreta12',
+      };
+
+      const { signIn } = await import('./authService');
+      const result = await signIn(payload);
+
+      expect(mockFetch).toHaveBeenCalledWith(
+        `${API_BASE_URL}${API_ROUTES.AUTH.REGISTER}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...payload, type: 'common' }),
+        },
+      );
+      expect(result).toEqual(responseData);
+    });
+  });
+
   describe('logout', () => {
-    it('POSTea el grant a /auth/logout con el refresh guardado y limpia los tokens', async () => {
+    it('POSTea el grant a la ruta de logout con el refresh guardado y limpia los tokens', async () => {
       localStorage.setItem('accessToken', 'access-1');
       localStorage.setItem('refreshToken', 'refresh-1');
       localStorage.setItem('user', JSON.stringify({ userName: 'piloto' }));
@@ -28,11 +86,14 @@ describe('authService', () => {
       const { logout } = await import('./authService');
       await logout();
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE_URL}/auth/logout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken: 'refresh-1' }),
-      });
+      expect(mockFetch).toHaveBeenCalledWith(
+        `${API_BASE_URL}${API_ROUTES.AUTH.LOGOUT}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken: 'refresh-1' }),
+        },
+      );
       expect(localStorage.getItem('accessToken')).toBeNull();
       expect(localStorage.getItem('refreshToken')).toBeNull();
       expect(localStorage.getItem('user')).toBeNull();
@@ -60,7 +121,7 @@ describe('authService', () => {
   });
 
   describe('forgotPassword', () => {
-    it('éxito: POST a /auth/forgot-password con JSON, sin token y devuelve data', async () => {
+    it('éxito: POST a la ruta de forgot-password con JSON, sin token y devuelve data', async () => {
       const responseData = { message: 'ok' };
       mockFetch.mockResolvedValue({
         ok: true,
@@ -71,7 +132,7 @@ describe('authService', () => {
       const result = await forgotPassword('test@example.com');
 
       expect(mockFetch).toHaveBeenCalledWith(
-        `${API_BASE_URL}/auth/forgot-password`,
+        `${API_BASE_URL}${API_ROUTES.AUTH.FORGOT_PASSWORD}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

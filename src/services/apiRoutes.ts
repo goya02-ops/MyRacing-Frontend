@@ -1,6 +1,11 @@
 export const API_ROUTES = {
   AUTH: {
+    LOGIN: '/auth/login',
+    REGISTER: '/auth/register',
+    FORGOT_PASSWORD: '/auth/forgot-password',
     RESET_PASSWORD: '/auth/reset-password',
+    LOGOUT: '/auth/logout',
+    REFRESH: '/auth/refresh',
   },
   USERS: {
     ME: '/users/me',

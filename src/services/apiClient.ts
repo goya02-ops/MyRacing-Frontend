@@ -1,10 +1,11 @@
+import { API_ROUTES } from './apiRoutes';
+
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 
 const ACCESS_TOKEN_KEY = 'accessToken';
 const REFRESH_TOKEN_KEY = 'refreshToken';
 const USER_STORAGE_KEY = 'user';
-const REFRESH_ENDPOINT = '/auth/refresh';
 
 // Compatibilidad transitoria mientras el backend migra tokens vencidos/inválidos de 403 a 401.
 const EXPIRED_TOKEN_MESSAGES = new Set([
@@ -86,7 +87,7 @@ async function requestTokenRefresh(): Promise<string> {
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${REFRESH_ENDPOINT}`, {
+    response = await fetch(`${API_BASE_URL}${API_ROUTES.AUTH.REFRESH}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken: storedRefreshToken }),
@@ -151,7 +152,7 @@ export async function fetchWithAuth(
     headers: buildRequestHeaders(options.headers, initialToken),
   });
 
-  if (url.includes(REFRESH_ENDPOINT) || !hasSession) {
+  if (url.includes(API_ROUTES.AUTH.REFRESH) || !hasSession) {
     return response;
   }
 
