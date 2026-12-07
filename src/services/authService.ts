@@ -48,10 +48,12 @@ export async function forgotPassword(email: string) {
   return data;
 }
 
-export async function resetPassword(payload: {
+export type ResetPasswordPayload = {
   token: string;
   newPassword: string;
-}) {
+};
+
+export async function resetPassword(payload: ResetPasswordPayload) {
   const response = await fetch(`${API_BASE_URL}${API_ROUTES.AUTH.RESET_PASSWORD}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

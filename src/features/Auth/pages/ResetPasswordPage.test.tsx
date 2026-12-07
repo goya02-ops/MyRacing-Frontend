@@ -5,8 +5,9 @@ import {
   fireEvent,
   waitFor,
   cleanup,
+  act,
 } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 vi.mock('../../../services/authService', async () => {
@@ -22,18 +23,41 @@ vi.mock('../../../services/authService', async () => {
 import * as authService from '../../../services/authService';
 import ResetPasswordPage from './ResetPasswordPage';
 
-function renderPage() {
+const PAGE_WITH_TOKEN = '/reset-password?token=abc';
+const LOGIN_MARKER = 'Pantalla de login';
+const UNMOUNTED_MARKER = 'Página de reset desmontada';
+const REDIRECT_DELAY_MS = 3000;
+const TOO_SHORT_MESSAGE = 'La contraseña debe tener al menos 8 caracteres';
+
+// El router y el QueryClient sobreviven al rerender: así se puede desmontar
+// solo la página y observar si igual navega a /login.
+function renderPage(initialEntry = PAGE_WITH_TOKEN) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false } },
   });
 
-  render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/reset-password?token=abc']}>
-        <ResetPasswordPage />
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
+  function Tree({ showPage }: { showPage: boolean }) {
+    return (
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <Routes>
+            <Route
+              path="/reset-password"
+              element={
+                showPage ? <ResetPasswordPage /> : <p>{UNMOUNTED_MARKER}</p>
+              }
+            />
+            <Route path="/login" element={<p>{LOGIN_MARKER}</p>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+  }
+
+  const view = render(<Tree showPage />);
+  return {
+    unmountPage: () => view.rerender(<Tree showPage={false} />),
+  };
 }
 
 function fillPasswords(newPassword: string, confirmPassword: string) {
@@ -51,23 +75,64 @@ function submit() {
   );
 }
 
+// Con fake timers el reloj queda quieto: se vacían las tareas pendientes
+// (promesas y notificaciones de react-query) sin consumir la demora del redirect.
+async function flushWithoutAdvancingClock() {
+  for (let i = 0; i < 5; i++) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+  }
+}
+
+async function advanceClock(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
+async function submitSuccessfullyWithFakeTimers() {
+  vi.useFakeTimers();
+  vi.mocked(authService.resetPassword).mockResolvedValue({ message: 'ok' });
+
+  const page = renderPage();
+  fillPasswords('secreta12', 'secreta12');
+  submit();
+  await flushWithoutAdvancingClock();
+  expect(screen.getByText('Contraseña actualizada')).toBeInTheDocument();
+  return page;
+}
+
 describe('ResetPasswordPage', () => {
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     vi.clearAllMocks();
+  });
+
+  it('sin token muestra el aviso de token inválido y el link para pedir otro enlace', () => {
+    renderPage('/reset-password');
+
+    expect(screen.getByText('Token inválido')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /solicitar nuevo enlace/i }),
+    ).toHaveAttribute('href', '/password-recovery');
+    expect(
+      screen.queryByPlaceholderText('Nueva contraseña'),
+    ).not.toBeInTheDocument();
   });
 
   it('al enviar llama al servicio resetPassword con el token y la nueva contraseña', async () => {
     vi.mocked(authService.resetPassword).mockResolvedValue({ message: 'ok' });
 
     renderPage();
-    fillPasswords('secreta1', 'secreta1');
+    fillPasswords('secreta12', 'secreta12');
     submit();
 
     await waitFor(() => {
       expect(authService.resetPassword).toHaveBeenCalledWith({
         token: 'abc',
-        newPassword: 'secreta1',
+        newPassword: 'secreta12',
       });
     });
   });
@@ -78,7 +143,7 @@ describe('ResetPasswordPage', () => {
     );
 
     renderPage();
-    fillPasswords('secreta1', 'secreta1');
+    fillPasswords('secreta12', 'secreta12');
     submit();
 
     await waitFor(() => {
@@ -90,7 +155,7 @@ describe('ResetPasswordPage', () => {
     vi.mocked(authService.resetPassword).mockResolvedValue({ message: 'ok' });
 
     renderPage();
-    fillPasswords('secreta1', 'secreta1');
+    fillPasswords('secreta12', 'secreta12');
     submit();
 
     await waitFor(() => {
@@ -98,23 +163,57 @@ describe('ResetPasswordPage', () => {
     });
   });
 
+  it('tras el éxito redirige al login recién cuando se cumple la demora', async () => {
+    await submitSuccessfullyWithFakeTimers();
+
+    await advanceClock(REDIRECT_DELAY_MS - 1);
+    expect(screen.queryByText(LOGIN_MARKER)).not.toBeInTheDocument();
+
+    await advanceClock(1);
+    expect(screen.getByText(LOGIN_MARKER)).toBeInTheDocument();
+  });
+
+  it('si la página se desmonta antes de la demora, no redirige al login', async () => {
+    const { unmountPage } = await submitSuccessfullyWithFakeTimers();
+
+    unmountPage();
+    await advanceClock(REDIRECT_DELAY_MS);
+
+    expect(screen.queryByText(LOGIN_MARKER)).not.toBeInTheDocument();
+    expect(screen.getByText(UNMOUNTED_MARKER)).toBeInTheDocument();
+  });
+
   it('no llama al servicio si las contraseñas no coinciden', () => {
     renderPage();
-    fillPasswords('secreta1', 'distinta1');
+    fillPasswords('secreta12', 'distinta12');
     submit();
 
     expect(screen.getByText('Las contraseñas no coinciden')).toBeInTheDocument();
     expect(authService.resetPassword).not.toHaveBeenCalled();
   });
 
-  it('no llama al servicio si la contraseña es demasiado corta', () => {
+  it('rechaza una contraseña de 7 caracteres sin llamar al servicio', () => {
     renderPage();
-    fillPasswords('corta', 'corta');
+    fillPasswords('1234567', '1234567');
     submit();
 
-    expect(
-      screen.getByText('La contraseña debe tener al menos 6 caracteres'),
-    ).toBeInTheDocument();
+    expect(screen.getByText(TOO_SHORT_MESSAGE)).toBeInTheDocument();
     expect(authService.resetPassword).not.toHaveBeenCalled();
+  });
+
+  it('acepta una contraseña de exactamente 8 caracteres', async () => {
+    vi.mocked(authService.resetPassword).mockResolvedValue({ message: 'ok' });
+
+    renderPage();
+    fillPasswords('12345678', '12345678');
+    submit();
+
+    expect(screen.queryByText(TOO_SHORT_MESSAGE)).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(authService.resetPassword).toHaveBeenCalledWith({
+        token: 'abc',
+        newPassword: '12345678',
+      });
+    });
   });
 });
