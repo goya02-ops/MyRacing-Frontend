@@ -213,5 +213,41 @@ describe('authService', () => {
         resetPassword({ token: 'token-1', newPassword: 'secreta1' })
       ).rejects.toThrow('Error al restablecer la contraseña');
     });
+    it('es un endpoint público: no adjunta Authorization aunque haya sesión guardada', async () => {
+      localStorage.setItem('accessToken', 'access-1');
+      mockFetch.mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: vi.fn().mockResolvedValue({ message: 'ok' }),
+      } as unknown as Response);
+
+      const { resetPassword } = await import('./authService');
+      await resetPassword({ token: 'token-1', newPassword: 'secreta12' });
+
+      const [, options] = mockFetch.mock.calls[0] as [string, RequestInit];
+      expect(new Headers(options.headers).has('Authorization')).toBe(false);
+    });
+
+    it('ante un 401 no intenta refrescar la sesión y lanza el mensaje del servidor', async () => {
+      localStorage.setItem('accessToken', 'access-1');
+      localStorage.setItem('refreshToken', 'refresh-1');
+      const unauthorized = {
+        ok: false,
+        status: 401,
+        json: vi.fn().mockResolvedValue({ message: 'Token de recuperación inválido' }),
+      };
+      mockFetch.mockResolvedValue({
+        ...unauthorized,
+        clone: () => unauthorized,
+      } as unknown as Response);
+
+      const { resetPassword } = await import('./authService');
+      await expect(
+        resetPassword({ token: 'token-1', newPassword: 'secreta12' })
+      ).rejects.toThrow('Token de recuperación inválido');
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(localStorage.getItem('refreshToken')).toBe('refresh-1');
+    });
   });
 });

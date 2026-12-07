@@ -1,4 +1,4 @@
-import { API_BASE_URL, fetchWithAuth } from './apiClient';
+import { API_BASE_URL } from './apiClient';
 import { API_ROUTES } from './apiRoutes';
 import { errorMessageFrom } from './apiError';
 
@@ -52,8 +52,9 @@ export async function resetPassword(payload: {
   token: string;
   newPassword: string;
 }) {
-  const response = await fetchWithAuth(API_ROUTES.AUTH.RESET_PASSWORD, {
+  const response = await fetch(`${API_BASE_URL}${API_ROUTES.AUTH.RESET_PASSWORD}`, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
 
