@@ -1,6 +1,9 @@
-import { API_BASE_URL } from './apiClient';
+import { API_BASE_URL, clearStoredSession } from './apiClient';
 import { API_ROUTES } from './apiRoutes';
 import { errorMessageFrom } from './apiError';
+
+// La UI maneja la sesión a través de esta capa: apiClient es interno a services.
+export { clearStoredSession, setAuthFailureHandler } from './apiClient';
 
 export async function logIn(payload: {
   emailOrUsername: string;
@@ -96,7 +99,5 @@ export async function logout() {
       console.error('Error al hacer logout:', error);
     }
   }
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
-  localStorage.removeItem('user');
+  clearStoredSession();
 }
