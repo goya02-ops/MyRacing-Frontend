@@ -9,8 +9,10 @@ import {
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { User } from '../types/entities';
-import { logout as revokeSession } from '../services/authService';
-import { clearStoredSession } from '../services/apiClient';
+import {
+  logout as revokeSession,
+  clearStoredSession,
+} from '../services/authService';
 
 interface UserContextType {
   user: User | null;

@@ -2,7 +2,11 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 
 import { fetchSimulatorWithVersions } from './simulatorService';
 import { fetchOne } from './apiService';
-import { Simulator } from '../types/entities';
+import {
+  Simulator,
+  type CategoryVersion,
+  type CircuitVersion,
+} from '../types/entities';
 
 vi.mock('./apiService.ts', () => ({
   fetchOne: vi.fn(),
@@ -10,19 +14,33 @@ vi.mock('./apiService.ts', () => ({
 
 const mockFetchOne = vi.mocked(fetchOne);
 
+const categoryVersion: CategoryVersion = { id: 11, status: 'Activa' };
+const circuitVersion: CircuitVersion = {
+  id: 21,
+  status: 'Activa',
+  simulator: { name: 'iRacing', status: 'Activo' },
+  circuit: {
+    id: 5,
+    denomination: 'Interlagos',
+    abbreviation: 'INT',
+    description: '',
+  },
+};
+
 describe('simulatorService', () => {
   afterEach(() => {
     mockFetchOne.mockReset();
   });
 
   it('devuelve las versiones de categoría y circuito del simulador', async () => {
-    mockFetchOne.mockResolvedValue({
+    const simulator: Simulator = {
       id: 2,
       name: 'iRacing',
       status: 'Activo',
-      categories: [{ id: 11 }],
-      circuits: [{ id: 21 }],
-    } as never);
+      categories: [categoryVersion],
+      circuits: [circuitVersion],
+    };
+    mockFetchOne.mockResolvedValue(simulator);
 
     const result = await fetchSimulatorWithVersions(2);
 
@@ -30,16 +48,13 @@ describe('simulatorService', () => {
       Simulator,
       expect.objectContaining({ id: 2 }),
     );
-    expect(result.categoryVersions).toEqual([{ id: 11 }]);
-    expect(result.circuitVersions).toEqual([{ id: 21 }]);
+    expect(result.categoryVersions).toEqual([categoryVersion]);
+    expect(result.circuitVersions).toEqual([circuitVersion]);
   });
 
   it('si el simulador no trae categorías ni circuitos, devuelve listas vacías', async () => {
-    mockFetchOne.mockResolvedValue({
-      id: 2,
-      name: 'iRacing',
-      status: 'Activo',
-    } as never);
+    const simulator: Simulator = { id: 2, name: 'iRacing', status: 'Activo' };
+    mockFetchOne.mockResolvedValue(simulator);
 
     const result = await fetchSimulatorWithVersions(2);
 
