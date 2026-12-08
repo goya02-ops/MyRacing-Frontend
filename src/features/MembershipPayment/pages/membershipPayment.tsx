@@ -154,9 +154,9 @@ export default function MembershipPage() {
                     className="w-[115%] max-w-none -ml-6 object-contain"
                     style={{
                       WebkitMaskImage:
-                        'radial-gradient(ellipse 80% 78% at 50% 52%, #000 60%, transparent 100%)',
+                        'radial-gradient(ellipse 48% 46% at 50% 52%, #000 58%, transparent 96%)',
                       maskImage:
-                        'radial-gradient(ellipse 80% 78% at 50% 52%, #000 60%, transparent 100%)',
+                        'radial-gradient(ellipse 48% 46% at 50% 52%, #000 58%, transparent 96%)',
                     }}
                   />
                 </div>
