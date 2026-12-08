@@ -68,10 +68,6 @@ describe('CI gate', () => {
 
 describe('CI gate: E2E contra el backend con admin semilla', () => {
   const e2eJob = jobBlock(ciYml, 'e2e');
-  const backendRef =
-    /repository:\s*goya02-ops\/MyRacing-Backend[\s\S]*?^\s*ref:\s*(\S+)/m.exec(
-      e2eJob,
-    )?.[1] ?? '';
 
   it('el job e2e expone SEED_ADMIN_EMAIL con un email @test.com a backend y Playwright', () => {
     expect(jobEnv(e2eJob)).toMatch(/^\s*SEED_ADMIN_EMAIL:\s*\S+@test\.com\s*$/m);
@@ -95,8 +91,111 @@ describe('CI gate: E2E contra el backend con admin semilla', () => {
   it('ci.yml no asigna SEED_ADMIN_PASSWORD en ningún env (pisaría la password generada)', () => {
     expect(ciYml).not.toMatch(/^\s*SEED_ADMIN_PASSWORD:/m);
   });
+});
 
-  it('el backend del E2E sigue fijado por SHA completo, no por rama', () => {
-    expect(backendRef).toMatch(/^[0-9a-f]{40}$/);
+// Condición `if:` que restringe un job a PRs contra main y pushes a main.
+const SOLO_MAIN =
+  /if:[\s\S]*github\.base_ref == 'main'[\s\S]*github\.ref == 'refs\/heads\/main'/;
+
+describe('CI gate: backend del E2E según la rama destino', () => {
+  const e2eJob = jobBlock(ciYml, 'e2e');
+  const steps = jobSteps(e2eJob);
+  const resuelveBackend = steps.findIndex((step) =>
+    /git ls-remote\s+\S*goya02-ops\/MyRacing-Backend\S*\s+refs\/heads\/develop/.test(
+      step,
+    ),
+  );
+  const pasoResolucion = steps[resuelveBackend] ?? '';
+  const idResolucion = /^\s*id:\s*(\S+)\s*$/m.exec(pasoResolucion)?.[1] ?? '';
+  const checkoutBackend = steps.findIndex((step) =>
+    /repository:\s*goya02-ops\/MyRacing-Backend/.test(step),
+  );
+  const refBackend =
+    /^\s*ref:\s*(.+?)\s*$/m.exec(steps[checkoutBackend] ?? '')?.[1] ?? '';
+
+  it('fija en el env del job el SHA completo del backend validado para el release', () => {
+    expect(jobEnv(e2eJob)).toMatch(/^\s*BACKEND_RELEASE_SHA:\s*[0-9a-f]{40}\s*$/m);
+  });
+
+  it('fuera de main resuelve el HEAD de backend/develop al correr', () => {
+    expect(resuelveBackend).toBeGreaterThanOrEqual(0);
+    expect(pasoResolucion).toMatch(/TARGET_BRANCH:\s*\$\{\{\s*github\.base_ref \|\| github\.ref_name\s*\}\}/);
+  });
+
+  it('contra main usa el SHA fijado para el release', () => {
+    expect(pasoResolucion).toMatch(/"\$TARGET_BRANCH" = "main"[\s\S]*sha="\$BACKEND_RELEASE_SHA"/);
+  });
+
+  it('registra en el log el SHA del backend que va a usar y valida que sea un SHA completo', () => {
+    expect(pasoResolucion).toMatch(/echo "Backend para el E2E: \$sha/);
+    expect(pasoResolucion).toContain('^[0-9a-f]{40}$');
+  });
+
+  it('clona el backend en el SHA resuelto, no en una rama', () => {
+    expect(idResolucion).not.toBe('');
+    expect(checkoutBackend).toBeGreaterThan(resuelveBackend);
+    expect(refBackend).toBe(`\${{ steps.${idResolucion}.outputs.sha }}`);
+  });
+});
+
+describe('CI gate: checks obligatorios', () => {
+  it('escanea secretos con gitleaks fijado por SHA sobre el historial del cambio', () => {
+    const job = jobBlock(ciYml, 'secrets-scan');
+    expect(job).toMatch(/uses:\s*gitleaks\/gitleaks-action@[0-9a-f]{40}\b/);
+    expect(job).toMatch(/fetch-depth:\s*0/);
+    expect(job).not.toMatch(/^\s*if:/m);
+  });
+
+  it('el script `test:coverage:report` genera lcov sin aplicar el umbral del 80%', () => {
+    const script = packageJson.scripts?.['test:coverage:report'] ?? '';
+    expect(script).toMatch(/^vitest run --coverage\b/);
+    expect(script).toContain('--coverage.reporter=lcov');
+    for (const metrica of ['lines', 'functions', 'branches', 'statements']) {
+      expect(script).toContain(`--coverage.thresholds.${metrica}=0`);
+    }
+  });
+
+  it('el análisis de SonarCloud corre en develop y main con cobertura y espera el Quality Gate', () => {
+    const job = jobBlock(ciYml, 'sonar');
+    expect(job).not.toMatch(/^\s*if:/m);
+    expect(job).toMatch(/run:\s*pnpm test:coverage:report\s*$/m);
+    expect(job).toMatch(/uses:\s*SonarSource\/sonarqube-scan-action@[0-9a-f]{40}\b/);
+    expect(job).toContain('-Dsonar.qualitygate.wait=true');
+    expect(job).toMatch(/fetch-depth:\s*0/);
+  });
+
+  it('sonar-project.properties toma la cobertura del lcov de vitest', () => {
+    const propiedades = readFileSync(
+      join(process.cwd(), 'sonar-project.properties'),
+      'utf-8',
+    );
+    expect(propiedades).toMatch(/^sonar\.projectKey=goya02-ops_MyRacing-Frontend$/m);
+    expect(propiedades).toMatch(/^sonar\.javascript\.lcov\.reportPaths=coverage\/lcov\.info$/m);
+  });
+
+  it('la cobertura total ≥80% y el Quality Gate del proyecto solo corren contra main', () => {
+    expect(jobBlock(ciYml, 'coverage')).toMatch(SOLO_MAIN);
+    expect(jobBlock(ciYml, 'coverage')).toMatch(/run:\s*pnpm test:coverage\s*$/m);
+    expect(jobBlock(ciYml, 'quality-gate')).toMatch(SOLO_MAIN);
+  });
+});
+
+describe('CI gate: secretos', () => {
+  const jobsConSecretos = ciYml
+    .split(/^(?= {2}[\w-]+:$)/m)
+    .slice(1)
+    .filter((block) => /secrets\.(?!SONAR_TOKEN\b|GITHUB_TOKEN\b)\w+/.test(block))
+    .map((block) => block.split(':')[0].trim());
+
+  it('los secretos del E2E solo los ve el job e2e', () => {
+    expect(jobsConSecretos).toEqual(['e2e']);
+  });
+
+  it('no usa `pull_request_target` (expondría secretos a PRs de forks)', () => {
+    expect(ciYml).not.toContain('pull_request_target');
+  });
+
+  it('el token del workflow es de solo lectura por defecto', () => {
+    expect(ciYml).toMatch(/^permissions:\n {2}contents: read$/m);
   });
 });
