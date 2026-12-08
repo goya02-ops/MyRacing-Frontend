@@ -42,11 +42,13 @@ describe('CI secrets', () => {
     }
   });
 
-  it('ci.yml no contiene la password MySQL hardcodeada', () => {
-    expect(ciYml).not.toContain('MiR@cing_2025!');
-  });
-
-  it('ci.yml no contiene la password root hardcodeada', () => {
-    expect(ciYml).not.toContain('root_password_segura');
+  it('toda clave `MYSQL_PASSWORD:` / `MYSQL_ROOT_PASSWORD:` sale de un secret', () => {
+    const mysqlPasswordLines = ciYml
+      .split('\n')
+      .filter((line) => /^\s*MYSQL_(ROOT_)?PASSWORD:/.test(line));
+    expect(mysqlPasswordLines.length).toBeGreaterThan(0);
+    for (const line of mysqlPasswordLines) {
+      expect(line).toMatch(/\$\{\{\s*secrets\.\w+\s*\}\}/);
+    }
   });
 });

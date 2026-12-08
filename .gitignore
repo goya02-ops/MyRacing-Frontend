@@ -59,3 +59,6 @@ Thumbs.db
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
 # impeccable-ignore-end
+
+# Permisos personales de Claude Code
+.claude/settings.local.json

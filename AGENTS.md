@@ -2,7 +2,9 @@
 
 React 19 + Vite 7 + TS + Tailwind 3/Tremor + TanStack Query. pnpm 12, Node 22.
 
-Metodología, gates, E2E de pagos, Sonar y skills: ver `../AGENTS.md` (raíz DevOps, fuente canónica).
+Metodología, gates, roles TDD, sesiones, E2E de pagos, Sonar y skills: ver `../MyRacing-DevOps/AGENTS.md`
+(carpeta hermana, fuente canónica). Roles del pipeline en `.claude/agents/` y `.opencode/agents/`
+(mismo cuerpo, lo controla `src/test/agent-roles.test.ts`). Producto y usuarios: `PRODUCT.md`.
 Tablero Kanban `MyRacing`: al abrir la PR contra `develop`, la issue pasa a **In review** (flujo completo en `README.md`).
 
 ## Verificación

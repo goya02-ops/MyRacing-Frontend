@@ -1,23 +1,25 @@
 # CLAUDE.md - MyRacing Frontend
 
-La fuente de verdad para agentes es `AGENTS.md` (compartido con OpenCode).
-Este archivo solo lo importa y agrega lo propio de Claude Code; si algo
-cambia, actualizar `AGENTS.md`, no duplicarlo acá.
+Las convenciones de este repo están en `AGENTS.md` y la metodología del equipo
+en el `AGENTS.md` de `MyRacing-DevOps` (carpeta hermana). Claude Code carga
+los dos:
 
 @AGENTS.md
+@../MyRacing-DevOps/AGENTS.md
 
-## Contexto adicional
+Si `MyRacing-DevOps` no está clonado al lado, el segundo import no carga:
+leé ese `AGENTS.md` en GitHub (`goya02-ops/MyRacing-DevOps`, rama `main`)
+antes de empezar.
 
-- Metodología (TDD tester → programador → juez, gates de `develop`/`main`,
-  Sonar, ramas por issue) está en el `AGENTS.md` del repo **MyRacing-DevOps**.
-  Si el frontend está clonado dentro de esa carpeta, se importa acá:
+## Solo para Claude Code
 
-@../AGENTS.md
-
-- Si no está disponible (clon suelto del frontend), lo mínimo a respetar:
-  rama por issue `feature/<id-tema>` → PR a `develop`; commits atómicos
-  convencionales (`feat:`/`fix:`/`refactor:`/`test:`/`chore:`); test en rojo
-  primero; nunca pushear directo a `develop` ni `main`.
-- Los subagentes de OpenCode (`.opencode/agents/{tester,programador,juez}.md`)
-  describen los roles del pipeline TDD; aplican igual con Claude.
-- Producto y usuarios: `PRODUCT.md`. Skills vendoreadas: `.agents/skills/`.
+- Roles del pipeline TDD como subagentes en `.claude/agents/` (`tester`,
+  `programador`, `juez`). El cuerpo es el mismo que en `.opencode/agents/`:
+  si cambiás uno, cambiá el otro (`src/test/agent-roles.test.ts` lo exige).
+- Skills: `.claude/skills` es un symlink a `.agents/skills/` para listarlas e
+  invocarlas sin duplicarlas. Agregar skills siempre en `.agents/skills/`.
+  En Windows el symlink requiere `core.symlinks=true` y modo desarrollador.
+- MCPs: `.mcp.json` (Claude Code) y `opencode.json` (OpenCode) declaran los
+  mismos servers; si cambia uno, cambian los dos en el mismo commit. Sintaxis
+  de variables: `${VAR}` acá, `{env:VAR}` en OpenCode.
+- `.claude/settings.local.json` es personal y está en `.gitignore`.

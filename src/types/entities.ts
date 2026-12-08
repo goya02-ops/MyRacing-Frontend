@@ -30,8 +30,8 @@ export class Simulator {
   id?: number;
   name: string = '';
   status: string = '';
-  categories?: CategoryVersion;
-  circuits?: CircuitVersion;
+  categories?: CategoryVersion[];
+  circuits?: CircuitVersion[];
 }
 
 export class CategoryVersion {

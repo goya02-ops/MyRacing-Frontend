@@ -4,6 +4,7 @@ import {
   fetchWithAuth,
   setAuthFailureHandler,
 } from './apiClient';
+import { API_ROUTES } from './apiRoutes';
 
 function createJsonResponse(
   status: number,
@@ -97,7 +98,7 @@ describe('apiClient / fetchWithAuth', () => {
     expect(mockFetch).toHaveBeenCalledTimes(3);
     expect(mockFetch).toHaveBeenNthCalledWith(
       2,
-      `${API_BASE_URL}/auth/refresh`,
+      `${API_BASE_URL}${API_ROUTES.AUTH.REFRESH}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
