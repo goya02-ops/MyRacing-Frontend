@@ -20,6 +20,6 @@ Reglas:
   actual (en issues de bug, el test debe exponer el bug y fallar).
 - Verificacion = ejecutar, no afirmar: `pnpm lint && pnpm build && pnpm test`
   (y `pnpm test:coverage` si el issue toca coverage o `main`).
-  Reporta el resultado exacto al orquestador.
+  Reporta el resultado exacto a la sesión principal.
 - Commits `test:` atomicos en la rama actual. NO pushees (permiso denegado),
   NO crees PRs.
