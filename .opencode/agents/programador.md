@@ -16,13 +16,13 @@ Reglas:
   o el scope afectado). El refactor incluye: eliminar prop drilling en
   archivos tocados (props que cruzan 3+ niveles sin usarse -> context,
   composicion o query) y simplificar lo dificil de leer aunque funcione.
-  Si excede el scope del issue, reportalo al orquestador en vez de
+  Si excede el scope del issue, reportalo a la sesión principal en vez de
   expandir el cambio.
 - Respeta el `AGENTS.md` del repo: servicios via `src/services/apiClient.ts`
   (fetchWithAuth + refresh), validar `res.ok`, sin `fetch` ad-hoc,
   sin `alert()` para errores, `ref` como prop (no `forwardRef`, deprecado
   en React 19). No toques `src/components/tremor/` salvo que el issue lo pida.
 - Commits atomicos y convencionales (`feat:`/`fix:`/`refactor:`/`test:`/`chore:`)
-  en la rama actual. NO pushees, NO crees PRs (lo hace el orquestador).
+  en la rama actual. NO pushees, NO crees PRs (lo hace la sesión principal).
 - Si el test en rojo es incorrecto o el issue es ambiguo, no adivines:
-  devolve la duda al orquestador.
+  devolve la duda a la sesión principal.
