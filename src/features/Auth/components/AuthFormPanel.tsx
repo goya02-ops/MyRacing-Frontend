@@ -17,7 +17,7 @@ interface AuthFormPanelProps {
 }
 
 const formPanelBaseClasses =
-  'absolute top-0 h-full w-1/2 flex flex-col items-center px-10 py-12 bg-gray-950/20 backdrop-blur-lg border border-gray-700/50 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-y-auto';
+  'flex flex-col items-center bg-gray-950/20 backdrop-blur-lg border border-gray-700/50 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-y-auto md:absolute md:top-0 md:left-0 md:h-full md:w-1/2 md:px-10 md:py-12';
 
 export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
   type,
@@ -26,22 +26,24 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
 }) => {
   const isLogin = type === 'login';
   const showSuccess = !isLogin && !!logic.successMessage;
+  const isVisiblePanel = isLogin ? !isActive : isActive;
 
-  // Lógica de animación para el panel
-  const animationClasses = `${formPanelBaseClasses} left-0 z-${
-    isLogin ? 20 : 10
+  // En móvil (< md) solo se muestra el panel activo a ancho completo;
+  // en escritorio (md+) ambos paneles mantienen la transición deslizante 50/50.
+  const animationClasses = `${formPanelBaseClasses} ${
+    isLogin ? 'z-20' : 'z-10'
   } ${
-    isActive ? 'translate-x-full rounded-r-2xl' : 'translate-x-0 rounded-l-2xl'
+    isVisiblePanel
+      ? 'relative w-full rounded-2xl px-5 py-8 sm:px-8 opacity-100 pointer-events-auto'
+      : 'hidden md:flex md:opacity-0 md:pointer-events-none'
+  } ${
+    isActive
+      ? 'md:translate-x-full md:rounded-r-2xl md:rounded-l-none'
+      : 'md:translate-x-0 md:rounded-l-2xl md:rounded-r-none'
   }`;
 
-  // Lógica de visibilidad
-  const visibilityStyle = {
-    pointerEvents: (isLogin ? !isActive : isActive) ? 'auto' : 'none',
-    opacity: (isLogin ? !isActive : isActive) ? 1 : 0,
-  } as React.CSSProperties; // Asertar como CSSProperties
-
   return (
-    <div className={animationClasses} style={visibilityStyle}>
+    <div className={animationClasses}>
       <h1 className="text-3xl font-bold text-gray-100">
         {isLogin ? 'Iniciar Sesión' : 'Crear Cuenta'}
       </h1>

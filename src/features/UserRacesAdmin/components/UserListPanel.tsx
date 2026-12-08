@@ -28,20 +28,22 @@ const UserListPanel: React.FC<UserListPanelProps> = ({
   }, [users, userSearchTerm]);
 
   return (
-    <div className="flex-none md:w-72 md:border-r md:border-white/[0.08] md:pr-6">
-      <h3 className="mb-3 font-poppins text-sm font-semibold uppercase tracking-wider text-[#DAD2C8]/70">
-        Usuarios
+    <div className="flex-none md:w-72 md:border-r md:border-[#1F1D1A] md:pr-6">
+      <h3 className="mb-3 font-sans text-sm font-semibold text-[#D6CEC2]">
+        Pilotos
       </h3>
 
       <div className="relative mb-4">
         <RiSearchLine
           size={16}
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#DAD2C8]/45"
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#A89F94]"
         />
         <input
-          type="text"
-          placeholder="Buscar por usuario o nombre..."
-          className="w-full rounded-lg border border-white/10 bg-[#060606] py-2 pl-9 pr-8 font-poppins text-sm text-white placeholder-[#DAD2C8]/40 transition-colors focus:border-[#F6BB20] focus:outline-none"
+          type="search"
+          aria-label="Buscar por usuario o nombre"
+          placeholder="Buscar piloto..."
+          className="w-full rounded-lg border border-[#1F1D1A] bg-[#0F0E0D] py-2 pl-9 pr-8 font-sans text-sm text-white placeholder-[#A89F94] transition-colors focus-visible:border-[#F6BB20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20]/40"
           value={userSearchTerm}
           onChange={(e) => setUserSearchTerm(e.target.value)}
         />
@@ -50,7 +52,7 @@ const UserListPanel: React.FC<UserListPanelProps> = ({
           <button
             type="button"
             onClick={() => setUserSearchTerm('')}
-            className="absolute right-0 top-0 flex h-full w-8 items-center justify-center text-[#DAD2C8]/50 transition-colors hover:text-white"
+            className="absolute right-0 top-0 flex h-full w-8 items-center justify-center rounded-r-lg text-[#B8AFA4] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20]"
             aria-label="Limpiar búsqueda de usuario"
           >
             <RiCloseLine size={16} />
@@ -58,9 +60,9 @@ const UserListPanel: React.FC<UserListPanelProps> = ({
         )}
       </div>
 
-      <div className="max-h-[55vh] space-y-1.5 overflow-y-auto pr-1">
+      <div className="max-h-[55vh] space-y-1.5 overflow-y-auto hero-scroll pr-1">
         {filteredUsers.length === 0 ? (
-          <p className="py-6 text-center font-poppins text-xs text-[#DAD2C8]/50">
+          <p className="py-6 text-center font-sans text-xs text-[#B8AFA4]">
             No se encontraron usuarios
           </p>
         ) : (
@@ -71,16 +73,16 @@ const UserListPanel: React.FC<UserListPanelProps> = ({
                 key={user.id}
                 type="button"
                 onClick={() => handleUserSelect(user.id!)}
-                className={`w-full rounded-lg border-l-2 px-3 py-2.5 text-left transition-colors ${
+                className={`w-full rounded-lg px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20] ${
                   isSelected
-                    ? 'border-[#F6BB20] bg-[#F6BB20]/10 text-[#F6BB20]'
-                    : 'border-transparent bg-[#060606] text-[#DAD2C8]/85 hover:bg-white/[0.04] hover:text-white'
+                    ? 'bg-[#F6BB20]/15 text-[#F6BB20]'
+                    : 'bg-[#0F0E0D] text-[#E5DFD7] hover:bg-[#151412] hover:text-white'
                 }`}
               >
-                <div className="truncate font-poppins text-sm font-medium">
+                <div className="truncate font-sans text-sm font-medium">
                   {user.userName}
                 </div>
-                <div className="truncate font-poppins text-xs text-[#DAD2C8]/55">
+                <div className="truncate font-sans text-xs text-[#B8AFA4]">
                   {user.realName}
                 </div>
               </button>

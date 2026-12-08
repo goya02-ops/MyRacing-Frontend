@@ -64,4 +64,25 @@ describe('UserRaceHistory', () => {
     expect(screen.getByText('P1')).toBeInTheDocument();
     expect(screen.getByText('▲ +2')).toBeInTheDocument();
   });
+
+  it('muestra "—" cuando las posiciones son nulas o pendientes', () => {
+    render(
+      <MemoryRouter>
+        <UserRaceHistory
+          results={[
+            {
+              id: 3,
+              registrationDateTime: '2026-12-01T12:00:00.000Z',
+              startPosition: null,
+              finishPosition: null,
+              race: { raceDateTime: '2026-12-02T20:00:00.000Z' },
+            },
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.queryByText(/^P$/)).not.toBeInTheDocument();
+  });
 });

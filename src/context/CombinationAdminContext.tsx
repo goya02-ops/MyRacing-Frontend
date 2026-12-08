@@ -15,6 +15,7 @@ export interface CombinationAdminContextType {
   filteredList: Combination[];
   editing: Combination | null;
   isCreating: boolean;
+  isSaving?: boolean;
   handleSave: (combination: Combination) => void;
   handleCancel: () => void;
   handleEditCombination: (combination: Combination) => void;

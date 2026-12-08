@@ -163,7 +163,7 @@ export function CategoryHeroCarousel({
       />
 
       {/* Contenido principal */}
-      <div className="relative z-10 flex-1 mx-auto w-full max-w-[1640px] px-5 sm:px-8 lg:px-14 xl:px-20 pt-28 pb-28 sm:pb-24 flex flex-col justify-end gap-6">
+      <div className="relative z-10 flex-1 mx-auto w-full max-w-[1640px] px-5 sm:px-8 lg:px-14 xl:px-20 pt-28 pb-10 sm:pb-24 flex flex-col justify-end gap-6">
         <h1 className="sr-only">Carreras Disponibles</h1>
 
         {onBackToSimulators && (

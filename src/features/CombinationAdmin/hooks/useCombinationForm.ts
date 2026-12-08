@@ -4,6 +4,7 @@ import {
   Combination,
   CategoryVersion,
   CircuitVersion,
+  type Simulator,
 } from '../../../types/entities.ts';
 import { useState, useCallback, useMemo } from 'react';
 import { QUERY_KEYS } from '../../../utils/queryKeys';
@@ -11,6 +12,7 @@ import { toId } from '../../../utils/entityId.ts';
 
 interface UseCombinationFormProps {
   initial: Combination;
+  simulators?: readonly Simulator[];
 }
 
 interface UseCombinationFormReturn {
@@ -26,15 +28,26 @@ interface UseCombinationFormReturn {
 
 export function useCombinationForm({
   initial,
+  simulators = [],
 }: UseCombinationFormProps): UseCombinationFormReturn {
-    
   const initialSimulatorId = useMemo(() => {
-    if (initial.id && initial.categoryVersion && typeof initial.categoryVersion === 'object') {
-        const sim = initial.categoryVersion.simulator;
-        return typeof sim === 'object' ? sim.id : sim;
+    if (!initial.id) return undefined;
+
+    for (const version of [initial.categoryVersion, initial.circuitVersion]) {
+      if (!version || typeof version !== 'object') continue;
+      const sim = version.simulator;
+      if (typeof sim === 'number') return sim;
+      if (sim && typeof sim === 'object') {
+        if (typeof sim.id === 'number') return sim.id;
+        if (sim.name) {
+          const matched = simulators.find((item) => item.name === sim.name);
+          if (typeof matched?.id === 'number') return matched.id;
+        }
+      }
     }
+
     return undefined;
-  }, [initial]);
+  }, [initial, simulators]);
   
   const [form, setForm] = useState<Combination>(() => ({
     ...initial,

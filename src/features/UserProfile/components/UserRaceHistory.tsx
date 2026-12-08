@@ -5,8 +5,8 @@ import { RiArrowLeftSLine, RiArrowRightSLine } from '@remixicon/react';
 export interface ProfileRaceResult {
   readonly id?: number;
   readonly registrationDateTime: string | Date;
-  readonly startPosition: number;
-  readonly finishPosition: number;
+  readonly startPosition?: number | null;
+  readonly finishPosition?: number | null;
   readonly race?: { raceDateTime?: string | Date } | null;
 }
 
@@ -46,7 +46,17 @@ function getVisibleWindow(total: number, activeIndex: number) {
   return { start, end: start + MAX_VISIBLE_DOTS };
 }
 
-function getDeltaBadge(startPosition: number, finishPosition: number) {
+function hasValidPosition(value: number | null | undefined): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+function getDeltaBadge(
+  startPosition: number | null | undefined,
+  finishPosition: number | null | undefined
+) {
+  if (!hasValidPosition(startPosition) || !hasValidPosition(finishPosition)) {
+    return null;
+  }
   const delta = startPosition - finishPosition;
   if (delta > 0) {
     return { text: `▲ +${delta}`, toneClass: 'text-emerald-400' };
@@ -91,7 +101,9 @@ export const UserRaceHistory: React.FC<UserRaceHistoryProps> = ({
   const summary = stats ?? {
     totalRaces: count,
     victories: results.filter((r) => r.finishPosition === 1).length,
-    podiums: results.filter((r) => r.finishPosition <= 3).length,
+    podiums: results.filter(
+      (r) => hasValidPosition(r.finishPosition) && r.finishPosition <= 3
+    ).length,
   };
 
   const delta = activeRace
@@ -181,7 +193,7 @@ export const UserRaceHistory: React.FC<UserRaceHistoryProps> = ({
                       onClick={() => setSelectedIndex(actualIndex)}
                       aria-label={`Carrera ${actualIndex + 1} (${raceDate})`}
                       aria-pressed={isActive}
-                      className={`h-3.5 w-3.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20] ${
+                      className={`h-3.5 w-3.5 rounded-full transition-[transform,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20] ${
                         isActive
                           ? 'scale-125 bg-[#F6BB20] ring-4 ring-[#F6BB20]/25'
                           : 'bg-white hover:scale-110 hover:bg-[#DAD2C8]'
@@ -227,7 +239,9 @@ export const UserRaceHistory: React.FC<UserRaceHistoryProps> = ({
                 Pos. Salida
               </p>
               <p className="mt-0.5 text-lg font-bold text-white tabular-nums">
-                P{activeRace.startPosition}
+                {hasValidPosition(activeRace.startPosition)
+                  ? `P${activeRace.startPosition}`
+                  : '—'}
               </p>
             </div>
 
@@ -237,7 +251,9 @@ export const UserRaceHistory: React.FC<UserRaceHistoryProps> = ({
               </p>
               <div className="mt-0.5 flex items-baseline gap-1.5">
                 <p className="text-lg font-bold text-white tabular-nums">
-                  P{activeRace.finishPosition}
+                  {hasValidPosition(activeRace.finishPosition)
+                    ? `P${activeRace.finishPosition}`
+                    : '—'}
                 </p>
                 {delta && (
                   <span className={`text-xs font-semibold ${delta.toneClass}`}>

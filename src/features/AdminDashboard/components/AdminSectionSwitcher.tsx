@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   type RemixiconComponentType,
   RiFlagLine,
@@ -9,10 +10,11 @@ import {
   RiVipCrownLine,
 } from '@remixicon/react';
 import type { AdminSection } from '../hooks/useAdminSection';
+import { ADMIN_PANEL_SURFACE_CLASS } from './adminTableStyles';
 
 interface AdminSectionSwitcherProps {
   readonly active: AdminSection;
-  readonly onChange: (section: AdminSection) => void;
+  readonly onChange?: (section: AdminSection) => void;
 }
 
 interface SectionNavItem {
@@ -55,31 +57,29 @@ const ALL_ITEMS: SectionNavItem[] = SECTION_GROUPS.flatMap((g) => g.items);
 
 export default function AdminSectionSwitcher({
   active,
-  onChange,
 }: Readonly<AdminSectionSwitcherProps>) {
   return (
     <>
       <nav
         aria-label="Secciones de administración"
-        className="flex gap-1.5 overflow-x-auto rounded-xl border border-white/[0.12] bg-black p-2 lg:hidden"
+        className={`flex flex-wrap gap-1.5 p-2 lg:hidden ${ADMIN_PANEL_SURFACE_CLASS}`}
       >
         {ALL_ITEMS.map(({ key, label, icon: Icon }) => {
           const isActive = active === key;
           return (
-            <button
+            <Link
               key={key}
-              type="button"
-              onClick={() => onChange(key)}
+              to={`?section=${key}`}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 font-poppins text-xs font-medium transition-colors ${
+              className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 font-sans text-xs font-medium no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20] ${
                 isActive
-                  ? 'bg-[#F6BB20] text-[#050608] font-semibold'
-                  : 'text-[#DAD2C8]/75 hover:bg-white/[0.04] hover:text-white'
+                  ? 'bg-[#F6BB20] !text-[#0A0A09] hover:!text-[#0A0A09] font-semibold'
+                  : 'text-[#D6CEC2] transition-colors hover:bg-[#151412] hover:text-white'
               }`}
             >
-              <Icon size={15} />
+              <Icon size={15} aria-hidden="true" />
               <span>{label}</span>
-            </button>
+            </Link>
           );
         })}
       </nav>
@@ -87,34 +87,34 @@ export default function AdminSectionSwitcher({
       <aside className="hidden w-60 shrink-0 lg:block">
         <nav
           aria-label="Menú lateral de administración"
-          className="sticky top-6 space-y-4 rounded-xl border border-white/[0.12] bg-black p-3"
+          className={`sticky top-6 space-y-4 p-3 ${ADMIN_PANEL_SURFACE_CLASS}`}
         >
           {SECTION_GROUPS.map(({ group, items }) => (
             <div key={group}>
-              <p className="px-2.5 pb-1.5 pt-1 font-poppins text-[10px] font-semibold uppercase tracking-[0.14em] text-[#DAD2C8]/45">
+              <p className="px-2.5 pb-1.5 pt-1 font-sans text-xs font-medium text-[#A89F94]">
                 {group}
               </p>
               <div className="space-y-0.5">
                 {items.map(({ key, label, icon: Icon }) => {
                   const isActive = active === key;
                   return (
-                    <button
+                    <Link
                       key={key}
-                      type="button"
-                      onClick={() => onChange(key)}
+                      to={`?section=${key}`}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`flex w-full items-center gap-2.5 rounded-lg border-l-2 px-2.5 py-2 text-left font-poppins text-sm transition-colors ${
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-sans text-sm no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20] ${
                         isActive
-                          ? 'border-[#F6BB20] bg-[#F6BB20]/10 font-medium text-[#F6BB20]'
-                          : 'border-transparent text-[#DAD2C8]/75 hover:bg-white/[0.04] hover:text-white'
+                          ? 'bg-[#F6BB20]/15 font-medium text-[#F6BB20]'
+                          : 'text-[#D6CEC2] hover:bg-[#151412] hover:text-white'
                       }`}
                     >
                       <Icon
                         size={17}
-                        className={isActive ? 'text-[#F6BB20]' : 'text-[#DAD2C8]/55'}
+                        aria-hidden="true"
+                        className={isActive ? 'text-[#F6BB20]' : 'text-[#A89F94]'}
                       />
                       <span className="truncate">{label}</span>
-                    </button>
+                    </Link>
                   );
                 })}
               </div>

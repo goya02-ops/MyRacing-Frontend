@@ -10,7 +10,8 @@ import { FormConfigInputs } from './form/FormConfigInputs';
 import { FormUserTypeSelect } from './form/FormUserTypeSelect';
 
 export default function CombinationForm() {
-  const { editing, handleSave, handleCancel } = useCombinationAdminContext();
+  const { editing, isSaving, simulators, handleSave, handleCancel } =
+    useCombinationAdminContext();
 
   const initial = editing as Combination;
 
@@ -23,7 +24,7 @@ export default function CombinationForm() {
     handleSimulatorChange,
     handleSelectChange,
     handleInputChange,
-  } = useCombinationForm({ initial });
+  } = useCombinationForm({ initial, simulators });
 
   return (
     <form
@@ -56,11 +57,16 @@ export default function CombinationForm() {
       <FormUserTypeSelect form={form} onSelectChange={handleSelectChange} />
 
       <div className="flex justify-end gap-3 pt-4">
-        <Button type="button" variant="outlined" onClick={handleCancel}>
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={handleCancel}
+          disabled={isSaving}
+        >
           Cancelar
         </Button>
-        <Button type="submit" variant="contained">
-          Guardar
+        <Button type="submit" variant="contained" disabled={isSaving}>
+          {isSaving ? 'Guardando...' : 'Guardar'}
         </Button>
       </div>
     </form>

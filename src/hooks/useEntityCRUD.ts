@@ -12,6 +12,9 @@ import { toast } from '../components/ui/useToast.ts';
 export interface EntityCRUD<T> {
   list: T[];
   loading: boolean;
+  isError: boolean;
+  error: Error | null;
+  refetch: () => void;
   editing: T | null;
   isCreating: boolean;
   isSaving: boolean;
@@ -31,7 +34,8 @@ export interface EntityCRUD<T> {
 export function useEntityCRUD<T extends { id?: number }>(
   cls: Constructor<T>,
 ): EntityCRUD<T> {
-  const { list, isLoading: loading } = useEntityQuery<T>(cls);
+  const { list, isLoading: loading, isError, error, refetch } =
+    useEntityQuery<T>(cls);
   const { saveEntity: mutateSave, isSaving } = useEntityMutation<T>(cls);
 
   const [editing, setEditing] = useState<T | null>(null);
@@ -69,9 +73,16 @@ export function useEntityCRUD<T extends { id?: number }>(
     setIsCreating(false);
   }, []);
 
+  const retry = useCallback(() => {
+    void refetch();
+  }, [refetch]);
+
   return {
     list,
     loading,
+    isError,
+    error,
+    refetch: retry,
     editing,
     isCreating,
     isSaving,

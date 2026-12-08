@@ -3,8 +3,13 @@
 @tailwind utilities;
 
 
-body {
-  @apply bg-[#050608];
+html, body {
+  @apply bg-[#050505];
+}
+
+::selection {
+  background-color: #f6bb20;
+  color: #110f0c;
 }
 
 /* HTML: <div class="loader"></div> */
@@ -20,6 +25,14 @@ body {
 @keyframes l1 {
   to {
     transform: rotate(0.5turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation: none;
+    border-color: #dad2c8;
+    opacity: 0.7;
   }
 }
 
@@ -83,11 +96,11 @@ body {
 }
 
 .page-slide-right {
-  animation: pageSlideFromRight 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageSlideFromRight 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .page-slide-left {
-  animation: pageSlideFromLeft 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageSlideFromLeft 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .hero-card-media {
@@ -143,7 +156,7 @@ body {
 }
 
 .hero-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(242, 113, 39, 0.7);
+  background: rgba(246, 187, 32, 0.75);
 }
 
 .cards-3d-stage {

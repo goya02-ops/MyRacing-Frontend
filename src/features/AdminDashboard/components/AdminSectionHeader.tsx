@@ -16,21 +16,21 @@ export function AdminSectionHeader({
   action,
 }: Readonly<AdminSectionHeaderProps>) {
   return (
-    <div className="flex flex-col gap-3 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-b border-[#1F1D1A] pb-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="font-poppins text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          <h2 className="font-sans text-xl font-semibold tracking-tight text-white sm:text-2xl">
             {title}
           </h2>
           {typeof count === 'number' && (
-            <span className="inline-flex items-center rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-poppins text-xs font-medium text-[#DAD2C8]/75">
+            <span className="inline-flex items-center rounded-md border border-[#1F1D1A] bg-[#151412] px-2.5 py-0.5 font-sans text-xs font-medium text-[#D6CEC2]">
               {count}
               {countLabel ? ` ${countLabel}` : ''}
             </span>
           )}
         </div>
         {subtitle && (
-          <p className="mt-1 font-poppins text-xs text-[#DAD2C8]/60">
+          <p className="mt-1 font-sans text-xs text-[#B8AFA4]">
             {subtitle}
           </p>
         )}

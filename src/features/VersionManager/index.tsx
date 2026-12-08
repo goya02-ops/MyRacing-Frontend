@@ -6,6 +6,8 @@ import { useVersionManagerLogic } from './hooks/useVersionManagerLogic';
 import { useVersionDependencies } from '../SimulatorAdmin/hooks/useVersionDependencies';
 import { useSimulatorAdminContext } from '../../context/SimulatorAdminContext.tsx';
 import Spinner from '../../components/Spinner';
+import { AdminErrorState } from '../AdminDashboard/components/AdminErrorState';
+import { ADMIN_SUB_SURFACE_CLASS } from '../AdminDashboard/components/adminTableStyles';
 
 export default function VersionManager() {
   const { activeManager, handleCloseManager } = useSimulatorAdminContext();
@@ -18,7 +20,7 @@ export default function VersionManager() {
   if (!activeManager.simulator) return null;
 
   return (
-    <div className="space-y-4 rounded-lg border border-white/10 bg-black p-4 sm:p-5">
+    <div className={`space-y-4 p-4 sm:p-5 ${ADMIN_SUB_SURFACE_CLASS}`}>
       <VersionHeader
         title={hookProps.title}
         simulatorName={activeManager.simulator.name}
@@ -43,11 +45,20 @@ export default function VersionManager() {
         />
       )}
 
-      {hookProps.loading ? (
+      {hookProps.loading && (
         <div className="flex justify-center p-4">
           <Spinner>Cargando versiones...</Spinner>
         </div>
-      ) : (
+      )}
+
+      {!hookProps.loading && hookProps.isError && (
+        <AdminErrorState
+          message="No se pudieron cargar las versiones"
+          onRetry={hookProps.retryVersions}
+        />
+      )}
+
+      {!hookProps.loading && !hookProps.isError && (
         <VersionList
           isCategory={hookProps.isCategory}
           versions={
@@ -62,7 +73,7 @@ export default function VersionManager() {
         />
       )}
 
-      <div className="flex justify-end border-t border-white/[0.08] pt-3">
+      <div className="flex justify-end border-t border-[#1F1D1A] pt-3">
         <Button size="small" variant="outlined" onClick={handleCloseManager}>
           Cerrar
         </Button>

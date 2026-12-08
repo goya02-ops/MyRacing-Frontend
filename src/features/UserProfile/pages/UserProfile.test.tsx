@@ -108,4 +108,19 @@ describe('UserProfile (BE #63: toast fuera del render)', () => {
     await userEvent.click(dataTab);
     expect(dataTab).toHaveAttribute('aria-selected', 'true');
   });
+
+  it('cuando loading es true, renderiza el loader en flujo con fondo #050505 sin position fixed', () => {
+    profile.loading = true;
+
+    const { container } = render(
+      <MemoryRouter>
+        <UserProfile />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Cargando usuario')).toBeInTheDocument();
+    const wrapper = container.firstElementChild;
+    expect(wrapper).toHaveClass('min-h-screen', 'bg-[#050505]');
+    expect(wrapper).not.toHaveClass('fixed');
+  });
 });

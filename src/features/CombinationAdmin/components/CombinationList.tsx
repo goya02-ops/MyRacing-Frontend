@@ -65,23 +65,15 @@ export const CombinationList: React.FC<CombinationListProps> = ({ items }) => {
                   : 'N/A'}
               </TableCell>
               <TableCell align="center" className={ADMIN_TABLE_CELL_CLASS}>
-                <div className="flex flex-col items-center gap-1">
-                  <StatusChip
-                    statusVariant="neutral"
-                    title="Vueltas"
-                    label={`V: ${comb.lapsNumber}`}
-                  />
-                  <StatusChip
-                    statusVariant="neutral"
-                    title="Paradas"
-                    label={`P: ${comb.obligatoryStopsQuantity}`}
-                  />
+                <div className="flex flex-col items-center gap-0.5 tabular-nums text-xs text-[#D6CEC2]">
+                  <span title="Vueltas">{`V: ${comb.lapsNumber}`}</span>
+                  <span title="Paradas">{`P: ${comb.obligatoryStopsQuantity}`}</span>
                 </div>
               </TableCell>
               <TableCell align="center" className={ADMIN_TABLE_CELL_CLASS}>
                 <StatusChip
                   statusVariant={
-                    comb.userType === 'premium' ? 'warning' : 'default'
+                    comb.userType === 'premium' ? 'warning' : 'neutral'
                   }
                   label={COMBINATION_USER_TYPE_LABELS[
                     comb.userType
@@ -103,7 +95,7 @@ export const CombinationList: React.FC<CombinationListProps> = ({ items }) => {
 
             {isEditingThis && (
               <TableRow>
-                <TableCell colSpan={8} className="!border-b !border-white/[0.08] !p-3">
+                <TableCell colSpan={8} className="!border-b !border-[#1F1D1A] !p-3">
                   <AdminFormBox
                     title="Editar Combinación"
                     className="border-[#F6BB20]/30"

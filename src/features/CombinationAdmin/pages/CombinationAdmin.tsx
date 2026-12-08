@@ -18,6 +18,7 @@ import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell
 import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
 import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
 import { AdminEmptyState } from '../../AdminDashboard/components/AdminEmptyState';
+import { AdminErrorState } from '../../AdminDashboard/components/AdminErrorState';
 import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
 import { AdminPagination } from '../../AdminDashboard/components/AdminPagination';
 import { useAdminPagination } from '../../AdminDashboard/hooks/useAdminPagination';
@@ -31,8 +32,14 @@ const CombinationList = lazy(() => import('../components/CombinationList.tsx'));
 const CombinationForm = lazy(() => import('../components/CombinationForm.tsx'));
 
 export default function CombinationAdmin() {
-  const { simulators, categories, circuits, loadingDependencies } =
-    useCombinationDependencies();
+  const {
+    simulators,
+    categories,
+    circuits,
+    loadingDependencies,
+    isErrorDependencies,
+    retryDependencies,
+  } = useCombinationDependencies();
 
   const {
     list,
@@ -40,6 +47,10 @@ export default function CombinationAdmin() {
     total,
     editing,
     loading: loadingCombinations,
+    isSaving,
+    isError,
+    error,
+    refetch,
     hasNextPage,
     isFetchingNextPage,
     loadMore,
@@ -74,6 +85,7 @@ export default function CombinationAdmin() {
       filteredList,
       editing,
       isCreating,
+      isSaving,
       handleSave,
       handleCancel,
       handleEditCombination,
@@ -87,6 +99,7 @@ export default function CombinationAdmin() {
       filteredList,
       editing,
       isCreating,
+      isSaving,
       handleSave,
       handleCancel,
       handleEditCombination,
@@ -95,6 +108,21 @@ export default function CombinationAdmin() {
 
   if (loadingCombinations || loadingDependencies) {
     return <AdminLoadingState message="Cargando dependencias..." />;
+  }
+
+  if (isError || isErrorDependencies) {
+    return (
+      <AdminPanelShell>
+        <AdminErrorState
+          message="No se pudieron cargar las combinaciones"
+          detail={error?.message}
+          onRetry={() => {
+            refetch();
+            retryDependencies();
+          }}
+        />
+      </AdminPanelShell>
+    );
   }
 
   const renderTableContent = () => {
@@ -211,7 +239,7 @@ export default function CombinationAdmin() {
 
         {filtersVisible && <CombinationFilterPanel filters={filters} />}
         {filtersVisible && hasNextPage && (
-          <p className="font-poppins text-xs text-[#DAD2C8]/55">
+          <p className="font-sans text-xs text-[#DAD2C8]/70">
             Los filtros se aplican a las combinaciones cargadas. Usá &quot;Cargar
             más&quot; para traer el resto.
           </p>

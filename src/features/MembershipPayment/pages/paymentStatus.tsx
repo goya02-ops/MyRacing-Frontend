@@ -52,7 +52,7 @@ export default function PaymentStatusPage() {
 
       <Card variant="glass" sx={{ p: 0, overflow: 'hidden' }} className="text-gray-200">
         {isChecking && (
-          <div className="p-12 text-center">
+          <div className="p-12 text-center bg-[#050505]">
             <Spinner>Verificando transacción...</Spinner>
           </div>
         )}

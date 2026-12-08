@@ -15,6 +15,10 @@ export function useCombinationAdminPage() {
     list,
     total,
     loading: loadingCombinations,
+    isSaving,
+    isError,
+    error,
+    refetch,
     hasNextPage,
     isFetchingNextPage,
     loadMore,
@@ -57,8 +61,10 @@ export function useCombinationAdminPage() {
         });
         return;
       }
-      await genericHandleSave(normalized);
-      setIsCreating(false);
+      const saved = await genericHandleSave(normalized);
+      if (saved !== false) {
+        setIsCreating(false);
+      }
     },
     [list, genericHandleSave]
   );
@@ -87,6 +93,10 @@ export function useCombinationAdminPage() {
     total,
     editing: crud.editing,
     loading: loadingCombinations,
+    isSaving,
+    isError,
+    error,
+    refetch,
     hasNextPage,
     isFetchingNextPage,
     loadMore,

@@ -51,6 +51,15 @@ const ROUTE_ORDER: Record<string, number> = {
   '/reset-password': 5,
 };
 
+const AUTH_ROUTES = new Set([
+  '/login',
+  '/login-register',
+  '/signin',
+  '/register',
+  '/password-recovery',
+  '/reset-password',
+]);
+
 function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -75,6 +84,8 @@ function AppContent() {
     location.pathname === '/admin-dashboard' ||
     location.pathname === '/user-admin';
 
+  const isAuthRoute = AUTH_ROUTES.has(location.pathname);
+
   useEffect(() => {
     setAuthFailureHandler(() => {
       clearSession();
@@ -84,12 +95,8 @@ function AppContent() {
   }, [clearSession, navigate]);
 
   return (
-    <div
-      className={`${
-        isAdminRoute ? 'bg-black' : 'bg-[#050608]'
-      } min-h-screen relative isolate`}
-    >
-      {!isAdminRoute && <DecorativeBackground />}
+    <div className="bg-[#050505] min-h-screen relative isolate">
+      {isAuthRoute && <DecorativeBackground />}
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar overlay={isFullBleed} />
 
@@ -97,12 +104,14 @@ function AppContent() {
           className={
             isFullBleed
               ? 'flex-1 w-full overflow-x-hidden'
-              : 'mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 w-full flex-1 overflow-x-hidden'
+              : `mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 w-full flex-1 overflow-x-hidden ${
+                  isAdminRoute ? 'py-4 sm:py-6' : 'py-8'
+                }`
           }
         >
           <Suspense
             fallback={
-              <div className="flex justify-center items-center min-h-[60vh]">
+              <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#050505]">
                 <Spinner>Cargando páginas...</Spinner>
               </div>
             }
@@ -122,6 +131,7 @@ function AppContent() {
               <Route path="/login-register" element={<AuthPage />} />
               <Route path="/login" element={<AuthPage />} />
               <Route path="/signin" element={<AuthPage />} />
+              <Route path="/register" element={<AuthPage />} />
               <Route path="/password-recovery" element={<PasswordRecoveryPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
 

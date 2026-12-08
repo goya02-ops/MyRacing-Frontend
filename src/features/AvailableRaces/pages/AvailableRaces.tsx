@@ -54,7 +54,7 @@ export default function AvailableRaces() {
 
   if (loading) {
     return (
-      <section className="mx-auto max-w-7xl px-4 pt-28 pb-12 sm:px-6 lg:px-8 min-h-screen flex items-center justify-center">
+      <section className="min-h-screen w-full flex items-center justify-center bg-[#050505] px-4">
         <Spinner>Cargando combinaciones...</Spinner>
       </section>
     );
@@ -110,7 +110,7 @@ export default function AvailableRaces() {
         <div className="absolute inset-0 bg-gradient-to-r from-[#050608]/85 via-[#050608]/45 to-transparent" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-24 pb-28 sm:pb-24 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-24 pb-10 sm:pb-24 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -126,7 +126,13 @@ export default function AvailableRaces() {
         </div>
 
         <ProtectedRoute>
-          <Suspense fallback={<Spinner>Cargando detalles...</Spinner>}>
+          <Suspense
+            fallback={
+              <div className="flex min-h-[50vh] w-full items-center justify-center rounded-2xl border border-[#1F1D1A] bg-[#050505]">
+                <Spinner>Cargando detalles...</Spinner>
+              </div>
+            }
+          >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               <div className="lg:col-span-7">
                 <InformativeCard

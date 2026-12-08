@@ -115,13 +115,15 @@ export default function ResetPasswordPage() {
           Nueva contraseña
         </h2>
         <p className="text-gray-400 mb-6">
-          Ingresa tu nueva contraseña y confirmationala.
+          Ingresa tu nueva contraseña y confirmala.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && <div className="text-red-400 text-sm">{error}</div>}
 
           <AppTextField
+            id="newPassword"
+            label="Nueva contraseña"
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -131,6 +133,8 @@ export default function ResetPasswordPage() {
           />
 
           <AppTextField
+            id="confirmPassword"
+            label="Confirmar contraseña"
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}

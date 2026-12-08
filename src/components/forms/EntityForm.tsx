@@ -31,9 +31,16 @@ interface Props {
   initial: EntityFormValues;
   onSave: (entity: EntityFormValues) => void;
   onCancel: () => void;
+  isSaving?: boolean;
 }
 
-export default function EntityForm({ kind, initial, onSave, onCancel }: Props) {
+export default function EntityForm({
+  kind,
+  initial,
+  onSave,
+  onCancel,
+  isSaving,
+}: Props) {
   const [form, setForm] = useState<EntityFormValues>(initial);
   const placeholders = KIND_PLACEHOLDERS[kind];
 
@@ -58,6 +65,7 @@ export default function EntityForm({ kind, initial, onSave, onCancel }: Props) {
           value={form.denomination}
           onChange={handleChange}
           placeholder={placeholders.denomination}
+          disabled={isSaving}
           required
         />
         <AppTextField
@@ -67,6 +75,7 @@ export default function EntityForm({ kind, initial, onSave, onCancel }: Props) {
           value={form.abbreviation}
           onChange={handleChange}
           placeholder={placeholders.abbreviation}
+          disabled={isSaving}
           required
           slotProps={{ htmlInput: { maxLength: 10 } }}
         />
@@ -79,16 +88,22 @@ export default function EntityForm({ kind, initial, onSave, onCancel }: Props) {
         value={form.description}
         onChange={handleChange}
         placeholder="Descripción (opcional)"
+        disabled={isSaving}
       />
 
       <Divider className="pt-2" />
 
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="outlined" onClick={onCancel}>
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={onCancel}
+          disabled={isSaving}
+        >
           Cancelar
         </Button>
-        <Button type="submit" variant="contained">
-          Guardar
+        <Button type="submit" variant="contained" disabled={isSaving}>
+          {isSaving ? 'Guardando...' : 'Guardar'}
         </Button>
       </div>
     </form>

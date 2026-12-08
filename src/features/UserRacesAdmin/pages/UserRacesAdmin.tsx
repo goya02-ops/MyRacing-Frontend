@@ -3,6 +3,7 @@ import { useUserRacesPage } from '../hooks/useUserRacesPage';
 import { UserRacesFilterProvider } from '../../../context/UserRacesFilterContext.tsx';
 import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell';
 import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
+import { AdminErrorState } from '../../AdminDashboard/components/AdminErrorState';
 import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
 import UserListPanel from '../components/UserListPanel';
 import { RaceResultsPanel } from '../components/RaceResultPanel.tsx';
@@ -14,6 +15,10 @@ export default function UserRacesAdmin() {
     raceUsers,
     loadingUsers,
     loadingRaces,
+    usersError,
+    racesError,
+    retryUsers,
+    retryRaces,
     handleUserSelect,
     selectedUser,
     userSearchTerm,
@@ -39,6 +44,18 @@ export default function UserRacesAdmin() {
     return <AdminLoadingState message="Cargando usuarios..." />;
   }
 
+  if (usersError) {
+    return (
+      <AdminPanelShell>
+        <AdminErrorState
+          message="No se pudieron cargar los pilotos"
+          detail={usersError}
+          onRetry={retryUsers}
+        />
+      </AdminPanelShell>
+    );
+  }
+
   return (
     <AdminPanelShell className="space-y-6">
       <AdminSectionHeader
@@ -60,6 +77,8 @@ export default function UserRacesAdmin() {
           <RaceResultsPanel
             selectedUser={selectedUser}
             loadingRaces={loadingRaces}
+            racesError={racesError}
+            onRetryRaces={retryRaces}
             raceUsers={raceUsers}
             filteredRaceUsers={filteredRaceUsers}
           />

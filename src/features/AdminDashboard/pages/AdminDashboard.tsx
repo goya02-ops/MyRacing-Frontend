@@ -15,7 +15,7 @@ export default function AdminDashboard() {
           onChange={setActiveSection}
         />
 
-        <div className="min-w-0 flex-1">
+        <div className="w-full min-w-0 flex-1">
           <AdminSectionRenderer section={activeSection} />
         </div>
       </div>

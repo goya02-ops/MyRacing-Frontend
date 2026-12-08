@@ -46,21 +46,21 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
       className={
         overlay
           ? 'absolute top-0 left-0 right-0 z-50 w-full bg-gradient-to-b from-black/75 via-black/35 to-transparent'
-          : 'top-0 z-50 w-full'
+          : 'relative top-0 z-50 w-full'
       }
     >
       <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-3 items-center px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => handleNavigate('/')}
             aria-label="MyRacing - Ir al inicio"
-            className="justify-self-start py-1.5 text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
+            className="shrink-0 py-1.5 text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
           >
             <MonzaLogo />
           </button>
 
-          <div className="hidden md:flex justify-center">
+          <div className="hidden lg:flex lg:flex-1 lg:justify-center">
             <nav
               aria-label="Navegación principal"
               className="flex items-center gap-6 whitespace-nowrap"
@@ -82,10 +82,10 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
           </div>
 
           {/* Columna 3: Botones de Sesión y Menú Móvil */}
-          <div className="flex items-center justify-end py-4">
+          <div className="flex shrink-0 items-center justify-end py-4">
             {/* Botón de Sesión para Escritorio */}
-            {/* Oculto en pantallas pequeñas, visible a partir de 'md' */}
-            <div className="hidden md:flex">
+            {/* Oculto en pantallas pequeñas/tablet, visible a partir de 'lg' */}
+            <div className="hidden lg:flex">
               {!user ? (
                 <Button
                   variant="contained"
@@ -115,9 +115,9 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
               )}
             </div>
 
-            {/* Botón de Menú y Drawer para Móvil */}
-            {/* Visible en pantallas pequeñas, oculto a partir de 'md' */}
-            <div className="flex md:hidden">
+            {/* Botón de Menú y Drawer para Móvil y Tablet */}
+            {/* Visible debajo de 'lg', oculto a partir de 'lg' */}
+            <div className="flex lg:hidden">
               <Button
                 variant="text"
                 aria-label="Abrir menú"
@@ -134,8 +134,9 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
                   paper: {
                     sx: {
                       width: 288,
-                      bgcolor: '#0B0E14',
-                      borderLeft: '1px solid rgba(218, 210, 200, 0.14)',
+                      bgcolor: '#050505',
+                      backgroundImage: 'none',
+                      borderLeft: '1px solid #1F1D1A',
                       display: 'flex',
                       flexDirection: 'column',
                       p: 2,
@@ -155,7 +156,7 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
                     <RiCloseLine size={20} />
                   </IconButton>
                 </div>
-                <Divider sx={{ mb: 2 }} />
+                <Divider sx={{ mb: 2, borderColor: '#1F1D1A' }} />
 
                 <nav className="flex flex-1 flex-col space-y-2">
                   {navItems.map((item) => (
@@ -173,7 +174,7 @@ export function Navbar({ overlay = false }: Readonly<NavbarProps>) {
                   ))}
                 </nav>
 
-                <Divider sx={{ my: 2 }} />
+                <Divider sx={{ my: 2, borderColor: '#1F1D1A' }} />
                 {!user ? (
                   <Button
                     variant="contained"

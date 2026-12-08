@@ -21,8 +21,8 @@ export function AdminPagination({
   if (totalItems === 0) return null;
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-3 sm:flex-row">
-      <p className="font-poppins text-xs text-[#DAD2C8]/60">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-[#1F1D1A] pt-3 sm:flex-row">
+      <p className="font-sans text-xs text-[#B8AFA4]">
         Mostrando <span className="font-medium text-white">{startIndex}</span>–
         <span className="font-medium text-white">{endIndex}</span> de{' '}
         <span className="font-medium text-white">{totalItems}</span>
@@ -39,7 +39,7 @@ export function AdminPagination({
           >
             Anterior
           </Button>
-          <span className="px-2 font-poppins text-xs text-[#DAD2C8]/75">
+          <span className="px-2 font-sans text-xs text-[#D6CEC2]">
             Página {page + 1} de {totalPages}
           </span>
           <Button

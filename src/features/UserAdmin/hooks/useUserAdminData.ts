@@ -5,10 +5,13 @@ import { User } from '../../../types/entities';
 interface UserAdminData {
   list: User[];
   loading: boolean;
+  isError: boolean;
+  error: Error | null;
   total: number;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   loadMore: () => void;
+  refetch: () => void;
 }
 
 /**
@@ -20,9 +23,12 @@ export function useUserAdminData(): UserAdminData {
     list: users,
     total,
     isLoading: loading,
+    isError,
+    error,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   } = useEntityInfiniteQuery(User);
 
   const list = useMemo(
@@ -34,12 +40,19 @@ export function useUserAdminData(): UserAdminData {
     void fetchNextPage();
   }, [fetchNextPage]);
 
+  const retry = useCallback(() => {
+    void refetch();
+  }, [refetch]);
+
   return {
     list,
     loading,
+    isError,
+    error,
     total,
     hasNextPage,
     isFetchingNextPage,
     loadMore,
+    refetch: retry,
   };
 }

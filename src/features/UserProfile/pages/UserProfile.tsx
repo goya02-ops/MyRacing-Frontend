@@ -12,7 +12,7 @@ function getDeckCardClasses(isActive: boolean): string {
   if (isActive) {
     return `${base} z-20 translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100 blur-0`;
   }
-  return `${base} z-10 pointer-events-none opacity-0 scale-95 lg:pointer-events-auto lg:opacity-45 lg:blur-[0.5px] lg:hover:opacity-70 lg:hover:blur-0 lg:translate-x-10 lg:-translate-y-5 lg:rotate-[6deg] lg:scale-[0.93] lg:hover:translate-x-12`;
+  return `${base} z-10 pointer-events-none invisible opacity-0 scale-95 lg:visible lg:pointer-events-auto lg:opacity-45 lg:blur-[0.5px] lg:hover:opacity-70 lg:hover:blur-0 lg:translate-x-10 lg:-translate-y-5 lg:rotate-[6deg] lg:scale-[0.93] lg:hover:translate-x-12`;
 }
 
 function getDeckTransitionStyle(isActive: boolean): CSSProperties {
@@ -62,7 +62,7 @@ export default function UserProfile() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen font-poppins text-[#DAD2C8]">
+      <div className="min-h-screen w-full flex items-center justify-center bg-[#050505] font-sans text-[#DAD2C8] px-4">
         <Spinner>Cargando usuario</Spinner>
       </div>
     );
@@ -70,7 +70,7 @@ export default function UserProfile() {
 
   if (!user || !formData) {
     return (
-      <div className="flex items-center justify-center min-h-screen font-poppins text-red-400">
+      <div className="flex items-center justify-center min-h-screen w-full bg-[#050505] font-poppins text-red-400">
         <p className="text-lg">No se pudo cargar el perfil de usuario.</p>
       </div>
     );
@@ -122,7 +122,7 @@ export default function UserProfile() {
         className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/55"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10 pt-24 pb-28 sm:pb-24">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10 pt-24 pb-10 sm:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
           {/* Espacio izquierdo libre para el protagonista de la foto de fondo */}
           <div aria-hidden="true" className="hidden lg:block lg:col-span-6" />

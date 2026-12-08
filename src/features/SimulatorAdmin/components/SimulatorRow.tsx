@@ -9,6 +9,7 @@ import {
   ADMIN_TABLE_BODY_ROW_CLASS,
   ADMIN_TABLE_CELL_CLASS,
 } from '../../AdminDashboard/components/adminTableStyles';
+import { getEntityStatusDisplay } from '../../AdminDashboard/utils/statusDisplay';
 
 const VersionManager = lazy(() => import('../../../features/VersionManager'));
 
@@ -35,6 +36,8 @@ export function SimulatorRow({ simulator: s }: Readonly<SimulatorRowProps>) {
   const isActiveCircuit =
     activeManager.simulator?.id === s.id && activeManager.type === 'circuit';
 
+  const statusDisplay = getEntityStatusDisplay(s.status);
+
   return (
     <>
       <TableRow className={ADMIN_TABLE_BODY_ROW_CLASS}>
@@ -43,8 +46,8 @@ export function SimulatorRow({ simulator: s }: Readonly<SimulatorRowProps>) {
         </TableCell>
         <TableCell className={ADMIN_TABLE_CELL_CLASS}>
           <StatusChip
-            statusVariant={s.status === 'Activo' ? 'success' : 'error'}
-            label={s.status}
+            statusVariant={statusDisplay.variant}
+            label={statusDisplay.label}
           />
         </TableCell>
         <TableCell align="right" className={ADMIN_TABLE_CELL_CLASS}>
@@ -80,7 +83,7 @@ export function SimulatorRow({ simulator: s }: Readonly<SimulatorRowProps>) {
 
       {isManagerOpen && (
         <TableRow key={`${s.id}-manager`}>
-          <TableCell colSpan={3} className="!border-b !border-white/[0.08] !p-3">
+          <TableCell colSpan={3} className="!border-b !border-[#1F1D1A] !p-3">
             <Suspense
               fallback={
                 <div className="p-4 text-center text-sm text-[#DAD2C8]/60">
