@@ -8,9 +8,15 @@ interface Props {
   initial: Membership;
   onSave: (membership: Membership) => void;
   onCancel: () => void;
+  isSaving?: boolean;
 }
 
-export default function MembershipForm({ initial, onSave, onCancel }: Props) {
+export default function MembershipForm({
+  initial,
+  onSave,
+  onCancel,
+  isSaving,
+}: Props) {
   const [form, setForm] = useState<Membership>({
     ...initial,
     price: initial.price ?? '',
@@ -44,6 +50,7 @@ export default function MembershipForm({ initial, onSave, onCancel }: Props) {
         value={form.price}
         onChange={handleChange}
         placeholder="Precio"
+        disabled={isSaving}
         required
         slotProps={{ htmlInput: { min: 0 } }}
       />
@@ -51,11 +58,16 @@ export default function MembershipForm({ initial, onSave, onCancel }: Props) {
       <Divider className="pt-2" />
 
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="outlined" onClick={onCancel}>
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={onCancel}
+          disabled={isSaving}
+        >
           Cancelar
         </Button>
-        <Button type="submit" variant="contained">
-          Guardar
+        <Button type="submit" variant="contained" disabled={isSaving}>
+          {isSaving ? 'Guardando...' : 'Guardar'}
         </Button>
       </div>
     </form>

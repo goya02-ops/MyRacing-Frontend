@@ -11,10 +11,11 @@ export function useEntityQuery<T>(cls: Constructor<T>) {
     isLoading,
     isError,
     error,
+    refetch,
   } = useQuery<T[], Error>({
     queryKey: queryKey,
     queryFn: () => fetchEntities(cls),
   });
 
-  return { list, isLoading, isError, error };
+  return { list, isLoading, isError, error, refetch };
 }

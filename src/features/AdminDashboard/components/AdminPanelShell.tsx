@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ADMIN_PANEL_SURFACE_CLASS } from './adminTableStyles';
 
 interface AdminPanelShellProps {
   readonly children: ReactNode;
@@ -11,7 +12,7 @@ export function AdminPanelShell({
 }: Readonly<AdminPanelShellProps>) {
   return (
     <section
-      className={`rounded-xl border border-white/[0.12] bg-black p-5 text-[#DAD2C8] sm:p-6 ${className}`.trim()}
+      className={`w-full min-w-0 p-4 sm:p-6 ${ADMIN_PANEL_SURFACE_CLASS} ${className}`.trim()}
     >
       {children}
     </section>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ADMIN_SUB_SURFACE_CLASS } from './adminTableStyles';
 
 interface AdminFormBoxProps {
   readonly title?: string;
@@ -13,10 +14,10 @@ export function AdminFormBox({
 }: Readonly<AdminFormBoxProps>) {
   return (
     <div
-      className={`rounded-lg border border-white/10 bg-[#060606] p-4 sm:p-5 ${className}`.trim()}
+      className={`p-4 sm:p-5 ${ADMIN_SUB_SURFACE_CLASS} ${className}`.trim()}
     >
       {title && (
-        <h3 className="mb-4 font-poppins text-base font-semibold text-white">
+        <h3 className="mb-4 font-sans text-base font-semibold text-white">
           {title}
         </h3>
       )}

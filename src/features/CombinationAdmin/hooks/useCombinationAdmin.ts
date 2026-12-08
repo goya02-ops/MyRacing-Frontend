@@ -13,9 +13,12 @@ export function useCombinationAdmin() {
     list: rawList,
     total,
     isLoading: loadingCombinations,
+    isError,
+    error,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   } = useEntityInfiniteQuery(Combination);
 
   const { saveEntity: mutateSave, isSaving } = useEntityMutation(Combination);
@@ -28,17 +31,26 @@ export function useCombinationAdmin() {
     void fetchNextPage();
   }, [fetchNextPage]);
 
-  const handleSave = useCallback(async (combination: CombinationWithId) => {
+  const retry = useCallback(() => {
+    void refetch();
+  }, [refetch]);
+
+  const handleSave = useCallback(async (combination: CombinationWithId): Promise<boolean> => {
     try {
       await mutateSave(combination);
       setEditing(null);
+      return true;
     } catch (error) {
       console.error('Mutation error:', error);
       toast({
         variant: 'error',
         title: 'Error al guardar',
-        description: 'No se pudo guardar la combinación.',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'No se pudo guardar la combinación.',
       });
+      return false;
     }
   }, [mutateSave]);
 
@@ -59,7 +71,11 @@ export function useCombinationAdmin() {
     total,
     editing,
     setEditing,
-    loading: loadingCombinations || isSaving,
+    loading: loadingCombinations,
+    isSaving,
+    isError,
+    error,
+    refetch: retry,
     hasNextPage,
     isFetchingNextPage,
     loadMore,

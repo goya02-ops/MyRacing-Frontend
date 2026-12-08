@@ -20,10 +20,18 @@ export function useVersionManagerLogic(activeManager: ActiveManager) {
   const title = isCategory ? 'Categorías' : 'Circuitos';
 
  
-  const { list: allCategoryVersions, isLoading: loadingCategories } =
-    useEntityQuery(CategoryVersion as any);
-  const { list: allCircuitVersions, isLoading: loadingCircuits } =
-    useEntityQuery(CircuitVersion as any);
+  const {
+    list: allCategoryVersions,
+    isLoading: loadingCategories,
+    isError: isErrorCategories,
+    refetch: refetchCategories,
+  } = useEntityQuery(CategoryVersion as any);
+  const {
+    list: allCircuitVersions,
+    isLoading: loadingCircuits,
+    isError: isErrorCircuits,
+    refetch: refetchCircuits,
+  } = useEntityQuery(CircuitVersion as any);
 
  
   const categoryVersions = useMemo(() => {
@@ -134,19 +142,26 @@ export function useVersionManagerLogic(activeManager: ActiveManager) {
   );
 
   
+  const retryVersions = useCallback(() => {
+    if (isCategory) void refetchCategories();
+    else void refetchCircuits();
+  }, [isCategory, refetchCategories, refetchCircuits]);
+
   return {
     categoryVersions,
     circuitVersions,
     editingVersion,
-    isCreatingVersion, 
+    isCreatingVersion,
     title,
     isCategory,
-    loading: loadingCategories || loadingCircuits, 
-    isSaving: isSavingCategory || isSavingCircuit, 
+    loading: loadingCategories || loadingCircuits,
+    isError: isCategory ? isErrorCategories : isErrorCircuits,
+    retryVersions,
+    isSaving: isSavingCategory || isSavingCircuit,
     handleNewVersion,
     handleEditVersion,
     handleCancelVersion,
-    onSaveCategoryVersion, 
-    onSaveCircuitVersion
+    onSaveCategoryVersion,
+    onSaveCircuitVersion,
   };
 }

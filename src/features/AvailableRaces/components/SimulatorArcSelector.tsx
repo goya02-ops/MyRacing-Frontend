@@ -182,13 +182,13 @@ export function SimulatorArcSelector({
           </p>
         </div>
       ) : (
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-8 pt-24 pb-28 sm:pb-24 flex flex-col items-center justify-center">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-8 pt-24 [@media(max-height:500px)]:pt-16 pb-10 sm:pb-24 [@media(max-height:500px)]:pb-8 flex flex-col items-center justify-center">
           {/* Escenario del arco orbital + contenido centrado interior */}
           <div
             data-testid="simulator-arc-stage"
             {...swipeHandlers}
             style={{ touchAction: 'pan-y' }}
-            className="relative w-full h-[390px] sm:h-[440px] flex flex-col items-center justify-end select-none [--arc-r:170px] sm:[--arc-r:275px] lg:[--arc-r:340px]"
+            className="relative w-full h-[390px] sm:h-[440px] [@media(max-height:500px)]:h-[300px] flex flex-col items-center justify-end select-none [--arc-r:170px] sm:[--arc-r:275px] lg:[--arc-r:340px]"
           >
             {/* Tarjetas en arco en la mitad superior */}
             <div className="absolute top-2 sm:top-4 left-1/2 -translate-x-1/2 w-[82px] h-[82px] sm:w-[104px] sm:h-[104px]">

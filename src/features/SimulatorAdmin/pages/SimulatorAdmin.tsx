@@ -8,6 +8,7 @@ import {
   type ActiveManagerType,
 } from '../../../context/SimulatorAdminContext.tsx';
 import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell';
+import { AdminErrorState } from '../../AdminDashboard/components/AdminErrorState';
 import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
 import { AdminHeader } from '../components/AdminHeader';
 import { SimulatorFormRenderer } from '../components/SimulatorFormRenderer';
@@ -22,6 +23,9 @@ export default function SimulatorAdmin() {
   const {
     list: simulators,
     loading: loadingSimulators,
+    isError,
+    error,
+    refetch,
     editing: editingSimulator,
     isCreating: isCreatingSimulator,
     isSaving,
@@ -76,6 +80,18 @@ export default function SimulatorAdmin() {
 
   if (loadingSimulators) {
     return <AdminLoadingState message="Cargando simuladores..." />;
+  }
+
+  if (isError) {
+    return (
+      <AdminPanelShell>
+        <AdminErrorState
+          message="No se pudieron cargar los simuladores"
+          detail={error?.message}
+          onRetry={refetch}
+        />
+      </AdminPanelShell>
+    );
   }
 
   return (

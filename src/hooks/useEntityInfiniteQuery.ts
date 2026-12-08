@@ -39,5 +39,6 @@ export function useEntityInfiniteQuery<T>(
     hasNextPage: query.hasNextPage,
     isFetchingNextPage: query.isFetchingNextPage,
     fetchNextPage: query.fetchNextPage,
+    refetch: query.refetch,
   };
 }

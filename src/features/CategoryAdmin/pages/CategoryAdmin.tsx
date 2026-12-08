@@ -14,6 +14,7 @@ import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell
 import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
 import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
 import { AdminEmptyState } from '../../AdminDashboard/components/AdminEmptyState';
+import { AdminErrorState } from '../../AdminDashboard/components/AdminErrorState';
 import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
 import { AdminPagination } from '../../AdminDashboard/components/AdminPagination';
 import { useAdminPagination } from '../../AdminDashboard/hooks/useAdminPagination';
@@ -30,14 +31,20 @@ export default function CategoryAdmin() {
     list,
     editing,
     isCreating,
+    isSaving,
     loading,
+    isError,
+    error,
+    refetch,
     handleSave,
     handleCancel,
     handleNew: handleNewCategory,
     handleEdit: handleEditCategory,
   } = useEntityCRUD(Category);
 
-  const formContainerRef = useScrollToElement<HTMLDivElement>(editing);
+  const formContainerRef = useScrollToElement<HTMLDivElement>(
+    isCreating ? editing : null
+  );
   const {
     page,
     setPage,
@@ -50,6 +57,18 @@ export default function CategoryAdmin() {
 
   if (loading) {
     return <AdminLoadingState message="Cargando categorías..." />;
+  }
+
+  if (isError) {
+    return (
+      <AdminPanelShell>
+        <AdminErrorState
+          message="No se pudieron cargar las categorías"
+          detail={error?.message}
+          onRetry={refetch}
+        />
+      </AdminPanelShell>
+    );
   }
 
   return (
@@ -85,6 +104,7 @@ export default function CategoryAdmin() {
                 initial={editing}
                 onCancel={handleCancel}
                 onSave={handleSave}
+                isSaving={isSaving}
               />
             </Suspense>
           </AdminFormBox>
@@ -122,6 +142,7 @@ export default function CategoryAdmin() {
                   category={category}
                   editing={editing}
                   isCreating={isCreating}
+                  isSaving={isSaving}
                   handleEditCategory={handleEditCategory}
                   handleCancel={handleCancel}
                   handleSave={handleSave}

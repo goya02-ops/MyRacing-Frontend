@@ -1,4 +1,4 @@
-import { RiArrowDownSLine, RiCloseLine } from '@remixicon/react';
+import { RiCloseLine } from '@remixicon/react';
 import { useUserRacesFilter } from '../../../context/UserRacesFilterContext.tsx';
 import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
 
@@ -13,47 +13,50 @@ export default function RaceFilterPanel() {
   return (
     <AdminFormBox className="mb-6 flex flex-col gap-4 sm:flex-row">
       <div className="flex-1">
-        <label className="mb-1.5 block font-poppins text-xs font-medium text-[#DAD2C8]/70">
+        <label
+          htmlFor="race-filter-max-pos"
+          className="mb-1.5 block font-sans text-xs font-medium text-[#D6CEC2]"
+        >
           Posición Máx.
         </label>
-        <div className="relative">
-          <select
-            value={minFinishPosition}
-            onChange={(e) =>
-              setMinFinishPosition(
-                e.target.value === '' ? '' : Number(e.target.value)
-              )
-            }
-            className="w-full appearance-none rounded-lg border border-white/15 bg-black py-2 pl-3 pr-9 font-poppins text-sm text-white transition-colors focus:border-[#F6BB20] focus:outline-none"
-          >
-            <option value="">Todas</option>
-            <option value={1}>Ganadores (Puesto 1)</option>
-            <option value={3}>Podio (Puesto ≤ 3)</option>
-            <option value={10}>Top 10 (Puesto ≤ 10)</option>
-          </select>
-          <RiArrowDownSLine
-            size={16}
-            className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#DAD2C8]/60"
-          />
-        </div>
+        <select
+          id="race-filter-max-pos"
+          value={minFinishPosition}
+          onChange={(e) =>
+            setMinFinishPosition(
+              e.target.value === '' ? '' : Number(e.target.value)
+            )
+          }
+          style={{ backgroundImage: 'none' }}
+          className="w-full rounded-lg border border-[#1F1D1A] bg-[#0A0A09] py-2 pl-3 pr-8 font-sans text-sm text-white [color-scheme:dark] transition-colors focus-visible:border-[#F6BB20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20]/40"
+        >
+          <option value="">Todas</option>
+          <option value={1}>Ganadores (Puesto 1)</option>
+          <option value={3}>Podio (Puesto ≤ 3)</option>
+          <option value={10}>Top 10 (Puesto ≤ 10)</option>
+        </select>
       </div>
 
       <div className="flex-1">
-        <label className="mb-1.5 block font-poppins text-xs font-medium text-[#DAD2C8]/70">
+        <label
+          htmlFor="race-filter-date-from"
+          className="mb-1.5 block font-sans text-xs font-medium text-[#D6CEC2]"
+        >
           Carreras desde (Fecha)
         </label>
         <div className="relative">
           <input
+            id="race-filter-date-from"
             type="date"
             value={raceDateFrom}
             onChange={(e) => setRaceDateFrom(e.target.value)}
-            className="w-full rounded-lg border border-white/15 bg-black py-2 pl-3 pr-8 font-poppins text-sm text-white transition-colors [color-scheme:dark] focus:border-[#F6BB20] focus:outline-none"
+            className="w-full rounded-lg border border-[#1F1D1A] bg-[#0A0A09] py-2 pl-3 pr-8 font-sans text-sm text-white transition-colors [color-scheme:dark] focus-visible:border-[#F6BB20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20]/40"
           />
           {raceDateFrom && (
             <button
               type="button"
               onClick={() => setRaceDateFrom('')}
-              className="absolute right-0 top-0 flex h-full w-8 items-center justify-center text-[#DAD2C8]/50 transition-colors hover:text-white"
+              className="absolute right-0 top-0 flex h-full w-8 items-center justify-center rounded-r-lg text-[#B8AFA4] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6BB20]"
               aria-label="Limpiar filtro de fecha"
             >
               <RiCloseLine size={16} />

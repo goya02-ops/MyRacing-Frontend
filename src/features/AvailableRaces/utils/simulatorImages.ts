@@ -19,7 +19,7 @@ export const SIMULATOR_FALLBACK_GRADIENTS: readonly string[] = [
   'radial-gradient(circle at 70% 25%, rgba(48, 152, 217, 0.36), transparent 60%), linear-gradient(145deg, #101b29 0%, #090d14 100%)',
   'radial-gradient(circle at 50% 25%, rgba(239, 68, 68, 0.32), transparent 60%), linear-gradient(145deg, #1f1217 0%, #0b0c12 100%)',
   'radial-gradient(circle at 35% 30%, rgba(16, 185, 129, 0.3), transparent 60%), linear-gradient(145deg, #0e1e1c 0%, #080c10 100%)',
-  'radial-gradient(circle at 65% 30%, rgba(168, 85, 247, 0.3), transparent 60%), linear-gradient(145deg, #181326 0%, #090a11 100%)',
+  'radial-gradient(circle at 65% 30%, rgba(246, 187, 32, 0.28), transparent 60%), linear-gradient(145deg, #1a160f 0%, #090908 100%)',
 ];
 
 export const slugifySimulatorKey = slugifyAssetKey;

@@ -14,6 +14,7 @@ import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell
 import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
 import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
 import { AdminEmptyState } from '../../AdminDashboard/components/AdminEmptyState';
+import { AdminErrorState } from '../../AdminDashboard/components/AdminErrorState';
 import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
 import { AdminPagination } from '../../AdminDashboard/components/AdminPagination';
 import { useAdminPagination } from '../../AdminDashboard/hooks/useAdminPagination';
@@ -29,15 +30,21 @@ export default function CircuitAdmin() {
   const {
     list,
     loading,
+    isError,
+    error,
+    refetch,
     editing,
     isCreating,
+    isSaving,
     handleNew: handleNewCircuit,
     handleEdit: handleEditCircuit,
     handleCancel,
     handleSave,
   } = useEntityCRUD(Circuit);
 
-  const formContainerRef = useScrollToElement<HTMLDivElement>(editing);
+  const formContainerRef = useScrollToElement<HTMLDivElement>(
+    isCreating ? editing : null
+  );
   const {
     page,
     setPage,
@@ -50,6 +57,18 @@ export default function CircuitAdmin() {
 
   if (loading) {
     return <AdminLoadingState message="Cargando circuitos..." />;
+  }
+
+  if (isError) {
+    return (
+      <AdminPanelShell>
+        <AdminErrorState
+          message="No se pudieron cargar los circuitos"
+          detail={error?.message}
+          onRetry={refetch}
+        />
+      </AdminPanelShell>
+    );
   }
 
   return (
@@ -70,14 +89,8 @@ export default function CircuitAdmin() {
       />
 
       <div ref={formContainerRef}>
-        {(isCreating || editing) && (
-          <AdminFormBox
-            title={
-              isCreating
-                ? 'Crear Nuevo Circuito'
-                : `Editar Circuito: ${editing?.denomination}`
-            }
-          >
+        {isCreating && editing && (
+          <AdminFormBox title="Crear Nuevo Circuito">
             <Suspense
               fallback={
                 <div className="p-4 text-center text-sm text-[#DAD2C8]/60">
@@ -88,9 +101,10 @@ export default function CircuitAdmin() {
               <EntityForm
                 key={editing?.id ?? 'new'}
                 kind="circuit"
-                initial={editing!}
+                initial={editing}
                 onSave={handleSave}
                 onCancel={handleCancel}
+                isSaving={isSaving}
               />
             </Suspense>
           </AdminFormBox>
@@ -129,8 +143,10 @@ export default function CircuitAdmin() {
                   circuit={circuit}
                   editing={editing}
                   isCreating={isCreating}
+                  isSaving={isSaving}
                   handleEditCircuit={handleEditCircuit}
                   handleCancel={handleCancel}
+                  handleSave={handleSave}
                 />
               ))}
             </MuiTableBody>

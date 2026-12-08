@@ -6,6 +6,7 @@ import {
 import { AppSelect } from '../../../../components/ui/AppSelect';
 import { useCombinationAdminContext } from '../../../../context/CombinationAdminContext';
 import { toId } from '../../../../utils/entityId';
+import { getEntityStatusDisplay } from '../../../AdminDashboard/utils/statusDisplay';
 
 interface Props {
   form: Combination;
@@ -32,7 +33,7 @@ export function FormDependencySelects({
   const { simulators, loadingDependencies } = useCombinationAdminContext();
 
   const versionPlaceholder = (emptyLabel: string) => {
-    if (!selectedSimulator) return 'Primero seleccione un simulador';
+    if (!selectedSimulator) return 'Elija un simulador primero';
     if (loadingVersions) return 'Cargando versiones...';
     return emptyLabel;
   };
@@ -47,7 +48,8 @@ export function FormDependencySelects({
       typeof cv.category === 'object'
         ? `${cv.category.denomination} (${cv.category.abbreviation})`
         : `Cat ID: ${cv.category}`;
-    return { value: String(cv.id), label: `${info} - ${cv.status}` };
+    const statusLabel = getEntityStatusDisplay(cv.status, true).label;
+    return { value: String(cv.id), label: `${info} - ${statusLabel}` };
   });
 
   const circuitOptions = circuitVersions.map((cv) => ({

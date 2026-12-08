@@ -16,13 +16,13 @@ const Footer: React.FC<Readonly<FooterProps>> = ({ overlay = false }) => {
     <footer
       className={
         overlay
-          ? 'absolute bottom-0 left-0 right-0 z-20 w-full bg-transparent text-gray-300/85 body-font'
+          ? 'relative border-t border-white/10 bg-[#050505] text-gray-300/85 body-font sm:[@media(min-height:501px)]:absolute sm:[@media(min-height:501px)]:bottom-0 sm:[@media(min-height:501px)]:left-0 sm:[@media(min-height:501px)]:right-0 sm:[@media(min-height:501px)]:z-20 sm:[@media(min-height:501px)]:border-t-0 sm:[@media(min-height:501px)]:bg-transparent'
           : 'text-gray-400 bg-transparent body-font border-t border-gray-800/40'
       }
     >
       <div
-        className={`container flex flex-col items-center px-8 mx-auto max-w-7xl sm:flex-row ${
-          overlay ? 'py-5' : 'py-8'
+        className={`container flex flex-col items-center px-4 sm:px-8 mx-auto max-w-7xl sm:flex-row ${
+          overlay ? 'py-4 sm:py-5' : 'py-6 sm:py-8'
         }`}
       >
         <a
@@ -32,7 +32,7 @@ const Footer: React.FC<Readonly<FooterProps>> = ({ overlay = false }) => {
           MyRacing<span className="text-orange-500">.</span>
         </a>
         <p
-          className={`mt-4 text-sm sm:ml-4 sm:pl-4 sm:border-l sm:mt-0 ${
+          className={`mt-3 text-center text-sm sm:ml-4 sm:pl-4 sm:border-l sm:mt-0 sm:text-left ${
             overlay
               ? 'text-gray-300/80 sm:border-white/20'
               : 'text-gray-500 sm:border-gray-700/50'
@@ -116,7 +116,7 @@ const SocialIcon: React.FC<{ name: string }> = ({ name }) => {
   };
 
   return (
-    <span className="text-gray-400 hover:text-gray-300 cursor-pointer">
+    <span className="text-gray-400">
       <span className="sr-only">{name}</span>
       {getIcon()}
     </span>

@@ -35,7 +35,7 @@ export function useAdminSection(initial: AdminSection = 'combinations') {
   const activeSection = getSectionFromURL(location.search, initial);
 
   const changeSectionWithURL = (section: AdminSection) => {
-    navigate(`?section=${section}`, { replace: true });
+    navigate(`?section=${section}`);
   };
 
   return { activeSection, setActiveSection: changeSectionWithURL };}

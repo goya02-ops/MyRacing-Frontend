@@ -8,6 +8,7 @@ import { RiArrowLeftLine, RiFlagLine } from '@remixicon/react';
 import { StatusChip } from '../../../components/ui/StatusChip';
 import { User, RaceUser } from '../../../types/entities';
 import { AdminEmptyState } from '../../AdminDashboard/components/AdminEmptyState';
+import { AdminErrorState } from '../../AdminDashboard/components/AdminErrorState';
 import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
 import { AdminPagination } from '../../AdminDashboard/components/AdminPagination';
 import { useAdminPagination } from '../../AdminDashboard/hooks/useAdminPagination';
@@ -21,6 +22,8 @@ import { RaceResultRow } from './RaceResultRow';
 interface RaceResultsPanelProps {
   readonly selectedUser: User | undefined;
   readonly loadingRaces: boolean;
+  readonly racesError?: string | null;
+  readonly onRetryRaces?: () => void;
   readonly raceUsers: RaceUser[];
   readonly filteredRaceUsers: RaceUser[];
 }
@@ -28,6 +31,8 @@ interface RaceResultsPanelProps {
 export function RaceResultsPanel({
   selectedUser,
   loadingRaces,
+  racesError,
+  onRetryRaces,
   raceUsers,
   filteredRaceUsers,
 }: Readonly<RaceResultsPanelProps>) {
@@ -55,16 +60,16 @@ export function RaceResultsPanel({
 
   return (
     <div className="min-w-0 flex-1">
-      <div className="mb-4 flex flex-col justify-between gap-2 border-b border-white/[0.08] pb-4 md:flex-row md:items-center">
+      <div className="mb-4 flex flex-col justify-between gap-2 border-b border-[#1F1D1A] pb-4 md:flex-row md:items-center">
         <div>
-          <h3 className="font-poppins text-lg font-semibold text-white">
+          <h3 className="font-sans text-lg font-semibold text-white">
             {selectedUser.realName}
           </h3>
-          <p className="font-poppins text-xs text-[#F6BB20]">
+          <p className="font-sans text-xs text-[#F6BB20]">
             @{selectedUser.userName}
           </p>
         </div>
-        {!loadingRaces && (
+        {!loadingRaces && !racesError && (
           <StatusChip
             statusVariant="neutral"
             label={`Carreras visibles: ${filteredRaceUsers.length} / ${raceUsers.length}`}
@@ -76,14 +81,26 @@ export function RaceResultsPanel({
 
       {loadingRaces && <AdminLoadingState message="Cargando carreras..." />}
 
-      {!loadingRaces && filteredRaceUsers.length === 0 && (
-        <AdminEmptyState
-          icon={<RiFlagLine size={26} />}
-          message="No hay carreras que coincidan con los filtros."
+      {!loadingRaces && racesError && (
+        <AdminErrorState
+          message="No se pudieron cargar las carreras del piloto"
+          detail={racesError}
+          onRetry={onRetryRaces}
         />
       )}
 
-      {!loadingRaces && filteredRaceUsers.length > 0 && (
+      {!loadingRaces && !racesError && filteredRaceUsers.length === 0 && (
+        <AdminEmptyState
+          icon={<RiFlagLine size={26} />}
+          message={
+            raceUsers.length === 0
+              ? 'Este piloto aún no tiene carreras registradas.'
+              : 'No hay carreras que coincidan con los filtros.'
+          }
+        />
+      )}
+
+      {!loadingRaces && !racesError && filteredRaceUsers.length > 0 && (
         <MuiTableContainer className={ADMIN_TABLE_CONTAINER_CLASS}>
           <MuiTable size="small">
             <MuiTableHead>

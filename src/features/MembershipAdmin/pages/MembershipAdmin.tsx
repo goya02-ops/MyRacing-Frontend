@@ -5,6 +5,7 @@ import { useMembershipAdmin } from '../hooks/useMembershipAdmin';
 import { AdminPanelShell } from '../../AdminDashboard/components/AdminPanelShell';
 import { AdminSectionHeader } from '../../AdminDashboard/components/AdminSectionHeader';
 import { AdminFormBox } from '../../AdminDashboard/components/AdminFormBox';
+import { AdminErrorState } from '../../AdminDashboard/components/AdminErrorState';
 import { AdminLoadingState } from '../../AdminDashboard/components/AdminLoadingState';
 
 const MembershipForm = lazy(() => import('../components/MembershipForm'));
@@ -15,6 +16,10 @@ export default function MembershipAdmin() {
     memberships,
     editing,
     loading,
+    isSaving,
+    isError,
+    error,
+    refetch,
     showHistory,
     currentMembership,
     handleSave,
@@ -25,6 +30,18 @@ export default function MembershipAdmin() {
 
   if (loading) {
     return <AdminLoadingState message="Cargando membresías..." />;
+  }
+
+  if (isError) {
+    return (
+      <AdminPanelShell>
+        <AdminErrorState
+          message="No se pudieron cargar las membresías"
+          detail={error?.message}
+          onRetry={refetch}
+        />
+      </AdminPanelShell>
+    );
   }
 
   return (
@@ -56,19 +73,19 @@ export default function MembershipAdmin() {
       />
 
       <AdminFormBox>
-        <p className="font-poppins text-[11px] font-semibold uppercase tracking-[0.14em] text-[#DAD2C8]/60">
-          Valor Actual de Membresía
+        <p className="font-sans text-xs font-medium text-[#B8AFA4]">
+          Valor actual de membresía
         </p>
         {!currentMembership ? (
-          <p className="mt-2 font-poppins text-sm text-[#DAD2C8]/65">
+          <p className="mt-2 font-sans text-sm text-[#D6CEC2]">
             Aún no se cargó ninguna membresía
           </p>
         ) : (
           <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <p className="font-poppins text-3xl font-semibold tracking-tight text-[#F6BB20]">
+            <p className="font-sans text-3xl font-semibold tracking-tight text-[#F6BB20]">
               ${currentMembership.price}
             </p>
-            <p className="font-poppins text-xs text-[#DAD2C8]/60">
+            <p className="font-sans text-xs text-[#B8AFA4]">
               Vigente desde:{' '}
               {new Date(currentMembership.dateFrom).toLocaleString('es-AR', {
                 day: '2-digit',
@@ -100,6 +117,7 @@ export default function MembershipAdmin() {
               initial={editing}
               onCancel={handleCancel}
               onSave={handleSave}
+              isSaving={isSaving}
             />
           </AdminFormBox>
         </Suspense>
@@ -113,8 +131,8 @@ export default function MembershipAdmin() {
             </div>
           }
         >
-          <div className="space-y-3 border-t border-white/[0.08] pt-5">
-            <h3 className="font-poppins text-base font-semibold text-white">
+          <div className="space-y-3 border-t border-[#1F1D1A] pt-5">
+            <h3 className="font-sans text-base font-semibold text-white">
               Historial de Valores
             </h3>
             <MembershipHistory memberships={memberships} />

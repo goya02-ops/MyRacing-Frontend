@@ -16,7 +16,7 @@ export const THEME_TOKENS = {
     primaryLight: '#F8CB4C',
     primaryDark: '#D99B0C',
     secondary: '#DAD2C8',
-    backgroundDefault: '#050608',
+    backgroundDefault: '#050505',
     backgroundPaper: '#0B0C10',
     textPrimary: '#FFFFFF',
     textSecondary: '#DAD2C8',

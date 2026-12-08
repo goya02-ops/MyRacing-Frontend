@@ -14,6 +14,7 @@ import {
   ADMIN_TABLE_CONTAINER_CLASS,
   ADMIN_TABLE_HEAD_CELL_CLASS,
 } from '../../AdminDashboard/components/adminTableStyles';
+import { getEntityStatusDisplay } from '../../AdminDashboard/utils/statusDisplay';
 
 interface VersionListProps {
   readonly isCategory: boolean;
@@ -65,13 +66,15 @@ export function VersionList({
             const isEditingThis =
               editingVersion?.id === v.id && !isCreatingVersion;
 
+            const statusDisplay = getEntityStatusDisplay(v.status, true);
+
             return (
               <MuiTableRow key={v.id} className={ADMIN_TABLE_BODY_ROW_CLASS}>
                 <TableCellContent>{denomination || 'N/A'}</TableCellContent>
                 <MuiTableCell className={ADMIN_TABLE_CELL_CLASS}>
                   <StatusChip
-                    statusVariant={v.status === 'Activo' ? 'success' : 'error'}
-                    label={v.status}
+                    statusVariant={statusDisplay.variant}
+                    label={statusDisplay.label}
                   />
                 </MuiTableCell>
                 <MuiTableCell align="right" className={ADMIN_TABLE_CELL_CLASS}>
