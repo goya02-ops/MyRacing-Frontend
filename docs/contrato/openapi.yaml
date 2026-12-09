@@ -1,0 +1,3730 @@
+openapi: 3.0.3
+info:
+  title: MyRacing API
+  version: 1.0.0
+  description: 'Fuente de verdad de la API. Inferido del backend (rutas, controllers y services). Lo que
+    el código no permite afirmar está marcado en x-todo.
+
+
+    Reglas generales: una ruta inexistente responde 404 {"message":"Not Found"}. Los errores no contemplados
+    responden 500, incluidos un body JSON mal formado y las violaciones de restricciones de la base. CORS
+    solo habilita los orígenes de URL_FRONTEND.'
+servers:
+- url: http://localhost:3000/api
+  description: Desarrollo local
+x-todo:
+- 'TODO: URL base de producción.'
+- 'TODO: categorías, circuitos, simuladores, membresías, versiones y combinaciones no validan el :id;
+  confirmar el status con un id no numérico.'
+- 'TODO: categorías, circuitos, simuladores, versiones y membresías no validan campos; los required de
+  sus schemas salen de las columnas no nulas de la entidad (el error resultante es 500).'
+tags:
+- name: auth
+- name: users
+- name: categories
+- name: circuits
+- name: simulators
+- name: categories-version
+- name: circuits-version
+- name: combinations
+- name: races
+- name: race-users
+- name: membership
+- name: payment
+paths:
+  /auth/forgot-password:
+    post:
+      tags:
+      - auth
+      summary: Pedir el email de recuperación
+      description: 'Responde igual exista o no el email. Límite: 5 cada 15 minutos por IP.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+      responses:
+        '200':
+          description: Si el email existe, recibirás las instrucciones para restablecer tu contraseña
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Email requerido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /auth/login:
+    post:
+      tags:
+      - auth
+      summary: Iniciar sesión
+      description: 'Límite: 5 cada 15 minutos por IP.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - emailOrUsername
+              - password
+              properties:
+                emailOrUsername:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login exitoso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+                  accessToken:
+                    type: string
+                  refreshToken:
+                    type: string
+        '401':
+          description: 'Credenciales inválidas | Campo requerido: <campo>'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /auth/logout:
+    post:
+      tags:
+      - auth
+      summary: Revocar un refresh token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Sesión cerrada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Refresh token no proporcionado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /auth/refresh:
+    post:
+      tags:
+      - auth
+      summary: Renovar el access token
+      description: 'El access token dura 15 minutos y el refresh token 7 días. Límite: 10 por minuto por
+        IP.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token renovado (no se emite un refresh token nuevo)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  accessToken:
+                    type: string
+        '403':
+          description: Refresh token no proporcionado | Refresh token inválido o revocado | Refresh token
+            inválido o expirado | Usuario no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /auth/register:
+    post:
+      tags:
+      - auth
+      summary: Registrar un usuario común
+      description: 'Límite: 3 por hora por IP.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - userName
+              - realName
+              - email
+              - password
+              properties:
+                userName:
+                  type: string
+                  minLength: 3
+                realName:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+      responses:
+        '201':
+          description: Usuario registrado, con sesión iniciada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+                  accessToken:
+                    type: string
+                  refreshToken:
+                    type: string
+        '400':
+          description: 'Campo requerido: <campo> | El formato del email es inválido | userName debe tener
+            al menos 3 caracteres | La contraseña debe tener al menos 8 caracteres | El email o nombre
+            de usuario ya está registrado'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /auth/reset-password:
+    post:
+      tags:
+      - auth
+      summary: Cambiar la contraseña con el token del email
+      description: 'El token dura 30 minutos. Revoca los refresh tokens del usuario. Límite: 10 cada 15
+        minutos por IP.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              - newPassword
+              properties:
+                token:
+                  type: string
+                newPassword:
+                  type: string
+                  minLength: 8
+      responses:
+        '200':
+          description: Contraseña actualizada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Token y nueva contraseña son requeridos | La contraseña debe tener al menos 8 caracteres
+            | Token inválido | Token expirado | Usuario no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /categories:
+    get:
+      tags:
+      - categories
+      summary: Listar categorías
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+      - categories
+      summary: Crear categorías
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryCreate'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: POST pasa el body completo al ORM (sin filtrar campos): no se puede inferir qué ocurre
+        con campos extra o faltantes.'
+  /categories-version:
+    get:
+      tags:
+      - categories-version
+      summary: Listar versiones de categoría
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CategoryVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+      - categories-version
+      summary: Crear versiones de categoría
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryVersionCreate'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CategoryVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /categories-version/{id}:
+    get:
+      tags:
+      - categories-version
+      summary: Obtener versiones de categoría por id
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CategoryVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - categories-version
+      summary: Actualizar versiones de categoría
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryVersionUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CategoryVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+      - categories-version
+      summary: Actualizar parcialmente versiones de categoría
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryVersionUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CategoryVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+      - categories-version
+      summary: Eliminar versiones de categoría
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado (devuelve el recurso)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CategoryVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /categories/{id}:
+    get:
+      tags:
+      - categories
+      summary: Obtener categorías por id
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - categories
+      summary: Actualizar categorías
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+      - categories
+      summary: Actualizar parcialmente categorías
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+      - categories
+      summary: Eliminar categorías
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado (devuelve el recurso)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /circuits:
+    get:
+      tags:
+      - circuits
+      summary: Listar circuitos
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CircuitWithVersions'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+      - circuits
+      summary: Crear circuitos
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircuitCreate'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Circuit'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: POST pasa el body completo al ORM (sin filtrar campos): no se puede inferir qué ocurre
+        con campos extra o faltantes.'
+  /circuits-version:
+    get:
+      tags:
+      - circuits-version
+      summary: Listar versiones de circuito
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CircuitVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+      - circuits-version
+      summary: Crear versiones de circuito
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircuitVersionCreate'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CircuitVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /circuits-version/{id}:
+    get:
+      tags:
+      - circuits-version
+      summary: Obtener versiones de circuito por id
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CircuitVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - circuits-version
+      summary: Actualizar versiones de circuito
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircuitVersionUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CircuitVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+      - circuits-version
+      summary: Actualizar parcialmente versiones de circuito
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircuitVersionUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CircuitVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+      - circuits-version
+      summary: Eliminar versiones de circuito
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado (devuelve el recurso)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CircuitVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: El service borra por referencia sin buscar antes: confirmar el status con un id inexistente.'
+  /circuits/{id}:
+    get:
+      tags:
+      - circuits
+      summary: Obtener circuitos por id
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CircuitWithVersions'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - circuits
+      summary: Actualizar circuitos
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircuitUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Circuit'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+      - circuits
+      summary: Actualizar parcialmente circuitos
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircuitUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Circuit'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+      - circuits
+      summary: Eliminar circuitos
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado (devuelve el recurso)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Circuit'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /combinations:
+    get:
+      tags:
+      - combinations
+      summary: Listar combinaciones
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        description: Por defecto 20, máximo 50. Un valor inválido o menor a 1 usa 20.
+        schema:
+          type: integer
+      - name: offset
+        in: query
+        required: false
+        description: Por defecto 0. Un valor inválido o negativo usa 0.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Combination'
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+      - combinations
+      summary: Crear combinaciones
+      description: Requiere rol admin. Genera las carreras cada raceIntervalMinutes entre dateFrom y dateTo;
+        la inscripción de cada una cierra 15 minutos antes.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CombinationCreate'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Combination'
+        '400':
+          description: 'dateFrom must be earlier than dateTo. | userType must be one of: common, premium.
+            | raceIntervalMinutes must be greater than 0. | CategoryVersion and CircuitVersion must belong
+            to the same Simulator. | La combinación generaría <n> carreras; el máximo permitido es 10000.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /combinations/races:
+    get:
+      tags:
+      - combinations
+      summary: Combinaciones vigentes
+      security: []
+      responses:
+        '200':
+          description: Combinaciones con dateFrom <= ahora <= dateTo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Combination'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /combinations/{id}:
+    get:
+      tags:
+      - combinations
+      summary: Obtener combinaciones por id
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CombinationDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - combinations
+      summary: Actualizar combinaciones
+      description: Requiere rol admin. PUT y PATCH comparten handler. dateFrom no se puede cambiar; extender
+        dateTo genera las carreras nuevas.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CombinationUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Combination'
+        '400':
+          description: 'No se puede modificar la fecha de inicio (dateFrom) de una combinación existente.
+            | dateFrom must be earlier than dateTo. | userType must be one of: common, premium. | raceIntervalMinutes
+            must be greater than 0. | CategoryVersion and CircuitVersion must belong to the same Simulator.
+            | La extensión generaría <n> carreras; el máximo permitido es 10000.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+      - combinations
+      summary: Actualizar parcialmente combinaciones
+      description: Requiere rol admin. PUT y PATCH comparten handler. dateFrom no se puede cambiar; extender
+        dateTo genera las carreras nuevas.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CombinationUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Combination'
+        '400':
+          description: 'No se puede modificar la fecha de inicio (dateFrom) de una combinación existente.
+            | dateFrom must be earlier than dateTo. | userType must be one of: common, premium. | raceIntervalMinutes
+            must be greater than 0. | CategoryVersion and CircuitVersion must belong to the same Simulator.
+            | La extensión generaría <n> carreras; el máximo permitido es 10000.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+      - combinations
+      summary: Eliminar combinaciones
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado (devuelve el recurso)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Combination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /membership:
+    get:
+      tags:
+      - membership
+      summary: Listar precios de membresía
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Membership'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+      - membership
+      summary: Crear precios de membresía
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembershipCreate'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Membership'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: No hay validación de dateFrom ni price en el código.'
+  /membership/current_membership:
+    get:
+      tags:
+      - membership
+      summary: Precio de membresía vigente
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: El registro con dateFrom más reciente (puede ser futura)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Membership'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No se encontró un precio de membresía configurado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /membership/{id}:
+    get:
+      tags:
+      - membership
+      summary: Obtener precios de membresía por id
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Membership'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - membership
+      summary: Actualizar precios de membresía
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembershipUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Membership'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+      - membership
+      summary: Actualizar parcialmente precios de membresía
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembershipUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Membership'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+      - membership
+      summary: Eliminar precios de membresía
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado (devuelve el recurso)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Membership'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /payment/check-payment-status/{id}:
+    get:
+      tags:
+      - payment
+      summary: Consultar un pago
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Id del pago en Mercado Pago
+      responses:
+        '200':
+          description: status tal como lo devuelve Mercado Pago; si es approved activa premium
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
+                  paymentId:
+                    type: integer
+        '400':
+          description: Payment does not belong to user | No se pudo consultar el pago
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: Los valores posibles de status los define Mercado Pago, no este código.'
+  /payment/create-preference:
+    post:
+      tags:
+      - payment
+      summary: Crear preferencia de Mercado Pago
+      description: 500 con "Membership price not found" o "No se pudo crear la preferencia".
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Preferencia creada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  preferenceId:
+                    type: string
+        '400':
+          description: User is already premium or admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /payment/process-payment:
+    post:
+      tags:
+      - payment
+      summary: Pagar con tarjeta
+      description: El monto sale del precio de membresía vigente. 500 con "Membership price not found".
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              - payment_method_id
+              properties:
+                token:
+                  type: string
+                payment_method_id:
+                  type: string
+                issuer_id:
+                  type: string
+                installments:
+                  type: integer
+                  default: 1
+                identification_type:
+                  type: string
+                identification_number:
+                  type: string
+      responses:
+        '200':
+          description: 'status approved: el usuario pasa a premium'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
+                  paymentId:
+                    type: integer
+        '202':
+          description: status pending
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
+                  paymentId:
+                    type: integer
+        '400':
+          description: 'status rejected (con paymentId), o solo message: User is already premium or admin
+            | Missing token or payment_method_id | No se pudo procesar el pago'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
+                  paymentId:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Payment already in progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /payment/wh-mp:
+    post:
+      tags:
+      - payment
+      summary: Webhook de Mercado Pago
+      description: Valida la firma HMAC con una tolerancia de 300 segundos.
+      security: []
+      parameters:
+      - name: x-signature
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: x-request-id
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: data.id
+        in: query
+        required: false
+        description: Si falta se usa data.id del body
+        schema:
+          type: string
+      - name: type
+        in: query
+        required: false
+        description: Si falta se usa type del body. Solo se procesa "payment".
+        schema:
+          type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                data:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+      responses:
+        '200':
+          description: Siempre responde 200, también si descarta la notificación
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /race-users:
+    get:
+      tags:
+      - race-users
+      summary: Listar inscripciones
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        description: Por defecto 20, máximo 50. Un valor inválido o menor a 1 usa 20.
+        schema:
+          type: integer
+      - name: offset
+        in: query
+        required: false
+        description: Por defecto 0. Un valor inválido o negativo usa 0.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RaceUser'
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+      - race-users
+      summary: Inscribir un usuario en una carrera
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - userId
+              - raceId
+              properties:
+                userId:
+                  type: integer
+                raceId:
+                  type: integer
+      responses:
+        '201':
+          description: Inscripción creada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/RaceUser'
+        '400':
+          description: User ID and Race ID are required | User not found | Race not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: User already registered for this race
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: El front llama a este endpoint para la autoinscripción de usuarios no admin, que acá reciben
+        403. Definir si falta un endpoint de autoinscripción o si cambia el permiso.'
+      - 'TODO: No valida registrationDeadline, cupo ni el userType de la combinación.'
+  /race-users/by-user:
+    get:
+      tags:
+      - race-users
+      summary: Inscripciones de un usuario
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: userId
+        in: query
+        required: true
+        description: Id del usuario
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK (sin paginar)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RaceUser'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /race-users/my-races:
+    get:
+      tags:
+      - race-users
+      summary: Inscripciones del usuario autenticado
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK (sin paginar)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RaceUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /race-users/self/{raceId}:
+    delete:
+      tags:
+      - race-users
+      summary: Darse de baja de una carrera
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: raceId
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Unregistered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Not registered for this race
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /race-users/{id}:
+    get:
+      tags:
+      - race-users
+      summary: Obtener inscripción por id
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/RaceUser'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Race user not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - race-users
+      summary: Actualizar inscripción
+      description: Requiere rol admin. PUT y PATCH comparten handler.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                startPosition:
+                  type: integer
+                finishPosition:
+                  type: integer
+                userId:
+                  type: integer
+                raceId:
+                  type: integer
+      responses:
+        '200':
+          description: Race user updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: RaceUser not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: userId y raceId se asignan a la entidad, cuyas propiedades son user y race: confirmar su
+        efecto.'
+    patch:
+      tags:
+      - race-users
+      summary: Actualizar inscripción
+      description: Requiere rol admin. PUT y PATCH comparten handler.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                startPosition:
+                  type: integer
+                finishPosition:
+                  type: integer
+                userId:
+                  type: integer
+                raceId:
+                  type: integer
+      responses:
+        '200':
+          description: Race user updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: RaceUser not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: userId y raceId se asignan a la entidad, cuyas propiedades son user y race: confirmar su
+        efecto.'
+    delete:
+      tags:
+      - race-users
+      summary: Eliminar inscripción
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Race user deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: RaceUser not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /races:
+    post:
+      tags:
+      - races
+      summary: Crear carrera
+      description: Requiere rol admin. registrationDeadline debe estar dentro de las fechas de la combinación
+        y ser anterior a raceDateTime. Una combinación inexistente responde con el mensaje de registrationDeadline.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RaceCreate'
+      responses:
+        '201':
+          description: Creada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Race'
+        '400':
+          description: 'Campo requerido: <campo> | ID de combinación inválido | registrationDeadline debe
+            ser anterior a raceDateTime'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /races/by-combination/{combination}:
+    get:
+      tags:
+      - races
+      summary: Carreras de una combinación
+      security: []
+      parameters:
+      - name: combination
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: previousLimit
+        in: query
+        required: false
+        description: 'Cada límite: por defecto 5, máximo 50.'
+        schema:
+          type: integer
+      - name: nextLimit
+        in: query
+        required: false
+        description: 'Cada límite: por defecto 5, máximo 50.'
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Carreras anteriores (desc) y próximas (asc)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      limitPrev:
+                        type: integer
+                      limitNext:
+                        type: integer
+                      previousRaces:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/RaceListItem'
+                      nextRaces:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/RaceListItem'
+        '400':
+          description: ID de combinación inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /races/by-combination/{combination}/{previousLimit}/{nextLimit}:
+    get:
+      tags:
+      - races
+      summary: Carreras de una combinación (límites en la ruta)
+      description: Los query params previousLimit y nextLimit, si vienen, ganan sobre los de la ruta.
+      security: []
+      parameters:
+      - name: combination
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: previousLimit
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: 'Cada límite: por defecto 5, máximo 50.'
+      - name: nextLimit
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: 'Cada límite: por defecto 5, máximo 50.'
+      responses:
+        '200':
+          description: Carreras anteriores (desc) y próximas (asc)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      limitPrev:
+                        type: integer
+                      limitNext:
+                        type: integer
+                      previousRaces:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/RaceListItem'
+                      nextRaces:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/RaceListItem'
+        '400':
+          description: ID de combinación inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /races/{id}:
+    get:
+      tags:
+      - races
+      summary: Obtener carrera por id
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/RaceDetail'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - races
+      summary: Actualizar carrera
+      description: Requiere rol admin. registrationDeadline debe estar dentro de las fechas de la combinación
+        y ser anterior a raceDateTime. Una combinación inexistente responde con el mensaje de registrationDeadline.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RaceUpdate'
+      responses:
+        '200':
+          description: Actualizada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Race'
+        '400':
+          description: ID inválido | ID de combinación inválido | registrationDeadline debe ser anterior
+            a raceDateTime
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+      - races
+      summary: Actualizar carrera
+      description: Requiere rol admin. registrationDeadline debe estar dentro de las fechas de la combinación
+        y ser anterior a raceDateTime. Una combinación inexistente responde con el mensaje de registrationDeadline.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RaceUpdate'
+      responses:
+        '200':
+          description: Actualizada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Race'
+        '400':
+          description: ID inválido | ID de combinación inválido | registrationDeadline debe ser anterior
+            a raceDateTime
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+      - races
+      summary: Eliminar carrera
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Race'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /simulators:
+    get:
+      tags:
+      - simulators
+      summary: Listar simuladores
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Simulator'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+      - simulators
+      summary: Crear simuladores
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulatorCreate'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Simulator'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: POST pasa el body completo al ORM (sin filtrar campos): no se puede inferir qué ocurre
+        con campos extra o faltantes.'
+  /simulators/{id}:
+    get:
+      tags:
+      - simulators
+      summary: Obtener simuladores por id
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/SimulatorDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - simulators
+      summary: Actualizar simuladores
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulatorUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Simulator'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+      - simulators
+      summary: Actualizar parcialmente simuladores
+      description: 'Requiere rol admin. PUT y PATCH comparten handler: ambos actualizan solo los campos
+        enviados.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulatorUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Simulator'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+      - simulators
+      summary: Eliminar simuladores
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado (devuelve el recurso)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Simulator'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /users:
+    get:
+      tags:
+      - users
+      summary: Listar usuarios
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        description: Por defecto 20, máximo 50. Un valor inválido o menor a 1 usa 20.
+        schema:
+          type: integer
+      - name: offset
+        in: query
+        required: false
+        description: Por defecto 0. Un valor inválido o negativo usa 0.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+      - users
+      summary: Crear usuarios
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: 'Campo requerido: <campo> | El formato del email es inválido | userName debe tener
+            al menos 3 caracteres | La contraseña debe tener al menos 8 caracteres | El email o nombre
+            de usuario ya está registrado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /users/me:
+    get:
+      tags:
+      - users
+      summary: Perfil del usuario autenticado
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - users
+      summary: Actualizar el perfil propio
+      description: El campo type se ignora. Cambiar la contraseña revoca los refresh tokens. PUT y PATCH
+        comparten handler.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: El formato del email es inválido | La contraseña debe tener al menos 8 caracteres
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+      - users
+      summary: Actualizar el perfil propio
+      description: El campo type se ignora. Cambiar la contraseña revoca los refresh tokens. PUT y PATCH
+        comparten handler.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: El formato del email es inválido | La contraseña debe tener al menos 8 caracteres
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /users/{id}:
+    get:
+      tags:
+      - users
+      summary: Obtener usuarios por id
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags:
+      - users
+      summary: Actualizar usuarios
+      description: Requiere rol admin. PUT y PATCH comparten handler. Cambiar la contraseña revoca los
+        refresh tokens del usuario.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: ID inválido | El formato del email es inválido | La contraseña debe tener al menos
+            8 caracteres
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: La actualización no valida userName/email duplicados ni el valor de type.'
+    patch:
+      tags:
+      - users
+      summary: Actualizar parcialmente usuarios
+      description: Requiere rol admin. PUT y PATCH comparten handler. Cambiar la contraseña revoca los
+        refresh tokens del usuario.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: ID inválido | El formato del email es inválido | La contraseña debe tener al menos
+            8 caracteres
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-todo:
+      - 'TODO: La actualización no valida userName/email duplicados ni el valor de type.'
+    delete:
+      tags:
+      - users
+      summary: Eliminar usuarios
+      description: Requiere rol admin.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado (devuelve el recurso)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthorized:
+      description: Token no proporcionado | Token inválido o expirado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
+    Forbidden:
+      description: 'Acceso denegado: se requiere permisos de administrador'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
+    TooManyRequests:
+      description: Límite de solicitudes superado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
+    ServerError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
+  schemas:
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        denomination:
+          type: string
+        description:
+          type: string
+        abbreviation:
+          type: string
+    CategoryCreate:
+      type: object
+      required:
+      - denomination
+      - description
+      - abbreviation
+      properties:
+        denomination:
+          type: string
+        description:
+          type: string
+        abbreviation:
+          type: string
+    CategoryUpdate:
+      type: object
+      properties:
+        denomination:
+          type: string
+        description:
+          type: string
+        abbreviation:
+          type: string
+    Circuit:
+      type: object
+      properties:
+        id:
+          type: integer
+        denomination:
+          type: string
+        description:
+          type: string
+        abbreviation:
+          type: string
+    CircuitCreate:
+      type: object
+      required:
+      - denomination
+      - description
+      - abbreviation
+      properties:
+        denomination:
+          type: string
+        description:
+          type: string
+        abbreviation:
+          type: string
+    CircuitUpdate:
+      type: object
+      properties:
+        denomination:
+          type: string
+        description:
+          type: string
+        abbreviation:
+          type: string
+    Simulator:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+    SimulatorCreate:
+      type: object
+      required:
+      - name
+      - status
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+    SimulatorUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        userName:
+          type: string
+        realName:
+          type: string
+        email:
+          type: string
+        type:
+          type: string
+          enum:
+          - admin
+          - common
+          - premium
+      x-todo:
+      - 'TODO: toPublicUser copia la entidad sin password; confirmar si la respuesta incluye raceUsers.'
+    UserCreate:
+      type: object
+      required:
+      - userName
+      - realName
+      - email
+      - password
+      properties:
+        userName:
+          type: string
+          minLength: 3
+        realName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        type:
+          type: string
+          enum:
+          - admin
+          - common
+          - premium
+      x-todo:
+      - 'TODO: el service no exige type ni valida su valor; la columna es un enum.'
+    UserUpdate:
+      type: object
+      properties:
+        userName:
+          type: string
+          minLength: 3
+        realName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        type:
+          type: string
+          enum:
+          - admin
+          - common
+          - premium
+    CategoryVersion:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        category:
+          $ref: '#/components/schemas/Category'
+        simulator:
+          $ref: '#/components/schemas/Simulator'
+    CategoryVersionCreate:
+      type: object
+      required:
+      - status
+      - category
+      - simulator
+      properties:
+        status:
+          type: string
+        category:
+          description: Id, o un objeto con id
+          oneOf:
+          - type: integer
+          - type: object
+            properties:
+              id:
+                type: integer
+        simulator:
+          description: Id, o un objeto con id
+          oneOf:
+          - type: integer
+          - type: object
+            properties:
+              id:
+                type: integer
+    CategoryVersionUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        category:
+          description: Id, o un objeto con id
+          oneOf:
+          - type: integer
+          - type: object
+            properties:
+              id:
+                type: integer
+        simulator:
+          description: Id, o un objeto con id
+          oneOf:
+          - type: integer
+          - type: object
+            properties:
+              id:
+                type: integer
+    CircuitVersion:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        circuit:
+          $ref: '#/components/schemas/Circuit'
+        simulator:
+          $ref: '#/components/schemas/Simulator'
+    CircuitVersionCreate:
+      type: object
+      required:
+      - status
+      - circuit
+      - simulator
+      properties:
+        status:
+          type: string
+        circuit:
+          description: Id, o un objeto con id
+          oneOf:
+          - type: integer
+          - type: object
+            properties:
+              id:
+                type: integer
+        simulator:
+          description: Id, o un objeto con id
+          oneOf:
+          - type: integer
+          - type: object
+            properties:
+              id:
+                type: integer
+    CircuitVersionUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        circuit:
+          description: Id, o un objeto con id
+          oneOf:
+          - type: integer
+          - type: object
+            properties:
+              id:
+                type: integer
+        simulator:
+          description: Id, o un objeto con id
+          oneOf:
+          - type: integer
+          - type: object
+            properties:
+              id:
+                type: integer
+    CircuitWithVersions:
+      allOf:
+      - $ref: '#/components/schemas/Circuit'
+      - type: object
+        properties:
+          circuitVersions:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: integer
+                status:
+                  type: string
+                circuit:
+                  type: integer
+                simulator:
+                  type: integer
+      x-todo:
+      - 'TODO: confirmar la forma serializada de circuitVersions.'
+    SimulatorDetail:
+      allOf:
+      - $ref: '#/components/schemas/Simulator'
+      - type: object
+        properties:
+          circuits:
+            type: array
+            items:
+              $ref: '#/components/schemas/CircuitVersion'
+          categories:
+            type: array
+            items:
+              $ref: '#/components/schemas/CategoryVersion'
+    Combination:
+      type: object
+      properties:
+        id:
+          type: integer
+        dateFrom:
+          type: string
+          format: date-time
+        dateTo:
+          type: string
+          format: date-time
+        lapsNumber:
+          type: integer
+        obligatoryStopsQuantity:
+          type: integer
+        userType:
+          type: string
+          enum:
+          - common
+          - premium
+        raceIntervalMinutes:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        categoryVersion:
+          $ref: '#/components/schemas/CategoryVersion'
+        circuitVersion:
+          $ref: '#/components/schemas/CircuitVersion'
+    CombinationCreate:
+      type: object
+      required:
+      - dateFrom
+      - dateTo
+      - lapsNumber
+      - obligatoryStopsQuantity
+      - userType
+      - raceIntervalMinutes
+      - categoryVersion
+      - circuitVersion
+      properties:
+        dateFrom:
+          type: string
+          format: date-time
+        dateTo:
+          type: string
+          format: date-time
+        lapsNumber:
+          type: integer
+        obligatoryStopsQuantity:
+          type: integer
+        userType:
+          type: string
+          enum:
+          - common
+          - premium
+        raceIntervalMinutes:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        categoryVersion:
+          type: integer
+        circuitVersion:
+          type: integer
+    CombinationUpdate:
+      type: object
+      properties:
+        dateFrom:
+          type: string
+          format: date-time
+        dateTo:
+          type: string
+          format: date-time
+        lapsNumber:
+          type: integer
+        obligatoryStopsQuantity:
+          type: integer
+        userType:
+          type: string
+          enum:
+          - common
+          - premium
+        raceIntervalMinutes:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        categoryVersion:
+          type: integer
+        circuitVersion:
+          type: integer
+    CombinationDetail:
+      allOf:
+      - $ref: '#/components/schemas/Combination'
+      - type: object
+        properties:
+          races:
+            type: array
+            items:
+              $ref: '#/components/schemas/Race'
+    Membership:
+      type: object
+      properties:
+        id:
+          type: integer
+        dateFrom:
+          type: string
+          format: date-time
+        price:
+          type: number
+    MembershipCreate:
+      type: object
+      required:
+      - dateFrom
+      - price
+      properties:
+        dateFrom:
+          type: string
+          format: date-time
+        price:
+          type: number
+    MembershipUpdate:
+      type: object
+      properties:
+        dateFrom:
+          type: string
+          format: date-time
+        price:
+          type: number
+    Race:
+      type: object
+      properties:
+        id:
+          type: integer
+        raceDateTime:
+          type: string
+          format: date-time
+        registrationDeadline:
+          type: string
+          format: date-time
+        combination:
+          description: Id o relación populada, según el endpoint
+          oneOf:
+          - type: integer
+          - type: object
+    RaceCreate:
+      type: object
+      required:
+      - raceDateTime
+      - registrationDeadline
+      - combination
+      properties:
+        raceDateTime:
+          type: string
+          format: date-time
+        registrationDeadline:
+          type: string
+          format: date-time
+        combination:
+          type: integer
+    RaceUpdate:
+      type: object
+      properties:
+        raceDateTime:
+          type: string
+          format: date-time
+        registrationDeadline:
+          type: string
+          format: date-time
+        combination:
+          type: integer
+    RaceListItem:
+      allOf:
+      - $ref: '#/components/schemas/Race'
+      - type: object
+        properties:
+          registeredCount:
+            type: integer
+    RaceDetail:
+      allOf:
+      - $ref: '#/components/schemas/Race'
+      - type: object
+        properties:
+          raceUsers:
+            type: array
+            items:
+              type: object
+      x-todo:
+      - 'TODO: confirmar la forma serializada de raceUsers.'
+    RaceUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        startPosition:
+          type: integer
+          nullable: true
+        finishPosition:
+          type: integer
+          nullable: true
+        registrationDateTime:
+          type: string
+          format: date-time
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+            userName:
+              type: string
+            realName:
+              type: string
+            email:
+              type: string
+            type:
+              type: string
+        race:
+          type: object
+          properties:
+            id:
+              type: integer
+            raceDateTime:
+              type: string
+              format: date-time
+            registrationDeadline:
+              type: string
+              format: date-time
+            combination:
+              type: object
+              properties:
+                id:
+                  type: integer
+                circuit:
+                  type: string
+                category:
+                  type: string
+                simulator:
+                  type: string
