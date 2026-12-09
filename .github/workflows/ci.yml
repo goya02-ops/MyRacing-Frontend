@@ -5,7 +5,32 @@ on:
     branches: [develop, main]
   pull_request:
 
+# Mínimo privilegio: ningún job escribe en el repo. Los jobs que necesitan
+# algo más lo piden en su propio `permissions:`.
+permissions:
+  contents: read
+
 jobs:
+  secrets-scan:
+    name: Secrets scan (gitleaks)
+    runs-on: ubuntu-latest
+    # Escanea solo los commits del PR (o del push): el historial viejo tiene
+    # una credencial ya rotada que bloquearía todos los PRs.
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Gratis en cuentas personales (sin GITLEAKS_LICENSE). Sin comentarios
+      # en el PR: el resultado se ve en el check y en el resumen del job.
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -88,6 +113,10 @@ jobs:
       # loguearse (el registro público ya no crea admins). La password se
       # genera en el primer step y se exporta vía GITHUB_ENV.
       SEED_ADMIN_EMAIL: admin@test.com
+      # SHA del backend que valida el release. Solo se usa contra main: el PR
+      # de release develop → main lo actualiza al SHA de backend/develop que
+      # pasó el E2E, después de mergear el release del backend a su main.
+      BACKEND_RELEASE_SHA: e8dbc69cae33c59a312927348a976547fe9afd32
     steps:
       - name: Generate seed admin password (ephemeral)
         # La DB del E2E es efímera: alcanza con una password aleatoria por corrida,
@@ -120,8 +149,6 @@ jobs:
             sleep 2
           done
           docker exec mysql mysqladmin ping -h 127.0.0.1 -u admin -p"$DB_PASSWORD"
-        env:
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -132,16 +159,33 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Resolve backend ref
+        id: backend-ref
+        # Fuera de main: HEAD actual de backend/develop, para probar lo último
+        # integrado. Contra main: el SHA fijado para el release. En los dos
+        # casos el SHA queda en el log para poder reproducir la corrida.
+        run: |
+          if [ "$TARGET_BRANCH" = "main" ]; then
+            sha="$BACKEND_RELEASE_SHA"
+            origen="fijado para el release"
+          else
+            sha="$(git ls-remote https://github.com/goya02-ops/MyRacing-Backend.git refs/heads/develop | cut -f1)"
+            origen="HEAD de backend/develop"
+          fi
+          if ! printf '%s' "$sha" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "No se pudo resolver un SHA completo del backend (obtenido: '$sha')."
+            exit 1
+          fi
+          echo "Backend para el E2E: $sha ($origen)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+        env:
+          TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
+
       - name: Checkout backend (real API)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: goya02-ops/MyRacing-Backend
-          # SHA inmutable del backend: una rama es una ref móvil y este job
-          # corre con secrets. Apunta a backend/develop porque el E2E usa el
-          # admin semilla que el backend crea al arrancar (SEED_ADMIN_*).
-          # Actualizarlo a mano (a backend/develop) cuando el frontend dependa
-          # de cambios nuevos del backend, verificando que el E2E siga verde.
-          ref: e8dbc69cae33c59a312927348a976547fe9afd32
+          ref: ${{ steps.backend-ref.outputs.sha }}
           path: backend
 
       - name: Install backend deps
@@ -153,20 +197,11 @@ jobs:
         run: pnpm build
 
       - name: Start backend
+        # Hereda DB_*, JWT_*, MERCADOPAGO_*, URL_* y SEED_ADMIN_* del env del job.
         working-directory: backend
         run: |
           pnpm start &
           sleep 5
-        env:
-          DB_HOST: 127.0.0.1
-          DB_PORT: 3306
-          DB_NAME: myracing
-          DB_USER: admin
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          JWT_SECRET: ci_secret_for_tests
-          JWT_REFRESH_SECRET: ci_refresh_secret_for_tests
-          MERCADOPAGO_ACCESS_TOKEN: ${{ secrets.MERCADOPAGO_ACCESS_TOKEN }}
-          URL_WEBHOOK_MP: https://myracing-backend-preview.up.railway.app/api/payment/wh-mp
 
       - run: pnpm install --frozen-lockfile
 
@@ -198,11 +233,44 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
 
+  sonar:
+    name: SonarCloud (análisis y Quality Gate)
+    runs-on: ubuntu-latest
+    # Corre en develop y en main. El Quality Gate de SonarCloud evalúa el
+    # código nuevo (incluida su cobertura): si falla, falla este job.
+    # La cobertura se genera sin el umbral del 80%, que solo exige main
+    # (job Coverage). Requiere el análisis automático desactivado en SonarCloud.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Historial completo: Sonar lo usa para detectar el código nuevo.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Coverage report (lcov, sin umbral)
+        run: pnpm test:coverage:report
+
+      - name: SonarCloud scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: -Dsonar.qualitygate.wait=true
+
   coverage:
     name: Coverage
     runs-on: ubuntu-latest
     # Gate de producción: solo corre en PRs a main y pushes a main.
-    # En develop no corre (ahí solo se exigen tests verdes, sin coverage).
+    # En develop la cobertura la controla el Quality Gate sobre código nuevo
+    # (job sonar), sin exigir el 80% del proyecto completo.
     if: >-
       (github.event_name == 'pull_request' && github.base_ref == 'main') ||
       (github.event_name == 'push' && github.ref == 'refs/heads/main')

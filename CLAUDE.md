@@ -21,7 +21,5 @@ antes de empezar.
 - Skills: `.claude/skills` es un symlink a `.agents/skills/` para listarlas e
   invocarlas sin duplicarlas. Agregar skills siempre en `.agents/skills/`.
   En Windows el symlink requiere `core.symlinks=true` y modo desarrollador.
-- MCPs: `.mcp.json` (Claude Code) y `opencode.json` (OpenCode) declaran los
-  mismos servers; si cambia uno, cambian los dos en el mismo commit. Sintaxis
-  de variables: `${VAR}` acá, `{env:VAR}` en OpenCode.
-- `.claude/settings.local.json` es personal y está en `.gitignore`.
+- MCPs: la regla de mantener `.mcp.json` y `opencode.json` iguales está en
+  el `AGENTS.md` de DevOps. Variables: `${VAR}` acá, `{env:VAR}` en OpenCode.
