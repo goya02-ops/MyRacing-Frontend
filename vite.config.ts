@@ -15,11 +15,16 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       include: ['src/**/*.{ts,tsx}'],
+      // Mismo alcance que sonar.coverage.exclusions: la configuración (tema,
+      // rutas de la API, tipos de entidades) no cuenta para el 80%.
       exclude: [
-        'src/**/*.d.ts',
         'src/test/**',
-        'src/**/*.{test,spec}.{ts,tsx}',
         'src/main.tsx',
+        'src/**/*.d.ts',
+        'src/theme.ts',
+        'src/services/apiRoutes.ts',
+        'src/types/**',
+        'src/**/*.{test,spec}.{ts,tsx}',
       ],
       // Gate de producción: cobertura TOTAL ≥80%.
       // Solo se evalúa cuando corre con --coverage (pnpm test:coverage),
