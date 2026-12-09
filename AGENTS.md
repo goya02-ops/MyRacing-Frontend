@@ -34,8 +34,9 @@ Checks obligatorios en `develop` y `main` (branch protection): `Secrets scan (gi
 - Sonar se analiza desde CI (`sonar-project.properties`), no con el análisis automático: así el
   Quality Gate de código nuevo ve la cobertura en `develop`.
 - Gitleaks escanea solo los commits del PR/push (el historial viejo tiene una credencial rotada).
-- Secretos: solo el job `e2e` usa los de la DB y Mercado Pago (`sonar` y `quality-gate`, solo
-  `SONAR_TOKEN`). El token del workflow es de solo lectura y no hay `pull_request_target`, así que
+- Secretos: el job `e2e` solo usa el de Mercado Pago (`sonar` y `quality-gate`, solo
+  `SONAR_TOKEN`). La MySQL del E2E es efímera: `DB_USER` se define una vez en el env del job y
+  `DB_PASSWORD`/`MYSQL_ROOT_PASSWORD` se generan al azar en el primer step (sin secret). El token del workflow es de solo lectura y no hay `pull_request_target`, así que
   los PRs desde forks no reciben secretos (y sus E2E/Sonar fallan: el equipo trabaja con ramas).
   `src/test/ci-gate.test.ts` y `ci-secrets.test.ts` controlan estas reglas.
 
