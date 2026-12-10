@@ -2,7 +2,7 @@
 
 React 19 + Vite 7 + TS + Tailwind 3/Tremor + TanStack Query. pnpm 12, Node 22.
 
-Producto y usuarios: `PRODUCT.md`. Contrato de la API: `docs/contrato/openapi.yaml`.
+Producto y usuarios: `PRODUCT.md`. Contrato de la API (copia del backend): `docs/contrato/openapi.yaml`.
 Roles del pipeline en `.claude/agents/` (Claude Code) y `.opencode/agents/` (OpenCode): el cuerpo
 tiene que ser el mismo en los dos (`src/test/agent-roles.test.ts`). Skills en `.agents/skills/`.
 Plantillas de issue y PR en `.github/`.
@@ -30,7 +30,7 @@ Tablero Kanban `MyRacing`: al abrir la PR contra `develop`, la issue pasa a **In
 
 ### PRs y merge
 - Los agentes pueden pushear solo a su rama. Abren el PR como draft y lo pasan a listo cuando los checks están en verde, siempre con confirmación de una persona.
-- develop: 1 aprobación de un integrante distinto del autor. main: 2 aprobaciones de integrantes distintos del autor.
+- develop: sin aprobaciones, alcanza con los checks en verde. main (releases): 2 aprobaciones de integrantes distintos del autor.
 - El merge lo hace una persona con el botón. Sin auto-merge. Ningún agente mergea.
 - Si un check obligatorio falla, no se mergea.
 
@@ -98,8 +98,10 @@ Checks obligatorios en `develop` y `main` (branch protection): `Secrets scan (gi
 - No tocar `src/components/tremor/` salvo que se pida (migración MUI en curso).
 - Preferir toasts para errores de UX (convención suave, sin lint que lo imponga).
 - Contraseñas: 8 caracteres como mínimo (registro, alta y edición de usuarios, y reset).
-- `docs/contrato/openapi.yaml` es la fuente de verdad de la API: un cambio de contrato se
-  escribe ahí antes de implementarlo.
+- `docs/contrato/openapi.yaml` es una copia exacta del contrato del backend (`MyRacing-Backend`,
+  rama `develop`, misma ruta), que es la fuente de verdad de la API. No se edita a mano: un cambio
+  de contrato va primero en el backend y después se copia acá. Sus rutas incluyen `/api`, que en
+  este repo ya viene en `VITE_API_BASE_URL`.
 
 ## Quirks propios
 
