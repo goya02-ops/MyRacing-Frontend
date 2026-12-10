@@ -2,11 +2,45 @@
 
 React 19 + Vite 7 + TS + Tailwind 3/Tremor + TanStack Query. pnpm 12, Node 22.
 
-Metodología, gates, roles TDD, sesiones, E2E de pagos, Sonar y skills: ver `../MyRacing-DevOps/AGENTS.md`
-(carpeta hermana, fuente canónica). Roles del pipeline en `.claude/agents/` y `.opencode/agents/`
-(copias generadas desde `docs/roles/` de DevOps con `scripts/generar-agentes.sh`; no se editan a mano).
-Plantillas de issue y PR en `.github/`, copiadas desde DevOps. Producto y usuarios: `PRODUCT.md`.
+Producto y usuarios: `PRODUCT.md`. Contrato de la API: `docs/contrato/openapi.yaml`.
+Roles del pipeline en `.claude/agents/` (Claude Code) y `.opencode/agents/` (OpenCode): el cuerpo
+tiene que ser el mismo en los dos (`src/test/agent-roles.test.ts`). Skills en `.agents/skills/`.
+Plantillas de issue y PR en `.github/`.
 Tablero Kanban `MyRacing`: al abrir la PR contra `develop`, la issue pasa a **In review** (flujo completo en `README.md`).
+
+## Metodología
+
+### TDD y roles
+- Test en rojo → código mínimo en verde → refactor → todo verde. En código existente, tests de caracterización primero.
+- tester: escribe primero el test que falla y verifica ejecutando, no afirmando.
+- programador: código mínimo para pasar a verde, refactor y commits atómicos.
+- juez: solo lectura. Veredicto APROBADO o CAMBIOS con archivo:línea. La legibilidad es criterio de veto.
+- Los subagentes no pushean ni abren PRs.
+
+### Niveles de proceso
+- Completo (lógica de negocio, pagos, auth, contrato): tester → programador → tester → juez. Máximo 3 rondas de juez; después se escala a una persona.
+- Ligero (CRUD, validaciones, UI con tests existentes): tester → programador, con gates verdes antes del PR.
+- Sin pipeline (docs, configuración, CI, dependencias): cambio directo con gates verdes.
+- El nivel se indica en el issue y en la descripción del PR.
+
+### Ramas y commits
+- feature/<id>-<tema> para issues, chore/<tema> para el resto, siempre desde develop.
+- Commits atómicos y convencionales (feat:, fix:, test:, refactor:, chore:), en español.
+- Prohibido referenciar issues en código, comentarios o nombres de tests: solo en commits, PRs e issues.
+
+### PRs y merge
+- Los agentes pueden pushear solo a su rama. Abren el PR como draft y lo pasan a listo cuando los checks están en verde, siempre con confirmación de una persona.
+- develop: 1 aprobación de un integrante distinto del autor. main: 2 aprobaciones de integrantes distintos del autor.
+- El merge lo hace una persona con el botón. Sin auto-merge. Ningún agente mergea.
+- Si un check obligatorio falla, no se mergea.
+
+### Permisos de los agentes
+- Sin confirmación: leer, correr tests, lint, build y el stack de dev, commitear y pushear a su rama.
+- Con confirmación de una persona: abrir PR, push a develop o main, force push, borrar ramas, dependencias nuevas, cambios en CI, .github o Docker, escrituras en Railway o Vercel, leer o escribir .env.
+- Nunca escribir credenciales en archivos versionados ni en el chat.
+
+### Definición de terminado
+PR mergeado con checks verdes, rama borrada, worktree eliminado si se usó, contrato actualizado si cambió, issue cerrada en el Kanban.
 
 ## Verificación
 
@@ -20,9 +54,8 @@ Estándar: `pnpm lint && pnpm build && pnpm test`. Un archivo: `pnpm test <archi
 
 `.env.local` (ver `.env.example`): `VITE_API_BASE_URL` + `VITE_MP_PUBLIC_KEY`.
 Se lee vía `import.meta.env` (`services/apiClient.ts:1-2`).
-Dos modos de dev (README de DevOps): local (`pnpm dev` acá) o todo en Docker
-(`docker compose up --build` desde DevOps, que pasa `VITE_*` por env). El
-Dockerfile de dev vive en DevOps: no agregar un `Dockerfile` acá.
+Desarrollo: `pnpm install` y `pnpm dev` (`:5173`), con el backend corriendo en `:3000`.
+No agregar un `Dockerfile` acá: el entorno Docker se mantiene fuera de este repo.
 
 ## CI (`.github/workflows/ci.yml`)
 
@@ -64,14 +97,23 @@ Checks obligatorios en `develop` y `main` (branch protection): `Secrets scan (gi
   `src/services/`, `src/context/` (singular).
 - No tocar `src/components/tremor/` salvo que se pida (migración MUI en curso).
 - Preferir toasts para errores de UX (convención suave, sin lint que lo imponga).
+- Contraseñas: 8 caracteres como mínimo (registro, alta y edición de usuarios, y reset).
+- `docs/contrato/openapi.yaml` es la fuente de verdad de la API: un cambio de contrato se
+  escribe ahí antes de implementarlo.
 
 ## Quirks propios
 
 - Vitest en `vite.config.ts` (happy-dom, setup `src/test/setup.ts`). Tests que lean
   el repo: `process.cwd()` + `join`, nunca `import.meta.url` (`src/test/ci-gate.test.ts`).
-- E2E full-stack con `reuseExistingServer` (`playwright.config.ts`); detalle de pagos y
-  browsers en el AGENTS.md raíz. Local: frontend en `:5173` (override con `PLAYWRIGHT_BASE_URL`)
-  y backend en `:3000`.
+- E2E full-stack con `reuseExistingServer` (`playwright.config.ts`). Local: frontend en `:5173`
+  (override con `PLAYWRIGHT_BASE_URL`) y backend en `:3000`. Browsers:
+  `pnpm exec playwright install --with-deps chromium`.
+- E2E de pagos contra el sandbox real de Mercado Pago, sin mocks de red y con DB efímera:
+  seed con login primero (el registro tiene rate limit por IP), emails `@test.com` (MP rechaza
+  otros como `payer.email`), no tipear en los iframes de MP y usar `test.setTimeout()`
+  (Playwright ignora la opción `timeout` de `test()`).
+- Reglas de Sonar para workflows y scripts: nunca `npx` (usar `pnpm exec` con el binario del
+  lockfile) y secrets solo en `env:`, nunca expandidos en `run:`.
 - MCP `mui` (docs oficiales de MUI): local vía `pnpm exec mcp`, binario de la devDependency
   `@mui/mcp` fijada en el lockfile (nunca `npx`). Configurado para OpenCode en `opencode.json`
   y para Claude Code en `.mcp.json`; solo requiere `pnpm install`, sin credenciales.
@@ -79,5 +121,6 @@ Checks obligatorios en `develop` y `main` (branch protection): `Secrets scan (gi
   leído de la variable de entorno `MERCADOPAGO_ACCESS_TOKEN` del shell (no de `.env.local`,
   que solo lee Vite). Mismo server en `opencode.json` (`{env:...}`) y `.mcp.json` (`${...}`);
   el token nunca se commitea.
+- Los MCP se declaran iguales en `.mcp.json` y en `opencode.json` (bajo `mcp.servers`).
 - `DESIGN.md`: **pendiente**. Se genera con `/impeccable init` una vez definido el diseño
   con MUI; hasta entonces el único artefacto de diseño vigente es `PRODUCT.md`.
