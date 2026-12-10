@@ -17,6 +17,13 @@ Tablero Kanban `MyRacing`: al abrir la PR contra `develop`, la issue pasa a **In
 - juez: solo lectura. Veredicto APROBADO o CAMBIOS con archivo:línea. La legibilidad es criterio de veto.
 - Los subagentes no pushean ni abren PRs.
 
+### Qué se testea
+- Sí: lógica, validaciones, hooks, servicios, permisos y rutas protegidas, y cada bug corregido (el test reproduce el bug antes del fix).
+- No: configuración, variables de entorno, cableado ni infraestructura (CI, Docker). No se escriben tests de relleno para subir la cobertura: esos archivos están fuera del cálculo (`sonar.coverage.exclusions` y `coverage.exclude` de `vite.config.ts`, con la misma lista). Los tests de CI que ya existen (`ci-gate.test.ts`, `ci-secrets.test.ts`) se mantienen.
+- E2E (Playwright) solo para los flujos críticos y los casos más comunes, no uno por issue.
+- El nivel Sin pipeline no agrega tests.
+- Cobertura total ≥80% solo en el release `develop` → `main`. En `develop`, Sonar mide la cobertura del código nuevo del PR.
+
 ### Niveles de proceso
 - Completo (lógica de negocio, pagos, auth, contrato): tester → programador → tester → juez. Máximo 3 rondas de juez; después se escala a una persona.
 - Ligero (CRUD, validaciones, UI con tests existentes): tester → programador, con gates verdes antes del PR.
@@ -85,9 +92,10 @@ Checks obligatorios en `develop` y `main` (branch protection): `Secrets scan (gi
 - **Usuario semilla**: el E2E se loguea con el admin que el backend crea al arrancar con
   `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` (`e2e/payment/seed.ts`); el registro público no crea
   admins. En CI el email es `admin@test.com` (env del job) y la password se genera al azar en el
-  primer step (sin secret; ningún `env:` debe definirla). Si el backend cambia el seed (nombres de
-  variables, rol o momento en que lo crea), el E2E se rompe: ese cambio va con traspaso al front.
-  Local: exportar las mismas dos variables al backend y a Playwright.
+  primer step (sin secret; ningún `env:` debe definirla). Es un usuario de la app, distinto del
+  usuario de MySQL (`DB_USER`=`adminMyRacing`). Si el backend cambia el seed (nombres de variables,
+  rol o momento en que lo crea), el E2E se rompe: ese cambio llega como una issue del front
+  bloqueada por la del backend. Local: exportar las mismas dos variables al backend y a Playwright.
 
 ## API y estructura
 
